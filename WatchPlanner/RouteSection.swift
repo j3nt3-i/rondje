@@ -230,7 +230,7 @@ struct RouteMap: View {
             if interactive {
                 if let marker {
                     Annotation("", coordinate: marker.coordinate, anchor: .center) {
-                        YouArrow(angle: marker.heading - arrowFrame, pitch: arrowPitch)
+                        YouArrow(angle: marker.heading - arrowFrame, pitch: arrowPitch, size: arrowSize)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -278,52 +278,59 @@ struct RouteMap: View {
         .overlay(alignment: .top) {
             if interactive { topBar }
         }
+        .overlay(alignment: .bottomLeading) {
+            // Bottom left, out of the way, just above Apple's map credit.
+            if interactive {
+                MapCompass(scope: mapScope)
+                    .padding(.leading, 16)
+                    .padding(.bottom, 30)
+            }
+        }
         .mapScope(mapScope)
     }
 
-    /// Cross and scale on the left, the location message next to them, compass on the right.
+    /// Scale and the location message on the left; the cross on the right, like Apple Maps.
     private var topBar: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
+                MapScaleView(scope: mapScope)
+                if you?.denied == true {
+                    Text("Rondje mag je locatie niet zien. Zet het aan in Instellingen, bij Rondje.")
+                        .font(.footnote)
+                        .padding(12)
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                }
+            }
+            Spacer(minLength: 0)
+            VStack(spacing: 10) {
                 if let onClose {
                     Button(action: onClose) {
                         Image(systemName: "xmark")
                             .font(.headline.bold())
                             .foregroundStyle(.primary)
                             .frame(width: 44, height: 44)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+                            .mapGlass(active: false)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Sluit"))
                     .accessibilitySortPriority(1)
                 }
-                MapScaleView(scope: mapScope)
             }
-            if you?.denied == true {
-                Text("Rondje mag je locatie niet zien. Zet het aan in Instellingen, bij Rondje.")
-                    .font(.footnote)
-                    .padding(12)
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-            }
-            Spacer(minLength: 0)
-            MapCompass(scope: mapScope)
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
     }
 
-    /// How tilted the ground under your arrow looks, so the arrow can lie flat on it in 3D.
+    /// How tilted the map is, so the arrow can lie flat on it in 3D.
     private var arrowPitch: Double {
-        let raw = (driving && flight == nil) ? (tilted ? Self.tilt : 0) : (lastCamera?.pitch ?? 0)
-        return Self.groundTilt(raw)
+        (driving && flight == nil) ? (tilted ? Self.tilt : 0) : (lastCamera?.pitch ?? 0)
     }
 
-    /// You sit nearer the camera than the middle of the screen, where the ground looks less steep.
-    private static func groundTilt(_ pitch: Double) -> Double {
-        let p = pitch * .pi / 180
-        let k = distance * cos(p) / (distance - lookAhead * sin(p))
-        return acos(min(1, k)) * 180 / .pi
+    /// Grows a bit when you zoom in and shrinks when you zoom out, so it keeps its size next to
+    /// the route instead of covering it far out or looking lost close up.
+    private var arrowSize: Double {
+        let distance = (driving && flight == nil) ? Self.distance : (lastCamera?.distance ?? Self.distance)
+        return min(40, max(14, 30 * (Self.distance / max(distance, 1)).squareRoot()))
     }
 
     /// What the map shows now: while following, the chosen view; otherwise the real tilt.
@@ -517,8 +524,7 @@ struct RouteMap: View {
             }
             .foregroundStyle(active ? .black : .primary)
             .frame(width: 60, height: 60)
-            .background(active ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
-            .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+            .mapGlass(active: active)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
@@ -539,28 +545,58 @@ struct RouteMap: View {
     }
 }
 
+extension View {
+    /// Round map button background: Liquid Glass on iOS 26 and later, lime when it is on.
+    /// Older iOS gets a blurred circle.
+    @ViewBuilder
+    func mapGlass(active: Bool) -> some View {
+        if #available(iOS 26, *) {
+            glassEffect(active ? .regular.tint(Theme.accent).interactive() : .regular.interactive(), in: .circle)
+        } else {
+            background(active ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
+                .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+        }
+    }
+}
+
 /// You on the map: an arrow pointing where you go, like in a sat nav.
 struct YouArrow: View {
     /// Degrees, clockwise from straight up on the screen.
     let angle: Double
     /// How tilted the map is: the arrow lies down on it by the same amount, in perspective.
     var pitch: Double = 0
+    /// Height of the arrow in points; smaller when you zoom out.
+    var size: Double = 30
+
+    /// The darker side of the arrow, seen when it lies down in 3D.
+    private static let side = Color(red: 0.32, green: 0.48, blue: 0)
 
     var body: some View {
-        // Just the arrow, with a thin dark edge so it stands out on any map colour.
+        // In 3D the arrow lies on the map and gets a little thickness, like a sat nav arrow.
+        let thickness = Int((size / 7 * sin(pitch * .pi / 180)).rounded())
+        ZStack {
+            ForEach(0..<max(thickness, 0), id: \.self) { i in
+                arrow(Self.side).offset(y: CGFloat(thickness - i))
+            }
+            arrow(Theme.accent)
+        }
+        // A thin dark edge around the whole arrow, so it stands out on any map colour.
+        .compositingGroup()
+        .shadow(color: .black, radius: 0, x: 1.2, y: 0)
+        .shadow(color: .black, radius: 0, x: -1.2, y: 0)
+        .shadow(color: .black, radius: 0, x: 0, y: 1.2)
+        .shadow(color: .black, radius: 0, x: 0, y: -1.2)
+        .shadow(color: .black.opacity(0.45), radius: 4, y: 3)
+        .frame(width: size * 1.5, height: size * 1.5)
+        .accessibilityLabel(Text("Jij"))
+    }
+
+    private func arrow(_ color: Color) -> some View {
         Image(systemName: "location.north.fill")
-            .font(.system(size: 30, weight: .bold))
-            .foregroundStyle(Theme.accent)
-            .shadow(color: .black, radius: 0, x: 1.5, y: 0)
-            .shadow(color: .black, radius: 0, x: -1.5, y: 0)
-            .shadow(color: .black, radius: 0, x: 0, y: 1.5)
-            .shadow(color: .black, radius: 0, x: 0, y: -1.5)
+            .font(.system(size: size, weight: .bold))
+            .foregroundStyle(color)
             .rotationEffect(.degrees(angle))
-            // A hint of depth, like the map itself; a strong perspective would look like a keystone.
-            .rotation3DEffect(.degrees(pitch), axis: (x: 1, y: 0, z: 0), perspective: 0.12)
-            .shadow(color: .black.opacity(0.5), radius: 4, y: 2)
-            .frame(width: 44, height: 44)
-            .accessibilityLabel(Text("Jij"))
+            .rotation3DEffect(.degrees(pitch), axis: (x: 1, y: 0, z: 0), perspective: 0.35)
     }
 }
 
