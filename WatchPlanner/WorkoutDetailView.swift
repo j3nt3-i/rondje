@@ -44,8 +44,8 @@ struct WorkoutDetailView: View {
                     }
                     if planner.onWatchIDs.contains(workout.id) {
                         Label(ScheduleDates.watchVisibleFrom(workout.date).map {
-                                  "Toegevoegd, verschijnt \(Format.shortDay($0).lowercased()) op je Watch"
-                              } ?? "Staat op je Watch",
+                                  String(localized: "Toegevoegd, verschijnt \(Format.shortDay($0).lowercased()) op je Watch", comment: "The day, like do 26 nov")
+                              } ?? String(localized: "Staat op je Watch"),
                               systemImage: "applewatch")
                             .font(.subheadline)
                             .foregroundStyle(Theme.accent)
@@ -67,7 +67,7 @@ struct WorkoutDetailView: View {
             if let run = health.done[workout.id] {
                 Section("Wat je deed") {
                     LabeledContent("Wanneer", value: run.start.formatted(
-                        .dateTime.weekday(.wide).day().month(.wide).hour().minute().locale(Locale(identifier: "nl_NL"))))
+                        .dateTime.weekday(.wide).day().month(.wide).hour().minute().locale(Format.locale)))
                     if let km = run.km, km > 0.05 {
                         LabeledContent("Afstand", value: DoneRun.kmText(km))
                     }
@@ -76,7 +76,7 @@ struct WorkoutDetailView: View {
                         LabeledContent("Tempo", value: pace)
                     }
                     if let hr = run.heartRate {
-                        LabeledContent("Gemiddelde hartslag", value: "\(Int(hr.rounded())) per minuut")
+                        LabeledContent("Gemiddelde hartslag", value: String(localized: "\(Int(hr.rounded())) per minuut", comment: "Average heart rate, beats per minute"))
                     }
                 }
             }
@@ -99,10 +99,11 @@ struct WorkoutDetailView: View {
                 Text(WorkoutText.written(for: workout))
                     .font(.callout)
                     .textSelection(.enabled)
-                Button(copied ? "Gekopieerd" : "Kopieer als tekst",
-                       systemImage: copied ? "checkmark" : "doc.on.doc") {
+                Button {
                     UIPasteboard.general.string = WorkoutText.written(for: workout)
                     copied = true
+                } label: {
+                    copied ? Label("Gekopieerd", systemImage: "checkmark") : Label("Kopieer als tekst", systemImage: "doc.on.doc")
                 }
             } header: {
                 Text("Als tekst")
@@ -153,16 +154,16 @@ struct WorkoutDetailView: View {
         do {
             try store.replace(old, with: new, in: event.name)
         } catch {
-            planner.message = Message(title: "Lukt niet", text: error.localizedDescription)
+            planner.message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
             return
         }
         Task {
             if wasOnWatch { await planner.remove([old], time: event.defaultTime, events: store.events) }
-            if planNow { await planner.put([new], time: event.defaultTime, title: "Gewijzigd", events: store.events) }
+            if planNow { await planner.put([new], time: event.defaultTime, title: String(localized: "Gewijzigd"), events: store.events) }
             if wasCustom {
                 planner.setCustom(old.id, false)
-                planner.message = Message(title: "Gewijzigd",
-                    text: "De oude versie staat nog bij je eigen workouts op je Watch. Haal die daar weg en voeg de nieuwe toe met Voeg toe aan je workouts.")
+                planner.message = Message(title: String(localized: "Gewijzigd"),
+                    text: String(localized: "De oude versie staat nog bij je eigen workouts op je Watch. Haal die daar weg en voeg de nieuwe toe met Voeg toe aan je workouts.", comment: "Voeg toe aan je workouts is the button title on this screen; use its translation"))
             }
         }
         dismiss() // back to the list, which shows the new version

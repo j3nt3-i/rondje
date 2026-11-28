@@ -26,10 +26,14 @@ struct AddWorkoutView: View {
     }
 
     private let examples = [
-        Example(title: "Duurloop", text: "10 km rustig"),
-        Example(title: "Intervallen", text: "10 min inlopen, 5 keer 3 min hard met 2 min rustig, uitlopen"),
-        Example(title: "Heuvels", text: "15 min inlopen, 6 keer 45 sec heuvel op, 90 sec wandelend terug, uitlopen"),
-        Example(title: "Baan", text: "2 km inlopen, 8x 400 m snel met 200 m dribbel, 1 km uitlopen"),
+        Example(title: String(localized: "Duurloop", comment: "Example workout title"),
+                text: String(localized: "10 km rustig", comment: "Example workout description. The translation must stay readable by the workout parser")),
+        Example(title: String(localized: "Intervallen", comment: "Example workout title"),
+                text: String(localized: "10 min inlopen, 5 keer 3 min hard met 2 min rustig, uitlopen", comment: "Example workout description. The translation must stay readable by the workout parser")),
+        Example(title: String(localized: "Heuvels", comment: "Example workout title"),
+                text: String(localized: "15 min inlopen, 6 keer 45 sec heuvel op, 90 sec wandelend terug, uitlopen", comment: "Example workout description. The translation must stay readable by the workout parser")),
+        Example(title: String(localized: "Baan", comment: "Example workout title: track session"),
+                text: String(localized: "2 km inlopen, 8x 400 m snel met 200 m dribbel, 1 km uitlopen", comment: "Example workout description. The translation must stay readable by the workout parser")),
     ]
 
     var body: some View {
@@ -81,7 +85,7 @@ struct AddWorkoutView: View {
                 } header: {
                     Text("Beschrijf je training")
                 } footer: {
-                    Text("Schrijf het op zoals je het zou zeggen. Rustig, tempo, hard en sprint worden hartslagzones, en je kunt ook zelf een zone noemen, zoals z2." + (WorkoutAI.unavailableReason.map { " " + $0 } ?? ""))
+                    Text(String(localized: "Schrijf het op zoals je het zou zeggen. Rustig, tempo, hard en sprint worden hartslagzones, en je kunt ook zelf een zone noemen, zoals z2.", comment: "The words named here must be words the workout parser reads as zones") + (WorkoutAI.unavailableReason.map { " " + $0 } ?? ""))
                 }
 
                 Section {
@@ -129,7 +133,7 @@ struct AddWorkoutView: View {
                         .tint(Theme.accent)
                 }
             }
-            .navigationTitle(editing == nil ? "Nieuwe training" : "Training wijzigen")
+            .navigationTitle(editing == nil ? Text("Nieuwe training") : Text("Training wijzigen"))
             .keyboardHidesOnDrag()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -137,11 +141,13 @@ struct AddWorkoutView: View {
                     Button("Annuleer") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(editing == nil ? "Voeg toe" : "Bewaar") {
+                    Button {
                         if case .success(let w) = result {
                             onAdd(w, planNow)
                             dismiss()
                         }
+                    } label: {
+                        editing == nil ? Text("Voeg toe") : Text("Bewaar")
                     }
                     .bold()
                     .disabled(!isValid || thinking)
@@ -199,7 +205,7 @@ struct AddWorkoutView: View {
             date = day
         } label: {
             VStack(spacing: 3) {
-                Text(cal.isDateInToday(day) ? "Vandaag" : Format.shortWeekday(day))
+                Text(cal.isDateInToday(day) ? String(localized: "Vandaag") : Format.shortWeekday(day))
                     .font(.caption2.bold())
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -214,7 +220,7 @@ struct AddWorkoutView: View {
             .background(selected ? Theme.accent : Color(white: 0.17), in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Format.day(iso) + (busy ? ", er staat al een training" : ""))
+        .accessibilityLabel(busy ? String(localized: "\(Format.day(iso)), er staat al een training", comment: "Day in the day picker that already has a workout") : Format.day(iso))
     }
 
     // MARK: - Parsing
@@ -225,7 +231,7 @@ struct AddWorkoutView: View {
     }
 
     private var autoName: String {
-        guard case .success(let r) = reading else { return "\(Format.shortWeekday(date)) training" }
+        guard case .success(let r) = reading else { return String(localized: "\(Format.shortWeekday(date)) training", comment: "Default workout name: short weekday plus training") }
         return WorkoutText.autoName(date: dayString, for: r.workout, text: text)
     }
 
@@ -238,7 +244,7 @@ struct AddWorkoutView: View {
             let n = note.trimmingCharacters(in: .whitespacesAndNewlines)
             w.note = n.isEmpty ? nil : n
             if existingIDs.contains(w.id) {
-                return .failure(ScheduleError(message: "Er staat al een training met deze naam op die dag."))
+                return .failure(ScheduleError(message: String(localized: "Er staat al een training met deze naam op die dag.")))
             }
             return .success(w)
         }

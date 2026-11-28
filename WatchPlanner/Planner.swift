@@ -38,7 +38,7 @@ final class Planner {
             m.title = title
             message = m
         } catch {
-            message = Message(title: "Toevoegen lukt niet", text: error.localizedDescription)
+            message = Message(title: String(localized: "Toevoegen lukt niet"), text: error.localizedDescription)
         }
     }
 
@@ -58,17 +58,17 @@ struct Message: Identifiable {
 
 extension Message {
     init(_ r: ScheduleResult) {
-        var lines = ["\(r.scheduled) trainingen toegevoegd.",
-                     "Elke training verschijnt op de dag zelf bovenaan in Workout op je Watch, in het blok Rondje. In de Watch-app op je iPhone zie je wat de komende 7 dagen klaarstaat."]
+        var lines = [String(localized: "\(r.scheduled) trainingen toegevoegd."),
+                     String(localized: "Elke training verschijnt op de dag zelf bovenaan in Workout op je Watch, in het blok Rondje. In de Watch-app op je iPhone zie je wat de komende 7 dagen klaarstaat.")]
         if r.skippedPast > 0 {
-            lines.append("\(r.skippedPast) overgeslagen omdat ze al geweest zijn.")
+            lines.append(String(localized: "\(r.skippedPast) overgeslagen omdat ze al geweest zijn."))
         }
         if r.overLimit > 0 {
-            lines.append("Let op: je Watch kan er maar \(r.limit) tegelijk hebben. De eerste \(r.limit) staan erop, \(r.overLimit) nog niet. Voeg de rest later toe.")
+            lines.append(String(localized: "Let op: je Watch kan er maar \(r.limit) tegelijk hebben. De eerste \(r.limit) staan erop, \(r.overLimit) nog niet. Voeg de rest later toe."))
         }
         if !r.missing.isEmpty {
-            lines.append("Niet gelukt: \(r.missing.joined(separator: ", ")).")
+            lines.append(String(localized: "Niet gelukt: \(r.missing.joined(separator: ", "))."))
         }
-        self.init(title: r.missing.isEmpty ? "Toegevoegd" : "Deels gelukt", text: lines.joined(separator: "\n\n"))
+        self.init(title: r.missing.isEmpty ? String(localized: "Toegevoegd") : String(localized: "Deels gelukt"), text: lines.joined(separator: "\n\n"))
     }
 }

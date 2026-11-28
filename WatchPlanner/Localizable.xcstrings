@@ -1,0 +1,4035 @@
+{
+  "sourceLanguage": "nl",
+  "strings": {
+    " bij %@": {
+      "comment": "Where in the JSON an error is, like \" bij workouts.2.name\"",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " at %@"
+          }
+        }
+      }
+    },
+    "\"%@\" heeft een ongeldige datum of tijd.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%@\" has an invalid date or time."
+          }
+        }
+      }
+    },
+    "\"%@\" is geen geldige datum.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%@\" isn't a valid date."
+          }
+        }
+      }
+    },
+    "\"%@\": herhaal 1 tot 99 keer.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%@\": repeat 1 to 99 times."
+          }
+        }
+      }
+    },
+    "\"%@\": hier mis ik een tijd of afstand, zoals 3 min, 45 sec, 5 km of 400 m.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%@\": I'm missing a time or distance here, like 3 min, 45 sec, 5 km or 400 m."
+          }
+        }
+      }
+    },
+    "\"%@\": hoe lang of hoe ver? Bijvoorbeeld 8 km of 30 min.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%@\": how long or how far? For example 8 km or 30 min."
+          }
+        }
+      }
+    },
+    "\"%@\": zone moet tussen 1 en 5 liggen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"%@\": zone must be between 1 and 5."
+          }
+        }
+      }
+    },
+    "%@ hoogtemeters": {
+      "comment": "Trail climb in meters",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ m climbing"
+          }
+        }
+      }
+    },
+    "%@ km": {
+      "comment": "Distance, like 8,2 km",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ km"
+          }
+        }
+      }
+    },
+    "%@ km, %@ hoogtemeters": {
+      "comment": "Trail distance and climb",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ km, %2$@ m climbing"
+          }
+        }
+      }
+    },
+    "%@ op %@, nog %lld dagen. Lekker veel tijd om op te bouwen.": {
+      "comment": "Goal name, the day of the race, days to go",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@sentence@"
+          },
+          "substitutions": {
+            "sentence": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ on %2$@, %arg day to go. Plenty of time to build up."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ on %2$@, %arg days to go. Plenty of time to build up."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ op %@, nog %lld dagen. Mooi op tijd.": {
+      "comment": "Goal name, the day of the race, days to go",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@sentence@"
+          },
+          "substitutions": {
+            "sentence": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ on %2$@, %arg day to go. Nicely in time."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ on %2$@, %arg days to go. Nicely in time."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ op %@, nog maar %lld dagen. We gaan ervoor.": {
+      "comment": "Goal name, the day of the race, days to go",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@sentence@"
+          },
+          "substitutions": {
+            "sentence": {
+              "argNum": 3,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ on %2$@, only %arg day to go. Let's do this."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@ on %2$@, only %arg days to go. Let's do this."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@ per week": {
+      "comment": "Short summary: distance per week",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per week"
+          }
+        }
+      }
+    },
+    "%@ toegevoegd": {
+      "comment": "Alert title, the goal name\nGoal name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ added"
+          }
+        }
+      }
+    },
+    "%@ training": {
+      "comment": "Default workout name: short weekday plus training",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ workout"
+          }
+        }
+      }
+    },
+    "%@ verwijderen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete %@?"
+          }
+        }
+      }
+    },
+    "%@ · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@, er staat al een training": {
+      "comment": "Day in the day picker that already has a workout",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, already has a workout"
+          }
+        }
+      }
+    },
+    "%@, helder.": {
+      "comment": "The trail distance and climb as Rondje read them, e.g. '15 km, 400 hoogtemeters'",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, got it."
+          }
+        }
+      }
+    },
+    "%@, mooi doel!": {
+      "comment": "The finish time the runner typed, in their own words",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, great goal!"
+          }
+        }
+      }
+    },
+    "%@, nog %lld dagen. Lekker veel tijd om op te bouwen.": {
+      "comment": "The day of the race, days to go",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@sentence@"
+          },
+          "substitutions": {
+            "sentence": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@, %arg day to go. Plenty of time to build up."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@, %arg days to go. Plenty of time to build up."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, nog %lld dagen. Mooi op tijd.": {
+      "comment": "The day of the race, days to go",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@sentence@"
+          },
+          "substitutions": {
+            "sentence": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@, %arg day to go. Nicely in time."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@, %arg days to go. Nicely in time."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, nog maar %lld dagen. We gaan ervoor.": {
+      "comment": "The day of the race, days to go",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@sentence@"
+          },
+          "substitutions": {
+            "sentence": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@, only %arg day to go. Let's do this."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%1$@, only %arg days to go. Let's do this."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@: afstand heeft unit \"km\" nodig.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: distance needs unit \"km\"."
+          }
+        }
+      }
+    },
+    "%@: datum moet yyyy-mm-dd zijn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: date must be yyyy-mm-dd."
+          }
+        }
+      }
+    },
+    "%@: een block heeft geen stappen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: a block has no steps."
+          }
+        }
+      }
+    },
+    "%@: een doel heeft een waarde groter dan 0 nodig.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: a goal needs a value greater than 0."
+          }
+        }
+      }
+    },
+    "%@: iterations moet minstens 1 zijn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: iterations must be at least 1."
+          }
+        }
+      }
+    },
+    "%@: tijd heeft unit \"sec\" of \"min\" nodig.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: time needs unit \"sec\" or \"min\"."
+          }
+        }
+      }
+    },
+    "%@: voeg minstens een block toe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: add at least one block."
+          }
+        }
+      }
+    },
+    "%@: zone moet tussen 1 en 5 liggen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: zone must be between 1 and 5."
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld gedaan": {
+      "comment": "Number of workouts you ran",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld done"
+          }
+        }
+      }
+    },
+    "%lld gelezen met Apple Intelligence. Check even of ze kloppen.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld read with Apple Intelligence. Have a quick look if it's right."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld read with Apple Intelligence. Have a quick look if they're right."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld gewijzigd": {
+      "comment": "Number of changed workouts",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld changed"
+          }
+        }
+      }
+    },
+    "%lld hoogtemeters, dat wordt klimmen!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m of climbing, that's a lot of uphill!"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "comment": "Duration in minutes",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld nieuw": {
+      "comment": "Number of new workouts",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld new"
+          }
+        }
+      }
+    },
+    "%lld op Watch": {
+      "comment": "Number of workouts on the Apple Watch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld on Watch"
+          }
+        }
+      }
+    },
+    "%lld overgeslagen omdat ze al geweest zijn.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld skipped because it's already in the past."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld skipped because they're already in the past."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld per minuut": {
+      "comment": "Average heart rate, beats per minute",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bpm"
+          }
+        }
+      }
+    },
+    "%lld trainingen": {
+      "comment": "Number of workouts in a goal",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workout"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workouts"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld trainingen klaar": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workout ready"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workouts ready"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld trainingen toegevoegd.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workout added."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workouts added."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld u %lld min": {
+      "comment": "Duration in hours and minutes",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld h %2$lld min"
+          }
+        }
+      }
+    },
+    "%lld van %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld weg": {
+      "comment": "Number of removed workouts",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld removed"
+          }
+        }
+      }
+    },
+    "%lldx herhalen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat %lldx"
+          }
+        }
+      }
+    },
+    "%lldx per week": {
+      "comment": "Runs per week. Keep the digit: the chat reads it back as the answer.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldx per week"
+          }
+        }
+      }
+    },
+    "%lldx per week, mooi.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldx per week, nice."
+          }
+        }
+      }
+    },
+    "10 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 km"
+          }
+        }
+      }
+    },
+    "10 km gaat makkelijk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 km is easy"
+          }
+        }
+      }
+    },
+    "10 km lukt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can do 10 km"
+          }
+        }
+      }
+    },
+    "10 km rustig": {
+      "comment": "Example workout description. The translation must stay readable by the workout parser",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 km easy"
+          }
+        }
+      }
+    },
+    "10 km, een klassieker!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 km, a classic!"
+          }
+        }
+      }
+    },
+    "10 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 min"
+          }
+        }
+      }
+    },
+    "10 min inlopen, 5 keer 3 min hard met 2 min rustig, uitlopen": {
+      "comment": "Example workout description. The translation must stay readable by the workout parser",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 min warm-up, 5 times 3 min hard with 2 min easy, cool-down"
+          }
+        }
+      }
+    },
+    "15 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 km"
+          }
+        }
+      }
+    },
+    "15 min inlopen, 6 keer 45 sec heuvel op, 90 sec wandelend terug, uitlopen": {
+      "comment": "Example workout description. The translation must stay readable by the workout parser",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 min warm-up, 6 times 45 sec uphill, 90 sec walking back down, cool-down"
+          }
+        }
+      }
+    },
+    "2 km inlopen, 8x 400 m snel met 200 m dribbel, 1 km uitlopen": {
+      "comment": "Example workout description. The translation must stay readable by the workout parser",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 km warm-up, 8x 400 m fast with 200 m jog, 1 km cool-down"
+          }
+        }
+      }
+    },
+    "2 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 min"
+          }
+        }
+      }
+    },
+    "5 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 km"
+          }
+        }
+      }
+    },
+    "5 km gaat makkelijk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 km is easy"
+          }
+        }
+      }
+    },
+    "5 km lukt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can do 5 km"
+          }
+        }
+      }
+    },
+    "5x 3 min": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5x 3 min"
+          }
+        }
+      }
+    },
+    "AI": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI"
+          }
+        }
+      }
+    },
+    "Afstand": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distance"
+          }
+        }
+      }
+    },
+    "Alle trainingen van dit doel gaan weg, ook van je Watch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All workouts for this goal will be removed, from your Watch too."
+          }
+        }
+      }
+    },
+    "Alleen lezen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read only"
+          }
+        }
+      }
+    },
+    "Als tekst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As text"
+          }
+        }
+      }
+    },
+    "Andere datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other date"
+          }
+        }
+      }
+    },
+    "Annuleer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "Apple Intelligence is niet beschikbaar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence isn't available."
+          }
+        }
+      }
+    },
+    "Apple Intelligence kon dit ook niet lezen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence couldn't read this either."
+          }
+        }
+      }
+    },
+    "Apple Intelligence leest mee...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is reading..."
+          }
+        }
+      }
+    },
+    "Apple Intelligence staat uit. Zet het aan in Instellingen, dan snap ik je beter.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is off. Turn it on in Settings and I'll understand you better."
+          }
+        }
+      }
+    },
+    "Apple Intelligence werkt niet op dit toestel, dus ik snap je wat minder goed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence doesn't work on this device, so I'll understand you a bit less well."
+          }
+        }
+      }
+    },
+    "Apple Intelligence wordt nog gedownload.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is still downloading."
+          }
+        }
+      }
+    },
+    "Apple Intelligence wordt nog gedownload. Tot die tijd snap ik je wat minder goed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is still downloading. Until then I'll understand you a bit less well."
+          }
+        }
+      }
+    },
+    "Baan": {
+      "comment": "Example workout title: track session",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track"
+          }
+        }
+      }
+    },
+    "Beginnen met hardlopen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start running"
+          }
+        }
+      }
+    },
+    "Bekijk de prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View the prompt"
+          }
+        }
+      }
+    },
+    "Beschrijf je training": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe your workout"
+          }
+        }
+      }
+    },
+    "Bewaar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "Bij je eigen workouts op je Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In your own workouts on your Watch"
+          }
+        }
+      }
+    },
+    "Bij workouts": {
+      "comment": "Status: listed in the Workout app",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In workouts"
+          }
+        }
+      }
+    },
+    "Bijv. 13 december, of nog geen datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. 13 December, or no date yet"
+          }
+        }
+      }
+    },
+    "Bijv. 15 km, 400 hoogtemeters, of weet ik niet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. 15 km, 400 m climbing, or don't know"
+          }
+        }
+      }
+    },
+    "Bijv. 1:55 of onder de 2 uur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. 1:55 or under 2 hours"
+          }
+        }
+      }
+    },
+    "Bijv. 4": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. 4"
+          }
+        }
+      }
+    },
+    "Bijv. ja graag, ik heb er al een, of later": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. yes please, I already have one, or later"
+          }
+        }
+      }
+    },
+    "Bijv. nooit op woensdag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. never on Wednesday"
+          }
+        }
+      }
+    },
+    "Bijv. uitlopen, of onder de 2 uur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E.g. finish, or under 2 hours"
+          }
+        }
+      }
+    },
+    "Bijvoorbeeld: 10 min inlopen, 5 keer 3 min hard met 2 min rust, uitlopen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example: 10 min warm-up, 5 times 3 min hard with 2 min rest, cool-down"
+          }
+        }
+      }
+    },
+    "Cooling-down": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cool-down"
+          }
+        }
+      }
+    },
+    "Daarvoor kijkt Rondje graag even in Apple Health.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For that, Rondje would like a quick look in Apple Health."
+          }
+        }
+      }
+    },
+    "Dank je! Ik ga je schema lezen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks! I'll read your plan."
+          }
+        }
+      }
+    },
+    "Dank je, dan weet ik waar je staat.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks, now I know where you're at."
+          }
+        }
+      }
+    },
+    "Datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "De grote dag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The big day"
+          }
+        }
+      }
+    },
+    "De grote dag: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The big day: %@"
+          }
+        }
+      }
+    },
+    "De laatste 4 weken liep je %lld keer, samen %@. Dat is zo'n %@ per week.": {
+      "comment": "Chat line from Rondje: runs, total distance, distance per week",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@sentence@"
+          },
+          "substitutions": {
+            "sentence": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "In the last 4 weeks you went for %arg run, %2$@ in total. That's about %3$@ per week."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "In the last 4 weeks you went for %arg runs, %2$@ in total. That's about %3$@ per week."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "De laatste 4 weken liep je %lld keer.": {
+      "comment": "Chat line from Rondje: number of runs",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In the last 4 weeks you went for %lld run."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In the last 4 weeks you went for %lld runs."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "De laatste 4 weken zie ik geen loopjes.": {
+      "comment": "Chat line from Rondje",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't see any runs in the last 4 weeks."
+          }
+        }
+      }
+    },
+    "De oude versie staat nog bij je eigen workouts op je Watch. Haal die daar weg en voeg de nieuwe toe met Voeg toe aan je workouts.": {
+      "comment": "Voeg toe aan je workouts is the button title on this screen; use its translation",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The old version is still in your own workouts on your Watch. Remove it there and add the new one with Add to your workouts."
+          }
+        }
+      }
+    },
+    "De training van vandaag staat klaar in Workout op je Watch, met hartslagzones.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's workout is ready in Workout on your Watch, with heart rate zones."
+          }
+        }
+      }
+    },
+    "Deels gelukt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partly done"
+          }
+        }
+      }
+    },
+    "Deze dag staat al: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This day is already set: %@"
+          }
+        }
+      }
+    },
+    "Di 1 dec": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tue 1 Dec"
+          }
+        }
+      }
+    },
+    "Do 3 dec": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu 3 Dec"
+          }
+        }
+      }
+    },
+    "Doe ik later": {
+      "comment": "Pill and answer: I'll do it later. Must contain 'later' in English: the chat reads it back.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll do it later"
+          }
+        }
+      }
+    },
+    "Doel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal"
+          }
+        }
+      }
+    },
+    "Doel bestaat niet meer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal no longer exists"
+          }
+        }
+      }
+    },
+    "Doel wijzigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit goal"
+          }
+        }
+      }
+    },
+    "Doelen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goals"
+          }
+        }
+      }
+    },
+    "Duurloop": {
+      "comment": "Example workout title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long run"
+          }
+        }
+      }
+    },
+    "Een halve marathon, stoer!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A half marathon, nice one!"
+          }
+        }
+      }
+    },
+    "Een marathon, respect!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A marathon, respect!"
+          }
+        }
+      }
+    },
+    "Een schema dat bij je past": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A plan that fits you"
+          }
+        }
+      }
+    },
+    "Een trail, mooi! Hoe ver is hij, en hoeveel hoogtemeters?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A trail, nice! How far is it, and how much climbing?"
+          }
+        }
+      }
+    },
+    "Elke ochtend op je pols": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your wrist every morning"
+          }
+        }
+      }
+    },
+    "Elke training verschijnt op de dag zelf bovenaan in Workout op je Watch, in het blok Rondje. In de Watch-app op je iPhone zie je wat de komende 7 dagen klaarstaat.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each workout shows up at the top of Workout on your Watch on the day itself, under Rondje. In the Watch app on your iPhone you can see what's ready for the next 7 days."
+          }
+        }
+      }
+    },
+    "En hoeveel hoogtemeters heeft hij? Weet je het niet, ook goed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "And how much climbing does it have? Don't know? That's fine too."
+          }
+        }
+      }
+    },
+    "En hoeveel kilometer is hij?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "And how many kilometres is it?"
+          }
+        }
+      }
+    },
+    "Er is al een doel met die naam.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There's already a goal with that name."
+          }
+        }
+      }
+    },
+    "Er staan geen trainingen in het schema.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no workouts in the plan."
+          }
+        }
+      }
+    },
+    "Er staan geen trainingen meer op de planning vanaf vandaag.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no workouts planned from today on."
+          }
+        }
+      }
+    },
+    "Er staat al een training met deze naam op die dag.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There's already a workout with this name on that day."
+          }
+        }
+      }
+    },
+    "Fijn doel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great goal."
+          }
+        }
+      }
+    },
+    "Fit blijven": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay fit"
+          }
+        }
+      }
+    },
+    "Ga verder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "Gebruik dit niet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't use this"
+          }
+        }
+      }
+    },
+    "Gedaan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Gedaan, %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done, %@"
+          }
+        }
+      }
+    },
+    "Geef je doel een naam.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give your goal a name."
+          }
+        }
+      }
+    },
+    "Geen": {
+      "comment": "Answer: no wishes for the schedule",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "Geen alert": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No alert"
+          }
+        }
+      }
+    },
+    "Geen geldige JSON%@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not valid JSON%@."
+          }
+        }
+      }
+    },
+    "Geen geldige JSON.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not valid JSON."
+          }
+        }
+      }
+    },
+    "Geen loopjes in 4 weken": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No runs in 4 weeks"
+          }
+        }
+      }
+    },
+    "Geen probleem! Kies hieronder iets, bijvoorbeeld Fit blijven. Je kunt het later nog veranderen.": {
+      "comment": "Fit blijven is the name of one of the goal pills",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No problem! Pick something below, like Stay fit. You can always change it later."
+          }
+        }
+      }
+    },
+    "Geen probleem, dan pas ik dat aan.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No problem, I'll change that."
+          }
+        }
+      }
+    },
+    "Geen probleem, dat zoeken we later uit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No problem, we'll figure that out later."
+          }
+        }
+      }
+    },
+    "Geen toestemming om trainingen te plannen. Zet het aan in Instellingen > Watch Planner.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No permission to schedule workouts. Turn it on in Settings > Watch Planner."
+          }
+        }
+      }
+    },
+    "Geen vaste dag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No set day"
+          }
+        }
+      }
+    },
+    "Geen wensen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No wishes"
+          }
+        }
+      }
+    },
+    "Gekopieerd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        }
+      }
+    },
+    "Gelezen met Apple Intelligence. Check even of het klopt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read with Apple Intelligence. Have a quick look if it's right."
+          }
+        }
+      }
+    },
+    "Gelukt! Ik vond %lld trainingen. Kijk even of ze kloppen.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Done! I found %lld workout. Have a quick look if it's right."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Done! I found %lld workouts. Have a quick look if they're right."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Gemiddelde hartslag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average heart rate"
+          }
+        }
+      }
+    },
+    "Geplakt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasted"
+          }
+        }
+      }
+    },
+    "Geweest": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past"
+          }
+        }
+      }
+    },
+    "Gewijzigd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changed"
+          }
+        }
+      }
+    },
+    "Halve marathon": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half marathon"
+          }
+        }
+      }
+    },
+    "Hard": {
+      "comment": "Interval step: the hard part",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard"
+          }
+        }
+      }
+    },
+    "Heb je gelopen, dan vinkt Rondje je training af.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once you've run, Rondje ticks off your workout."
+          }
+        }
+      }
+    },
+    "Heb je wensen voor je schema? Bijvoorbeeld een lange duurloop in het weekend of nooit op woensdag. Geen wensen mag ook.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any wishes for your plan? For example a long run at the weekend, or never on Wednesday. No wishes is fine too."
+          }
+        }
+      }
+    },
+    "Helemaal goed, de grote dag is nu %@.": {
+      "comment": "The new day of the race",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All good, the big day is now %@."
+          }
+        }
+      }
+    },
+    "Helemaal goed, ik heb het aangepast naar %@.": {
+      "comment": "Trail distance and climb, e.g. '15 km, 400 hoogtemeters'",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All good, I've changed it to %@."
+          }
+        }
+      }
+    },
+    "Helemaal goed, ik heb het aangepast naar %lldx per week.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All good, I've changed it to %lldx per week."
+          }
+        }
+      }
+    },
+    "Helemaal goed, ik heb het aangepast: %@.": {
+      "comment": "The new answer, as Rondje read it",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All good, I've changed it: %@."
+          }
+        }
+      }
+    },
+    "Helemaal goed, je doel heet nu %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All good, your goal is now called %@."
+          }
+        }
+      }
+    },
+    "Help me ermee": {
+      "comment": "Pill and answer: Rondje helps make a schedule. Must contain 'help' in English: the chat reads it back.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Help me with it"
+          }
+        }
+      }
+    },
+    "Herstel": {
+      "comment": "Interval step: the recovery part",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recovery"
+          }
+        }
+      }
+    },
+    "Het hele schema staat op je klembord. Handig om aan je eigen AI te geven om het aan te passen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whole plan is on your clipboard. Handy for giving to your own AI to tweak it."
+          }
+        }
+      }
+    },
+    "Het is een trailrun met %@ hoogtemeters.": {
+      "comment": "A line in the prompt for the runner's own AI",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a trail run with %@ m of climbing."
+          }
+        }
+      }
+    },
+    "Het is een trailrun van %@ km met %@ hoogtemeters.": {
+      "comment": "A line in the prompt for the runner's own AI",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a %1$@ km trail run with %2$@ m of climbing."
+          }
+        }
+      }
+    },
+    "Het is een trailrun van %@ km.": {
+      "comment": "A line in the prompt for the runner's own AI",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a %@ km trail run."
+          }
+        }
+      }
+    },
+    "Het is een trailrun.": {
+      "comment": "A line in the prompt for the runner's own AI",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a trail run."
+          }
+        }
+      }
+    },
+    "Heuvels": {
+      "comment": "Example workout title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hills"
+          }
+        }
+      }
+    },
+    "Hier is mijn schema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here's my plan"
+          }
+        }
+      }
+    },
+    "Hierna vraagt Apple welke gegevens je deelt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next, Apple asks which data you want to share."
+          }
+        }
+      }
+    },
+    "Hoe lang is je trail, en hoeveel hoogtemeters? Typ bijvoorbeeld 15 km, 400 hoogtemeters, of weet ik niet.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How long is your trail, and how much climbing? Type for example 15 km, 400 m climbing, or don't know."
+          }
+        }
+      }
+    },
+    "Hoe vaak per week wil je hardlopen? Twijfel je, dan is 3 keer een mooi begin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many times a week do you want to run? Not sure? 3 times is a nice start."
+          }
+        }
+      }
+    },
+    "Hoe vaak per week wil je lopen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How many times a week do you want to run?"
+          }
+        }
+      }
+    },
+    "Hoe ver kun je nu lopen, en hoe zwaar voelt dat? Bijvoorbeeld: 5 km lukt, maar het is zwaar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How far can you run now, and how hard does it feel? For example: I can do 5 km, but it's tough."
+          }
+        }
+      }
+    },
+    "Hoi! Waar train je voor?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi! What are you training for?"
+          }
+        }
+      }
+    },
+    "Ik gebruik %@": {
+      "comment": "The AI app the runner picked, e.g. Claude",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I use %@"
+          }
+        }
+      }
+    },
+    "Ik heb er al een": {
+      "comment": "Pill and answer: I already have a schedule. Must contain 'already' in English: the chat reads it back.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I already have one"
+          }
+        }
+      }
+    },
+    "Ik heb het antwoord al": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I already have the answer"
+          }
+        }
+      }
+    },
+    "Ik kan je helpen een schema te maken met je eigen AI, zoals Claude of ChatGPT. Wil je dat, of heb je al een schema? Later mag ook.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I can help you make a plan with your own AI, like Claude or ChatGPT. Want that, or do you already have a plan? Later is fine too."
+          }
+        }
+      }
+    },
+    "Ik mis nog hoe lang of hoe ver je loopt. Bijvoorbeeld \"8 km rustig\" of \"5 keer 3 min hard met 2 min rust\".": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I still need to know how long or how far you're running. For example \"8 km easy\" or \"5 times 3 min hard with 2 min rest\"."
+          }
+        }
+      }
+    },
+    "Ik plak of typ het zelf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'll paste or type it myself"
+          }
+        }
+      }
+    },
+    "Ik vond geen trainingen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I didn't find any workouts."
+          }
+        }
+      }
+    },
+    "Ik vond geen trainingen. Zet bij elke training een datum (1-12-2026) of een dag (dinsdag), met hoe lang of hoe ver.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I didn't find any workouts. Give each workout a date (1 Dec 2026) or a day (Tuesday), plus how long or how far."
+          }
+        }
+      }
+    },
+    "Ik zie geen VO2max in Apple Health. De rest blijft staan.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't see a VO2max in Apple Health. The rest stays."
+          }
+        }
+      }
+    },
+    "Ik zie in Apple Health geen loopjes van de laatste 3 maanden. Vertel het zelf maar: wat lukt je nu?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't see any runs from the last 3 months in Apple Health. Just tell me: what can you do now?"
+          }
+        }
+      }
+    },
+    "In Apple Health zie ik dit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here's what I see in Apple Health."
+          }
+        }
+      }
+    },
+    "Intervallen": {
+      "comment": "Example workout title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervals"
+          }
+        }
+      }
+    },
+    "Je VO2max is %@.": {
+      "comment": "Chat line from Rondje",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your VO2max is %@."
+          }
+        }
+      }
+    },
+    "Je VO2max is %@. Die zet ik er ook bij.": {
+      "comment": "VO2max value with its unit",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your VO2max is %@. I'll add that too."
+          }
+        }
+      }
+    },
+    "Je Watch wordt ook bijgewerkt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Watch gets updated too."
+          }
+        }
+      }
+    },
+    "Je kilometers, langste loop, tempo en VO2max. Je ziet ze eerst en zegt zelf of ze in je prompt komen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your kilometres, longest run, pace and VO2max. You see them first and decide if they go in your prompt."
+          }
+        }
+      }
+    },
+    "Je langste loop in 3 maanden was %@.": {
+      "comment": "Chat line from Rondje",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your longest run in 3 months was %@."
+          }
+        }
+      }
+    },
+    "Je prompt is klaar. Kopieer hem, dan open je zo je AI-app.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your prompt is ready. Copy it, then open your AI app."
+          }
+        }
+      }
+    },
+    "Je schema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
+          }
+        }
+      }
+    },
+    "Je tempo is gemiddeld %@ en je VO2max %@.": {
+      "comment": "Chat line from Rondje: pace like 5:42 /km, VO2max number",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your average pace is %1$@ and your VO2max is %2$@."
+          }
+        }
+      }
+    },
+    "Je tempo is gemiddeld %@.": {
+      "comment": "Chat line from Rondje: pace like 5:42 /km",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your average pace is %@."
+          }
+        }
+      }
+    },
+    "Kies een doel, zoals een wedstrijd of je eerste 10 km. Rondje telt met je af.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a goal, like a race or your first 10 km. Rondje counts down with you."
+          }
+        }
+      }
+    },
+    "Kies gerust een van de knoppen hieronder.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feel free to pick one of the buttons below."
+          }
+        }
+      }
+    },
+    "Kijk in Apple Health": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check Apple Health"
+          }
+        }
+      }
+    },
+    "Klaar om je doel te maken. Trainingen voeg je later toe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready to make your goal. You can add workouts later."
+          }
+        }
+      }
+    },
+    "Klopt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's right"
+          }
+        }
+      }
+    },
+    "Klopt dat nog? Dan zet ik het in je prompt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is that still right? Then I'll put it in your prompt."
+          }
+        }
+      }
+    },
+    "Klopt wat ik in Apple Health zie? Tik dan op Klopt. Je mag er ook bij vertellen hoe zwaar het lopen nu voelt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is what I see in Apple Health right? Then tap That's right. You can also tell me how hard running feels right now."
+          }
+        }
+      }
+    },
+    "Komt direct bij je eigen workouts op je Watch, zonder datum.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goes straight into your own workouts on your Watch, without a date."
+          }
+        }
+      }
+    },
+    "Kopieer als tekst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy as text"
+          }
+        }
+      }
+    },
+    "Kopieer prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy prompt"
+          }
+        }
+      }
+    },
+    "Koppel Apple Health": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Apple Health"
+          }
+        }
+      }
+    },
+    "Laat je eigen AI, zoals Claude of ChatGPT, een schema maken. Of typ je trainingen zoals je ze zegt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let your own AI, like Claude or ChatGPT, make a plan. Or type your workouts the way you'd say them."
+          }
+        }
+      }
+    },
+    "Langer dan 10 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than 10 km"
+          }
+        }
+      }
+    },
+    "Let op: je Watch kan er maar %lld tegelijk hebben. De eerste %lld staan erop, %lld nog niet. Voeg de rest later toe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heads up: your Watch can only hold %1$lld at a time. The first %2$lld are on it, %3$lld aren't yet. Add the rest later."
+          }
+        }
+      }
+    },
+    "Leuk dat je begint!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great that you're starting!"
+          }
+        }
+      }
+    },
+    "Leuk! Ik stel je een paar vragen en maak daar een prompt van. Die kopieer je naar je eigen AI, zoals Claude of ChatGPT. Het antwoord plak je hier terug, en dan zet ik je trainingen klaar.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nice! I'll ask you a few questions and turn them into a prompt. You copy that to your own AI, like Claude or ChatGPT. Paste the answer back here, and I'll get your workouts ready."
+          }
+        }
+      }
+    },
+    "Loop": {
+      "comment": "A single running step, the noun",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run"
+          }
+        }
+      }
+    },
+    "Lukt niet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn't work"
+          }
+        }
+      }
+    },
+    "Maak doel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create goal"
+          }
+        }
+      }
+    },
+    "Maak een schema voor de Devil's Trail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make a plan for the Devil's Trail"
+          }
+        }
+      }
+    },
+    "Mag leeg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        }
+      }
+    },
+    "Marathon": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marathon"
+          }
+        }
+      }
+    },
+    "Meteen op Watch zetten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put on Watch right away"
+          }
+        }
+      }
+    },
+    "Mijn schema": {
+      "comment": "Name of a schedule that has none",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My plan"
+          }
+        }
+      }
+    },
+    "Mooi doel!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great goal!"
+          }
+        }
+      }
+    },
+    "Mooi, %@!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nice, %@!"
+          }
+        }
+      }
+    },
+    "Mooi, 5 km!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nice, 5 km!"
+          }
+        }
+      }
+    },
+    "Morgen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
+          }
+        }
+      }
+    },
+    "Naam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "Naam (mag leeg)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (optional)"
+          }
+        }
+      }
+    },
+    "Neem ook mijn VO2max mee": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include my VO2max too"
+          }
+        }
+      }
+    },
+    "Net begonnen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just started"
+          }
+        }
+      }
+    },
+    "Niet gelukt: %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn't work: %@."
+          }
+        }
+      }
+    },
+    "Niet nu": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "Nieuw": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New"
+          }
+        }
+      }
+    },
+    "Nieuw doel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New goal"
+          }
+        }
+      }
+    },
+    "Nieuwe training": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New workout"
+          }
+        }
+      }
+    },
+    "Nog geen datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No date yet"
+          }
+        }
+      }
+    },
+    "Nog geen trainingen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No workouts yet"
+          }
+        }
+      }
+    },
+    "Nog niets veranderd.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing changed yet."
+          }
+        }
+      }
+    },
+    "Nog wensen voor je schema? Bijvoorbeeld een lange duurloop in het weekend, heuvels, of nooit op woensdag.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any wishes for your plan? For example a long run at the weekend, hills, or never on Wednesday."
+          }
+        }
+      }
+    },
+    "Of plak het antwoord hier": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or paste the answer here"
+          }
+        }
+      }
+    },
+    "Of typ je eigen doel, bijv. Devil's Trail": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or type your own goal, e.g. Devil's Trail"
+          }
+        }
+      }
+    },
+    "Of vertel er iets bij, bijv. het voelt zwaar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or add something, e.g. it feels tough"
+          }
+        }
+      }
+    },
+    "Of vertel het zelf, bijv. 2x per week 6 km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or tell me yourself, e.g. 2x per week 6 km"
+          }
+        }
+      }
+    },
+    "Op Watch": {
+      "comment": "Status: on the Apple Watch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Watch"
+          }
+        }
+      }
+    },
+    "Op je Watch gezet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put on your Watch"
+          }
+        }
+      }
+    },
+    "Op welke dag is je wedstrijd of doel? Typ bijvoorbeeld 13 december, of nog geen datum.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What day is your race or goal? Type for example 13 December, or no date yet."
+          }
+        }
+      }
+    },
+    "Opbouw": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structure"
+          }
+        }
+      }
+    },
+    "Open": {
+      "comment": "Step with no target",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        }
+      }
+    },
+    "Opgeslagen doelen konden niet geladen worden. %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load your saved goals. %@"
+          }
+        }
+      }
+    },
+    "Opnieuw plakken": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste again"
+          }
+        }
+      }
+    },
+    "Opslaan lukt niet: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't save: %@"
+          }
+        }
+      }
+    },
+    "Pas de tekst aan, of plak een nieuw schema eroverheen. Elke training begint met een datum, zoals 1 dec 2026: Heuvels.": {
+      "comment": "The example after zoals must stay a date plus workout name the app can read, like 1 Dec 2026: Hills",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit the text, or paste a new plan over it. Each workout starts with a date, like 1 Dec 2026: Hills."
+          }
+        }
+      }
+    },
+    "Plak een schema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste a plan"
+          }
+        }
+      }
+    },
+    "Plak een schema, bijvoorbeeld van je eigen AI, of voeg zelf een training toe.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste a plan, for example from your own AI, or add a workout yourself."
+          }
+        }
+      }
+    },
+    "Plak hier het antwoord als je terug bent.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the answer here when you're back."
+          }
+        }
+      }
+    },
+    "Plak hier het hele antwoord van je AI-app, met alle trainingen erin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste the whole answer from your AI app here, with all the workouts in it."
+          }
+        }
+      }
+    },
+    "Plak je het hele antwoord nog een keer?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could you paste the whole answer again?"
+          }
+        }
+      }
+    },
+    "Plak of typ hier je schema.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste or type your plan here."
+          }
+        }
+      }
+    },
+    "Plak of typ je schema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste or type your plan"
+          }
+        }
+      }
+    },
+    "Plannen werkt hier niet. Je hebt een iPhone met een gekoppelde Apple Watch nodig.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduling doesn't work here. You need an iPhone with a paired Apple Watch."
+          }
+        }
+      }
+    },
+    "Prima, dan doen we dat later.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine, we'll do that later."
+          }
+        }
+      }
+    },
+    "Prima, dan houden we het flexibel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine, we'll keep it flexible."
+          }
+        }
+      }
+    },
+    "Prima, dan laat ik Apple Health erbuiten. Wat lukt je nu? En hoe zwaar voelt dat?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine, I'll leave Apple Health out. What can you do now? And how hard does it feel?"
+          }
+        }
+      }
+    },
+    "Prima, een tijd kun je later nog kiezen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine, you can pick a time later."
+          }
+        }
+      }
+    },
+    "Prompt nog een keer kopiëren": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy prompt again"
+          }
+        }
+      }
+    },
+    "Racetempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Race pace"
+          }
+        }
+      }
+    },
+    "Rondje": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje"
+          }
+        }
+      }
+    },
+    "Rondje kijkt in Apple Health welke loopjes je hebt gedaan. Rondje leest alleen en slaat niets op.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje checks Apple Health for the runs you've done. Rondje only reads and stores nothing."
+          }
+        }
+      }
+    },
+    "Rondje maakt je trainingen. Tik om over te slaan.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje is making your workouts. Tap to skip."
+          }
+        }
+      }
+    },
+    "Rondje typt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje is typing"
+          }
+        }
+      }
+    },
+    "Rondje zet niets in Health en bewaart er niets van.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje doesn't write anything to Health and doesn't keep any of it."
+          }
+        }
+      }
+    },
+    "Schema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan"
+          }
+        }
+      }
+    },
+    "Schema bijgewerkt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan updated"
+          }
+        }
+      }
+    },
+    "Schema bijwerken...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updating plan..."
+          }
+        }
+      }
+    },
+    "Schema lezen...": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading plan..."
+          }
+        }
+      }
+    },
+    "Schrijf het op zoals je het zou zeggen. Rustig, tempo, hard en sprint worden hartslagzones, en je kunt ook zelf een zone noemen, zoals z2.": {
+      "comment": "The words named here must be words the workout parser reads as zones",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write it the way you'd say it. Easy, tempo, hard and sprint become heart rate zones, and you can also name a zone yourself, like z2."
+          }
+        }
+      }
+    },
+    "Sluit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        }
+      }
+    },
+    "Sorry, daar kom ik niet uit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorry, I can't make sense of that."
+          }
+        }
+      }
+    },
+    "Sorry, daar kwam ik niet uit.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorry, I couldn't make sense of that."
+          }
+        }
+      }
+    },
+    "Sorry, ik stelde twee vragen tegelijk. Wil je hulp met een schema, of heb je er al een?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorry, I asked two things at once. Do you want help with a plan, or do you already have one?"
+          }
+        }
+      }
+    },
+    "Staat op je Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your Watch"
+          }
+        }
+      }
+    },
+    "Tempo": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pace"
+          }
+        }
+      }
+    },
+    "Terug": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "Tijd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "Tik om dit antwoord te veranderen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to change this answer"
+          }
+        }
+      }
+    },
+    "Toegevoegd": {
+      "comment": "Alert title: added to the Watch",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added"
+          }
+        }
+      }
+    },
+    "Toegevoegd, verschijnt %@ op je Watch": {
+      "comment": "The day, like do 26 nov",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added, shows up on your Watch on %@"
+          }
+        }
+      }
+    },
+    "Toevoegen lukt niet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't add"
+          }
+        }
+      }
+    },
+    "Top, dan plak je hem zo hier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Great, then just paste it here."
+          }
+        }
+      }
+    },
+    "Trailrun": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trail run"
+          }
+        }
+      }
+    },
+    "Training": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout"
+          }
+        }
+      }
+    },
+    "Training toevoegen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add workout"
+          }
+        }
+      }
+    },
+    "Training wijzigen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit workout"
+          }
+        }
+      }
+    },
+    "Trainingen maken": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make workouts"
+          }
+        }
+      }
+    },
+    "Uitleg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        }
+      }
+    },
+    "Van Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from Watch"
+          }
+        }
+      }
+    },
+    "Vandaag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Vanzelf afgevinkt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticked off automatically"
+          }
+        }
+      }
+    },
+    "Veld \"%@\" ontbreekt%@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field \"%1$@\" is missing%2$@."
+          }
+        }
+      }
+    },
+    "Verkeerd type%@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong type%@."
+          }
+        }
+      }
+    },
+    "Verstuur": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "Verwijder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "Verwijder doel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete goal"
+          }
+        }
+      }
+    },
+    "Vink je trainingen vanzelf af": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tick off your workouts automatically"
+          }
+        }
+      }
+    },
+    "Voeg doel toe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add goal"
+          }
+        }
+      }
+    },
+    "Voeg toe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "Voeg toe aan je workouts": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add to your workouts"
+          }
+        }
+      }
+    },
+    "Volgende training": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next workout"
+          }
+        }
+      }
+    },
+    "Voor Apple Intelligence heb je iOS 26 nodig. Tot die tijd snap ik je wat minder goed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence needs iOS 26. Until then I'll understand you a bit less well."
+          }
+        }
+      }
+    },
+    "Waar train je voor?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are you training for?"
+          }
+        }
+      }
+    },
+    "Waar train je voor? Een wedstrijd, een afstand, of gewoon fit blijven. Kies hierboven, of typ bijvoorbeeld Devil's Trail.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are you training for? A race, a distance, or just staying fit. Pick one above, or type for example Devil's Trail."
+          }
+        }
+      }
+    },
+    "Waarde ontbreekt%@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Value is missing%@."
+          }
+        }
+      }
+    },
+    "Wanneer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When"
+          }
+        }
+      }
+    },
+    "Wanneer is de grote dag?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When's the big day?"
+          }
+        }
+      }
+    },
+    "Wanneer · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When · %@"
+          }
+        }
+      }
+    },
+    "Warming-up": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm-up"
+          }
+        }
+      }
+    },
+    "Wat ga je doen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you'll do"
+          }
+        }
+      }
+    },
+    "Wat je deed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you did"
+          }
+        }
+      }
+    },
+    "Wat je gaat doen en waarom, bijvoorbeeld wat voor heuvel je zoekt. Staat bovenaan bij de training.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you'll do and why, for example what kind of hill to look for. Shows at the top of the workout."
+          }
+        }
+      }
+    },
+    "Wat je nu loopt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you run now"
+          }
+        }
+      }
+    },
+    "Wat lukt je nu? En hoe zwaar voelt dat?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What can you do now? And how hard does it feel?"
+          }
+        }
+      }
+    },
+    "Wat weg of veranderd is gaat van je Watch, nieuwe en veranderde trainingen komen erop.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Removed or changed workouts come off your Watch, new and changed ones go on."
+          }
+        }
+      }
+    },
+    "Wat wil je bereiken? Bijvoorbeeld uitlopen, een tijd neerzetten of sneller worden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What do you want to achieve? For example finish, set a time or get faster."
+          }
+        }
+      }
+    },
+    "Wat wil je halen? Bijvoorbeeld uitlopen, een tijd neerzetten of sneller worden. Zeg het gerust in je eigen woorden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What are you aiming for? For example finish, set a time or get faster. Feel free to say it in your own words."
+          }
+        }
+      }
+    },
+    "Week 1 begint op": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week 1 starts on"
+          }
+        }
+      }
+    },
+    "Week van %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week of %@"
+          }
+        }
+      }
+    },
+    "Weet ik niet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't know"
+          }
+        }
+      }
+    },
+    "Weet ik nog niet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sure yet"
+          }
+        }
+      }
+    },
+    "Weg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        }
+      }
+    },
+    "Welke %@ bedoel je? %@ of %@?": {
+      "comment": "A day number as an ordinal (13e, 13th), then two dates with that day",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which %1$@ do you mean? %2$@ or %3$@?"
+          }
+        }
+      }
+    },
+    "Welke AI gebruik je? Plak de prompt daar en verstuur hem.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which AI do you use? Paste the prompt there and send it."
+          }
+        }
+      }
+    },
+    "Welke dag in %@ precies?": {
+      "comment": "A month name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which day in %@ exactly?"
+          }
+        }
+      }
+    },
+    "Welke tijd wil je neerzetten? Typ bijvoorbeeld 1:55 of onder de 2 uur.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What time do you want to run? Type for example 1:55 or under 2 hours."
+          }
+        }
+      }
+    },
+    "Werk ook je Watch bij": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update your Watch too"
+          }
+        }
+      }
+    },
+    "Wijzig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "Wijzig naam en datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit name and date"
+          }
+        }
+      }
+    },
+    "Wijzig schema": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit plan"
+          }
+        }
+      }
+    },
+    "Wordt het %@ of %lld keer per week? Je kunt het later altijd nog aanpassen.": {
+      "comment": "First: one or more numbers ('3' or '2, 3'), then the last number",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will it be %1$@ or %2$lld times a week? You can always change it later."
+          }
+        }
+      }
+    },
+    "Z%lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z%lld"
+          }
+        }
+      }
+    },
+    "Zal ik je helpen met een schema? Of heb je er al een?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shall I help you with a plan? Or do you already have one?"
+          }
+        }
+      }
+    },
+    "Zet Apple Intelligence aan in Instellingen, dan leest die mee als de app iets niet snapt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on Apple Intelligence in Settings, and it'll help out when the app doesn't understand something."
+          }
+        }
+      }
+    },
+    "Zet alles op Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put everything on Watch"
+          }
+        }
+      }
+    },
+    "Zet er een schema in": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a plan"
+          }
+        }
+      }
+    },
+    "Zie je hem nog niet in Rondje op je Watch? Dat klopt, hij staat daar op de dag zelf. Eerder kijken: open Workout, tik bij Rondje op de drie puntjes en dan op View More. Onder Upcoming staat hij.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not seeing it in Rondje on your Watch yet? That's right, it shows up there on the day itself. Want to look sooner? Open Workout, tap the three dots next to Rondje, then View More. You'll find it under Upcoming."
+          }
+        }
+      }
+    },
+    "Zo 13 dec": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sun 13 Dec"
+          }
+        }
+      }
+    },
+    "Zo 6 dec": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sun 6 Dec"
+          }
+        }
+      }
+    },
+    "Zo wordt hij": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here's how it looks"
+          }
+        }
+      }
+    },
+    "Zoek de datum, afstand en hoogtemeters van %@ op als je die niet weet, en houd daar rekening mee in het schema.": {
+      "comment": "A line in the prompt for the runner's own AI. The goal name the runner typed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look up the date, distance and elevation gain of %@ if you don't know them, and take them into account in the plan."
+          }
+        }
+      }
+    },
+    "de laatste 4 weken %lld loopjes": {
+      "comment": "Part of the AI prompt, lower case: number of runs",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld run in the last 4 weeks"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld runs in the last 4 weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "de laatste 4 weken %lld loopjes, samen %@ (ongeveer %@ per week)": {
+      "comment": "Part of the AI prompt, lower case: runs, total distance, distance per week",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@sentence@"
+          },
+          "substitutions": {
+            "sentence": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg run in the last 4 weeks, %2$@ in total (about %3$@ per week)"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg runs in the last 4 weeks, %2$@ in total (about %3$@ per week)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "de laatste 4 weken geen loopjes": {
+      "comment": "Part of the AI prompt, about the runner, lower case",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no runs in the last 4 weeks"
+          }
+        }
+      }
+    },
+    "defaultTime moet zoiets zijn als \"07:00\".": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "defaultTime must be something like \"07:00\"."
+          }
+        }
+      }
+    },
+    "duurloop": {
+      "comment": "In a workout's automatic name, like \"Zo duurloop 15 km\": a long run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "long run"
+          }
+        }
+      }
+    },
+    "gemiddeld tempo %@": {
+      "comment": "Part of the AI prompt, lower case: pace like 5:42 /km",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "average pace %@"
+          }
+        }
+      }
+    },
+    "geweest": {
+      "comment": "Countdown: the date has passed",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "done"
+          }
+        }
+      }
+    },
+    "heuvels": {
+      "comment": "In a workout's automatic name, like \"Di heuvels 6x 1 min\"",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hills"
+          }
+        }
+      }
+    },
+    "langste %@": {
+      "comment": "Short summary: longest run distance",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "longest %@"
+          }
+        }
+      }
+    },
+    "langste loop in de laatste 3 maanden %@": {
+      "comment": "Part of the AI prompt, lower case",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "longest run in the last 3 months %@"
+          }
+        }
+      }
+    },
+    "loop": {
+      "comment": "In a workout's automatic name, like \"Do loop\": a run without a set length",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "run"
+          }
+        }
+      }
+    },
+    "morgen!": {
+      "comment": "Countdown",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tomorrow!"
+          }
+        }
+      }
+    },
+    "nog %lld dagen": {
+      "comment": "Countdown: days to go",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day to go"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days to go"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "nog 18 dagen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "18 days to go"
+          }
+        }
+      }
+    },
+    "raceDate moet yyyy-mm-dd zijn.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "raceDate must be yyyy-mm-dd."
+          }
+        }
+      }
+    },
+    "vandaag!": {
+      "comment": "Countdown",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "today!"
+          }
+        }
+      }
+    },
+    "wedstrijd": {
+      "comment": "In a workout's automatic name, like \"Za wedstrijd 15 km\"",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "race"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

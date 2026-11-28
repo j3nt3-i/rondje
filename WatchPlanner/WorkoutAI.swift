@@ -22,14 +22,14 @@ enum WorkoutAI {
         return false
     }
 
-    /// Dutch reason when it cannot be used, for a footnote.
+    /// Reason when it cannot be used, for a footnote.
     static var unavailableReason: String? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, *) {
             switch SystemLanguageModel.default.availability {
             case .available: return nil
-            case .unavailable(.appleIntelligenceNotEnabled): return "Zet Apple Intelligence aan in Instellingen, dan leest die mee als de app iets niet snapt."
-            case .unavailable(.modelNotReady): return "Apple Intelligence wordt nog gedownload."
+            case .unavailable(.appleIntelligenceNotEnabled): return String(localized: "Zet Apple Intelligence aan in Instellingen, dan leest die mee als de app iets niet snapt.")
+            case .unavailable(.modelNotReady): return String(localized: "Apple Intelligence wordt nog gedownload.")
             case .unavailable: return nil
             }
         }
@@ -47,11 +47,11 @@ enum WorkoutAI {
                                                          options: GenerationOptions(temperature: 0))
                 return cleanOutput(response.content)
             } catch {
-                throw AIError(message: "Apple Intelligence kon dit ook niet lezen.")
+                throw AIError(message: String(localized: "Apple Intelligence kon dit ook niet lezen."))
             }
         }
         #endif
-        throw AIError(message: "Apple Intelligence is niet beschikbaar.")
+        throw AIError(message: String(localized: "Apple Intelligence is niet beschikbaar."))
     }
 
     /// Tries the rules first. When they fail, or had to skip numbers, Apple Intelligence gets a try.
@@ -98,7 +98,7 @@ enum WorkoutAI {
         }
         e.workouts.sort { $0.date < $1.date }
         if e.workouts.isEmpty {
-            throw WorkoutText.ParseError(message: parsed.doubts.compactMap(\.problem).first ?? "Ik vond geen trainingen.")
+            throw WorkoutText.ParseError(message: parsed.doubts.compactMap(\.problem).first ?? String(localized: "Ik vond geen trainingen."))
         }
         return e
     }
@@ -112,13 +112,13 @@ enum WorkoutAI {
             switch SystemLanguageModel.default.availability {
             case .available: return nil
             case .unavailable(.appleIntelligenceNotEnabled):
-                return "Apple Intelligence staat uit. Zet het aan in Instellingen, dan snap ik je beter."
-            case .unavailable(.modelNotReady): return "Apple Intelligence wordt nog gedownload. Tot die tijd snap ik je wat minder goed."
-            case .unavailable: return "Apple Intelligence werkt niet op dit toestel, dus ik snap je wat minder goed."
+                return String(localized: "Apple Intelligence staat uit. Zet het aan in Instellingen, dan snap ik je beter.")
+            case .unavailable(.modelNotReady): return String(localized: "Apple Intelligence wordt nog gedownload. Tot die tijd snap ik je wat minder goed.")
+            case .unavailable: return String(localized: "Apple Intelligence werkt niet op dit toestel, dus ik snap je wat minder goed.")
             }
         }
         #endif
-        return "Voor Apple Intelligence heb je iOS 26 nodig. Tot die tijd snap ik je wat minder goed."
+        return String(localized: "Voor Apple Intelligence heb je iOS 26 nodig. Tot die tijd snap ik je wat minder goed.")
     }
 
     /// Loads the model ahead of time, so the first chat message does not wait for it.
@@ -153,18 +153,20 @@ enum WorkoutAI {
             let answers = earlier.isEmpty ? "none yet" : earlier.map { "\($0.0.rawValue): \($0.1)" }.joined(separator: "\n")
             let instructions = """
             You are Rondje, the chat in a running app. You ask a runner questions one by one to set up a training goal.
+            The runner may write in Dutch or in English. Read both the same way.
+            You only classify the message. Never invent, guess or fill in a value the runner did not write.
             The fields:
             goalName: what they train for, a race or a goal. raceDate: the day of the race. trailDetails: distance and climb of the race.
-            scheduleHelp: whether they want help making a schedule ('ja graag'), already have one ('heb er al een'), or do it later ('later').
-            runsPerWeek: how often per week they want to run in their schedule.
-            currentLevel: what they can run now and how hard that feels, like '2x per week 6 km' or '5 km is zwaar'.
-            aim: what they want to reach. wishes: wishes for the schedule.
+            scheduleHelp: whether they want help making a schedule ('ja graag', 'yes please'), already have one ('heb er al een', 'I already have one'), or do it later ('later', 'maybe later').
+            runsPerWeek: how often per week they want to run in their schedule, like '3' or '3 keer' or 'three times'.
+            currentLevel: what they can run now and how hard that feels, like '2x per week 6 km', '3x a week 5k', '5 km is zwaar' or '5k is hard'.
+            aim: what they want to reach, like 'onder de 50 minuten' or 'under 50 minutes'. wishes: wishes for the schedule, like 'geen maandag' or 'no Mondays'.
             Earlier answers:
             \(answers)
             Current question: "\(question)" (field: \(current.rawValue))
             Read the runner's latest message and decide what it is.
-            A message that only asks something, like 'lopen?' or 'wat bedoel je', is a question, not an answer.
-            A message that says an earlier answer was wrong, like 'o nee, ik bedoelde 10 december', is a correction of that field.
+            A message that only asks something, like 'lopen?', 'wat bedoel je' or 'what do you mean', is a question, not an answer.
+            A message that says an earlier answer was wrong, like 'o nee, ik bedoelde 10 december' or 'oh no, I meant December 10', is a correction of that field.
             """
             guard let r = try? await LanguageModelSession(instructions: instructions)
                     .respond(to: "Message: \"\(message)\"", generating: GenTurn.self, options: GenerationOptions(temperature: 0)).content
@@ -212,8 +214,12 @@ enum WorkoutAI {
 
     A goal is "<number> sec", "<number> min", "<number> km", "<number> m" or "open".
     A zone is z1 to z5. Only add a zone when the text names one or uses a clear word: \
-    rustig or easy is z2, tempo or racetempo is z3, stevig or hard or drempel is z4, sprint is z5.
-    Inlopen means warmup. Uitlopen means cooldown. A steady run without repeats is a single goal line.
+    rustig or easy is z2, tempo, racetempo, race pace or steady is z3, stevig, hard, fast, drempel or threshold is z4, \
+    sprint or all out is z5.
+    Inlopen, warm-up or warm up means warmup. Uitlopen, cool-down or cool down means cooldown. \
+    A run without repeats is a single goal line.
+    Miles become km (1 mile is 1.6 km). Hours become minutes.
+    Never invent or guess a number that is not in the text. Keep the words warmup and cooldown in English.
     Only write parts that are in the text. Never add a warmup or cooldown that is not mentioned.
     Ignore notes like pace, heart rate, terrain or encouragement.
     If the text has no time or distance at all, output only: none
@@ -228,6 +234,12 @@ enum WorkoutAI {
     Output:
     45 min z2
     6x 20 sec / open
+
+    Input: 2 mile warm-up, then 5 x 1000m at threshold with 90 sec jog recovery, cool down
+    Output:
+    warmup 3.2 km
+    5x 1 km z4 / 90 sec
+    cooldown
 
     Input: acht keer tweehonderd meter vlot, 200 meter wandelen
     Output:
@@ -263,9 +275,9 @@ struct GenTurn {
     var kind: GenKind
     @Guide(description: "The question the message is about. For an answer: the current question. For a correction: the earlier answer it changes. Otherwise none.")
     var field: GenField
-    @Guide(description: "For an answer or correction: the value exactly in the runner's words, like '4', '20 december' or 'Kerstloop'. Empty when the runner gave no new value.")
+    @Guide(description: "For an answer or correction: the value exactly in the runner's own words and language, like '4', '20 december', 'December 20', 'Kerstloop' or 'Berlin Marathon'. Never translate or invent it. Empty when the runner gave no new value.")
     var value: String
-    @Guide(description: "False when the message is nonsense as an answer to the current question, like 'pizza' as a running goal or 'banaan' as how often to run. True for any real answer, also short ones or unusual race names.")
+    @Guide(description: "False when the message is nonsense as an answer to the current question, like 'pizza' as a running goal or 'banaan' or 'banana' as how often to run. True for any real answer, also short ones or unusual race names.")
     var fits: Bool
 }
 #endif

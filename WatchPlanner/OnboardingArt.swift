@@ -33,7 +33,7 @@ struct GoalArt: View {
         .frame(width: 320, height: 260)
     }
 
-    private func chip(top: String, bottom: String) -> some View {
+    private func chip(top: LocalizedStringKey, bottom: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(top).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
             Text(bottom).font(.system(size: 13, weight: .semibold, design: .rounded)).foregroundStyle(lime)
@@ -74,7 +74,7 @@ struct ScheduleArt: View {
         .frame(width: 340, height: 260)
     }
 
-    private func workout(_ name: String, _ day: String, _ zones: [Color], icon: String, color: Color) -> some View {
+    private func workout(_ name: LocalizedStringKey, _ day: LocalizedStringKey, _ zones: [Color], icon: String, color: Color) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .bold))
@@ -134,7 +134,7 @@ struct WatchArt: View {
         .frame(width: 320, height: 260)
     }
 
-    private func step(_ text: String, _ color: Color) -> some View {
+    private func step(_ text: LocalizedStringKey, _ color: Color) -> some View {
         HStack(spacing: 6) {
             Capsule().fill(color).frame(width: 4, height: 14)
             Text(text).font(.system(size: 12, weight: .semibold)).foregroundStyle(.white)

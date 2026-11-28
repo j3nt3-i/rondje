@@ -324,61 +324,79 @@ struct NewGoalView: View {
     private func reaction(to s: Step) -> String? {
         switch s {
         case .name:
-            if ownName { return "Mooi, \(trimmedName)!" }
-            switch name {
-            case "5 km": return "Mooi, 5 km!"
-            case "10 km": return "10 km, een klassieker!"
-            case "Halve marathon": return "Een halve marathon, stoer!"
-            case "Marathon": return "Een marathon, respect!"
-            case "Beginnen met hardlopen": return "Leuk dat je begint!"
-            case "Fit blijven": return "Fijn doel."
+            if ownName { return String(localized: "Mooi, \(trimmedName)!") }
+            switch preset?.key {
+            case "5 km": return String(localized: "Mooi, 5 km!")
+            case "10 km": return String(localized: "10 km, een klassieker!")
+            case "Halve marathon": return String(localized: "Een halve marathon, stoer!")
+            case "Marathon": return String(localized: "Een marathon, respect!")
+            case "Beginnen met hardlopen": return String(localized: "Leuk dat je begint!")
+            case "Fit blijven": return String(localized: "Fijn doel.")
             default: return nil
             }
         case .trail:
-            if let up = Int(trailUp), up >= 500 { return "\(up) hoogtemeters, dat wordt klimmen!" }
-            return trailKm.isEmpty && trailUp.isEmpty ? "Geen probleem, dat zoeken we later uit." : "\(answer(.trail)), helder."
+            if let up = Int(trailUp), up >= 500 { return String(localized: "\(up) hoogtemeters, dat wordt klimmen!") }
+            return trailKm.isEmpty && trailUp.isEmpty
+                ? String(localized: "Geen probleem, dat zoeken we later uit.")
+                : String(localized: "\(answer(.trail)), helder.", comment: "The trail distance and climb as Rondje read them, e.g. '15 km, 400 hoogtemeters'")
         case .date:
-            guard hasDate else { return "Prima, dan houden we het flexibel." }
+            guard hasDate else { return String(localized: "Prima, dan houden we het flexibel.") }
             let cal = Calendar.current
             let n = cal.dateComponents([.day], from: cal.startOfDay(for: .now), to: cal.startOfDay(for: bigDay)).day ?? 0
             // Say the full date back, so you can see it was read right.
             // When it came along with your goal, say both: the name and the day.
-            let day = answeredAlong.contains(.date)
-                ? "\(trimmedName.prefix(1).uppercased() + trimmedName.dropFirst()) op \(Format.day(dayString(bigDay)).lowercased())"
-                : Format.day(dayString(bigDay))
-            if n < 21 { return "\(day), nog maar \(n) dagen. We gaan ervoor." }
-            if n < 120 { return "\(day), nog \(n) dagen. Mooi op tijd." }
-            return "\(day), nog \(n) dagen. Lekker veel tijd om op te bouwen."
+            let day = Format.day(dayString(bigDay))
+            if answeredAlong.contains(.date) {
+                let goal = trimmedName.prefix(1).uppercased() + String(trimmedName.dropFirst())
+                let on = midSentence(day)
+                if n < 21 { return String(localized: "\(goal) op \(on), nog maar \(n) dagen. We gaan ervoor.", comment: "Goal name, the day of the race, days to go") }
+                if n < 120 { return String(localized: "\(goal) op \(on), nog \(n) dagen. Mooi op tijd.", comment: "Goal name, the day of the race, days to go") }
+                return String(localized: "\(goal) op \(on), nog \(n) dagen. Lekker veel tijd om op te bouwen.", comment: "Goal name, the day of the race, days to go")
+            }
+            if n < 21 { return String(localized: "\(day), nog maar \(n) dagen. We gaan ervoor.", comment: "The day of the race, days to go") }
+            if n < 120 { return String(localized: "\(day), nog \(n) dagen. Mooi op tijd.", comment: "The day of the race, days to go") }
+            return String(localized: "\(day), nog \(n) dagen. Lekker veel tijd om op te bouwen.", comment: "The day of the race, days to go")
         case .method:
-            switch method { case .ai: return "Leuk! Ik stel je een paar vragen en maak daar een prompt van. Die kopieer je naar je eigen AI, zoals Claude of ChatGPT. Het antwoord plak je hier terug, en dan zet ik je trainingen klaar."; case .paste: return "Top, dan plak je hem zo hier."; case .later: return "Prima, dan doen we dat later." }
-        case .perWeek: return "\(perWeek)x per week, mooi."
-        case .level: return "Dank je, dan weet ik waar je staat."
+            switch method {
+            case .ai: return String(localized: "Leuk! Ik stel je een paar vragen en maak daar een prompt van. Die kopieer je naar je eigen AI, zoals Claude of ChatGPT. Het antwoord plak je hier terug, en dan zet ik je trainingen klaar.")
+            case .paste: return String(localized: "Top, dan plak je hem zo hier.")
+            case .later: return String(localized: "Prima, dan doen we dat later.")
+            }
+        case .perWeek: return String(localized: "\(perWeek)x per week, mooi.")
+        case .level: return String(localized: "Dank je, dan weet ik waar je staat.")
         case .aim:
             let time = aimTime.trimmingCharacters(in: .whitespaces)
-            if !time.isEmpty { return "\(time), mooi doel!" }
-            return wantsTime ? "Prima, een tijd kun je later nog kiezen." : "Mooi doel!"
+            if !time.isEmpty { return String(localized: "\(time), mooi doel!", comment: "The finish time the runner typed, in their own words") }
+            return wantsTime ? String(localized: "Prima, een tijd kun je later nog kiezen.") : String(localized: "Mooi doel!")
         default: return nil
         }
     }
 
+    /// A day in the middle of a sentence: "zondag 10 januari" in Dutch, "Sunday 10 January" in English.
+    private func midSentence(_ day: String) -> String {
+        Format.isEnglish ? day : day.lowercased()
+    }
+
     private func ask(_ s: Step) -> String {
         switch s {
-        case .name: return "Hoi! Waar train je voor?"
-        case .trail: return "Een trail, mooi! Hoe ver is hij, en hoeveel hoogtemeters?"
-        case .date: return "Wanneer is de grote dag?"
-        case .method: return "Zal ik je helpen met een schema? Of heb je er al een?"
-        case .perWeek: return "Hoe vaak per week wil je lopen?"
+        case .name: return String(localized: "Hoi! Waar train je voor?")
+        case .trail: return String(localized: "Een trail, mooi! Hoe ver is hij, en hoeveel hoogtemeters?")
+        case .date: return String(localized: "Wanneer is de grote dag?")
+        case .method: return String(localized: "Zal ik je helpen met een schema? Of heb je er al een?")
+        case .perWeek: return String(localized: "Hoe vaak per week wil je lopen?")
         case .level:
             // Rondje says what it read, so you can see it and say whether it still holds.
-            if let healthFirst { return "In Apple Health zie ik dit. \(healthFirst.said) \(NewGoalView.healthCheck)" }
-            return "Wat lukt je nu? En hoe zwaar voelt dat?"
-        case .aim: return "Wat wil je bereiken? Bijvoorbeeld uitlopen, een tijd neerzetten of sneller worden."
-        case .wishes: return "Nog wensen voor je schema? Bijvoorbeeld een lange duurloop in het weekend, heuvels, of nooit op woensdag."
-        case .copy: return "Je prompt is klaar. Kopieer hem, dan open je zo je AI-app."
-        case .openApp: return "Welke AI gebruik je? Plak de prompt daar en verstuur hem."
-        case .paste: return method == .ai ? "Plak hier het antwoord als je terug bent." : "Plak of typ hier je schema."
+            if let healthFirst { return String(localized: "In Apple Health zie ik dit.") + " \(healthFirst.said) \(NewGoalView.healthCheck)" }
+            return String(localized: "Wat lukt je nu? En hoe zwaar voelt dat?")
+        case .aim: return String(localized: "Wat wil je bereiken? Bijvoorbeeld uitlopen, een tijd neerzetten of sneller worden.")
+        case .wishes: return String(localized: "Nog wensen voor je schema? Bijvoorbeeld een lange duurloop in het weekend, heuvels, of nooit op woensdag.")
+        case .copy: return String(localized: "Je prompt is klaar. Kopieer hem, dan open je zo je AI-app.")
+        case .openApp: return String(localized: "Welke AI gebruik je? Plak de prompt daar en verstuur hem.")
+        case .paste: return method == .ai ? String(localized: "Plak hier het antwoord als je terug bent.") : String(localized: "Plak of typ hier je schema.")
         case .review:
-            return method == .later ? "Klaar om je doel te maken. Trainingen voeg je later toe." : "Dank je! Ik ga je schema lezen."
+            return method == .later
+                ? String(localized: "Klaar om je doel te maken. Trainingen voeg je later toe.")
+                : String(localized: "Dank je! Ik ga je schema lezen.")
         }
     }
 
@@ -387,20 +405,33 @@ struct NewGoalView: View {
         case .name: return trimmedName
         case .trail:
             let km = trailKm.trimmingCharacters(in: .whitespaces), up = trailUp.trimmingCharacters(in: .whitespaces)
-            let parts = [km.isEmpty ? nil : "\(km) km", up.isEmpty ? nil : "\(up) hoogtemeters"].compactMap { $0 }
-            return parts.isEmpty ? "Weet ik nog niet" : parts.joined(separator: ", ")
-        case .date: return hasDate ? Format.day(dayString(bigDay)) : "Nog geen datum"
+            switch (km.isEmpty, up.isEmpty) {
+            case (false, false): return String(localized: "\(km) km, \(up) hoogtemeters", comment: "Trail distance and climb")
+            case (false, true): return "\(km) km"
+            case (true, false): return String(localized: "\(up) hoogtemeters", comment: "Trail climb in meters")
+            case (true, true): return String(localized: "Weet ik nog niet")
+            }
+        case .date: return hasDate ? Format.day(dayString(bigDay)) : String(localized: "Nog geen datum")
         case .method:
-            switch method { case .ai: return "Help me ermee"; case .paste: return "Ik plak of typ het zelf"; case .later: return "Doe ik later" }
-        case .perWeek: return "\(perWeek)x per week"
-        case .level: return level.isEmpty && measured != nil ? "Klopt" : level
+            switch method {
+            case .ai: return String(localized: "Help me ermee")
+            case .paste: return String(localized: "Ik plak of typ het zelf")
+            case .later: return String(localized: "Doe ik later")
+            }
+        case .perWeek: return Self.perWeekText(perWeek)
+        case .level: return level.isEmpty && measured != nil ? String(localized: "Klopt") : level
         case .aim: return aimText
-        case .wishes: return wishText.isEmpty ? "Geen" : wishText
-        case .copy: return "Gekopieerd"
-        case .openApp: return chosenApp.map { "Ik gebruik \($0)" } ?? "Ik heb het antwoord al"
-        case .paste: return method == .ai ? "Geplakt" : "Hier is mijn schema"
+        case .wishes: return wishText.isEmpty ? String(localized: "Geen", comment: "Answer: no wishes for the schedule") : wishText
+        case .copy: return String(localized: "Gekopieerd")
+        case .openApp: return chosenApp.map { String(localized: "Ik gebruik \($0)", comment: "The AI app the runner picked, e.g. Claude") } ?? String(localized: "Ik heb het antwoord al")
+        case .paste: return method == .ai ? String(localized: "Geplakt") : String(localized: "Hier is mijn schema")
         case .review: return ""
         }
+    }
+
+    /// "3x per week". The pills with it are sent as your answer, so the reader must find the number in it.
+    private static func perWeekText(_ n: Int) -> String {
+        String(localized: "\(n)x per week", comment: "Runs per week. Keep the digit: the chat reads it back as the answer.")
     }
 
     /// Rondje's text: no bubble and no icon, like an AI assistant's answer.
@@ -461,7 +492,7 @@ struct NewGoalView: View {
             VStack(alignment: .leading, spacing: 10) {
                 summaryRow("flag.checkered", trimmedName)
                 if hasDate { summaryRow("calendar", Format.day(dayString(bigDay))) }
-                summaryRow("figure.run", "\(perWeek)x per week")
+                summaryRow("figure.run", Self.perWeekText(perWeek))
                 if let measured { summaryRow("heart", measured.short) }
                 if !level.isEmpty { summaryRow("chart.bar", level) }
                 if !aimText.isEmpty { summaryRow("target", aimText) }
@@ -672,7 +703,7 @@ struct NewGoalView: View {
             .clipShape(UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner))
             .contentShape(Rectangle())
             .onTapGesture { if !done { skipShow = true } }
-            .accessibilityLabel(done ? "" : "Rondje maakt je trainingen. Tik om over te slaan.")
+            .accessibilityLabel(done ? Text(verbatim: "") : Text("Rondje maakt je trainingen. Tik om over te slaan."))
     }
 
     /// The screen itself: progress, your schedule in parts turning into cards, and the end.
@@ -689,7 +720,7 @@ struct NewGoalView: View {
                         .foregroundStyle(Theme.accent)
                         .contentTransition(.symbolEffect(.replace))
                         .symbolEffect(.pulse, isActive: !done)
-                    Text(done ? "\(workouts.count) trainingen klaar" : "Trainingen maken")
+                    Text(done ? "\(workouts.count) trainingen klaar" as LocalizedStringKey : "Trainingen maken")
                         .font(.title2.bold())
                         .contentTransition(.opacity)
                     Spacer()
@@ -843,7 +874,7 @@ struct NewGoalView: View {
         if method != .later, isReading || thinking {
             HStack(spacing: 10) {
                 typingBubble
-                Text(isReading ? "Schema lezen..." : "Apple Intelligence leest mee...")
+                Text(isReading ? "Schema lezen..." as LocalizedStringKey : "Apple Intelligence leest mee...")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
         }
@@ -855,10 +886,10 @@ struct NewGoalView: View {
         if method != .later, morphDone, !isReading, !thinking {
             switch result {
             case .success(let e):
-                botBubble("Gelukt! Ik vond \(e.workouts.count) trainingen. Kijk even of ze kloppen.")
+                botBubble(String(localized: "Gelukt! Ik vond \(e.workouts.count) trainingen. Kijk even of ze kloppen."))
                     .transition(.opacity)
             case .failure(let error):
-                botBubble("Sorry, daar kwam ik niet uit. \(error.localizedDescription) Plak je het hele antwoord nog een keer?")
+                botBubble(String(localized: "Sorry, daar kwam ik niet uit.") + " \(error.localizedDescription) " + String(localized: "Plak je het hele antwoord nog een keer?"))
             default:
                 EmptyView()
             }
@@ -925,7 +956,7 @@ struct NewGoalView: View {
                 KindIcon(kind: .race, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(goalName).font(.headline)
-                    Text(hasDate ? "De grote dag: \(Format.day(dayString(bigDay)))" : "Geen vaste dag")
+                    Text(hasDate ? "De grote dag: \(Format.day(dayString(bigDay)))" as LocalizedStringKey : "Geen vaste dag")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -935,7 +966,7 @@ struct NewGoalView: View {
                 }
                 switch isReading || thinking ? nil : result {
                 case .success(let e):
-                    Text(morphDone ? "\(e.workouts.count) trainingen" : "Je schema")
+                    Text(morphDone ? "\(e.workouts.count) trainingen" as LocalizedStringKey : "Je schema")
                         .font(.subheadline.bold())
                         .contentTransition(.opacity)
                     if morphDone, !aiWorkouts.isEmpty {
@@ -1053,16 +1084,16 @@ struct NewGoalView: View {
     private var stepChips: some View {
         switch step {
         case .name:
-            ForEach(goalPresets, id: \.title) { g in
+            ForEach(Self.goalPresets, id: \.key) { g in
                 GoalPill(icon: g.icon, title: g.title, isOn: false) { answerName(g.title, preset: true) }
             }
         case .level:
             if measured != nil {
-                GoalPill(icon: "checkmark", title: "Klopt", isOn: false) { level = ""; typedAnswers[.level] = "Klopt"; goNext() }
-                GoalPill(title: "Gebruik dit niet", isOn: false) { dropHealth("Gebruik dit niet") }
+                GoalPill(icon: "checkmark", title: String(localized: "Klopt"), isOn: false) { level = ""; typedAnswers[.level] = String(localized: "Klopt"); goNext() }
+                GoalPill(title: String(localized: "Gebruik dit niet"), isOn: false) { dropHealth(String(localized: "Gebruik dit niet")) }
                 if health.canAskLevel {
-                    GoalPill(icon: "heart.fill", title: "Neem ook mijn VO2max mee", isOn: false) {
-                        Task { await lookInHealth("Neem ook mijn VO2max mee") }
+                    GoalPill(icon: "heart.fill", title: String(localized: "Neem ook mijn VO2max mee"), isOn: false) {
+                        Task { await lookInHealth(String(localized: "Neem ook mijn VO2max mee")) }
                     }
                 }
             } else {
@@ -1070,13 +1101,13 @@ struct NewGoalView: View {
                     GoalPill(title: l, isOn: false) { level = l; typedAnswers[.level] = nil; goNext() }
                 }
                 if !healthEmpty, health.canAskLevel || health.asked {
-                    GoalPill(icon: "heart.fill", title: "Kijk in Apple Health", isOn: false) {
-                        Task { await lookInHealth("Kijk in Apple Health") }
+                    GoalPill(icon: "heart.fill", title: String(localized: "Kijk in Apple Health"), isOn: false) {
+                        Task { await lookInHealth(String(localized: "Kijk in Apple Health")) }
                     }
                 }
             }
         case .wishes:
-            GoalPill(title: "Geen wensen", isOn: false) { ownWish = ""; typedAnswers[.wishes] = "Geen wensen"; goNext() }
+            GoalPill(title: String(localized: "Geen wensen"), isOn: false) { ownWish = ""; typedAnswers[.wishes] = String(localized: "Geen wensen"); goNext() }
         case .paste:
             PasteButton(payloadType: String.self) { strings in
                 guard let s = strings.first, !s.isEmpty else { return }
@@ -1092,7 +1123,7 @@ struct NewGoalView: View {
             .buttonBorderShape(.capsule)
             .tint(Theme.accent)
             if method == .ai {
-                GoalPill(icon: "doc.on.doc", title: "Prompt nog een keer kopiëren", isOn: false) { UIPasteboard.general.string = prompt }
+                GoalPill(icon: "doc.on.doc", title: String(localized: "Prompt nog een keer kopiëren"), isOn: false) { UIPasteboard.general.string = prompt }
             }
         default:
             EmptyView()
@@ -1101,15 +1132,18 @@ struct NewGoalView: View {
 
     private var placeholder: String {
         switch step {
-        case .name: return "Of typ je eigen doel, bijv. Devil's Trail"
-        case .trail: return "Bijv. 15 km, 400 hoogtemeters, of weet ik niet"
-        case .date: return "Bijv. 13 december, of nog geen datum"
-        case .method: return "Bijv. ja graag, ik heb er al een, of later"
-        case .perWeek: return "Bijv. 4"
-        case .level: return measured != nil ? "Of vertel er iets bij, bijv. het voelt zwaar" : "Of vertel het zelf, bijv. 2x per week 6 km"
-        case .aim: return askedTime ? "Bijv. 1:55 of onder de 2 uur" : "Bijv. uitlopen, of onder de 2 uur"
-        case .wishes: return "Bijv. nooit op woensdag"
-        case .paste: return method == .ai ? "Of plak het antwoord hier" : "Plak of typ je schema"
+        case .name: return String(localized: "Of typ je eigen doel, bijv. Devil's Trail")
+        case .trail: return String(localized: "Bijv. 15 km, 400 hoogtemeters, of weet ik niet")
+        case .date: return String(localized: "Bijv. 13 december, of nog geen datum")
+        case .method: return String(localized: "Bijv. ja graag, ik heb er al een, of later")
+        case .perWeek: return String(localized: "Bijv. 4")
+        case .level:
+            return measured != nil
+                ? String(localized: "Of vertel er iets bij, bijv. het voelt zwaar")
+                : String(localized: "Of vertel het zelf, bijv. 2x per week 6 km")
+        case .aim: return askedTime ? String(localized: "Bijv. 1:55 of onder de 2 uur") : String(localized: "Bijv. uitlopen, of onder de 2 uur")
+        case .wishes: return String(localized: "Bijv. nooit op woensdag")
+        case .paste: return method == .ai ? String(localized: "Of plak het antwoord hier") : String(localized: "Plak of typ je schema")
         default: return ""
         }
     }
@@ -1209,30 +1243,16 @@ struct NewGoalView: View {
         }
     }
 
-    private static let yesNo: [String: String] = [
-        "ja": "Ja", "jaa": "Ja", "jep": "Ja", "yes": "Ja", "ok": "Ja", "oké": "Ja",
-        "okay": "Ja", "prima": "Ja", "goed": "Ja", "is goed": "Ja", "zeker": "Ja",
-        "nee": "Nee", "neen": "Nee", "nope": "Nee", "no": "Nee", "niet": "Nee",
-    ]
-
     /// Answers the rules read without doubt, so they go through without waiting.
     private func isPlainAnswer(_ t: String) -> Bool {
         switch step {
-        case .name: return goalPresets.contains { $0.title.lowercased() == t.lowercased() }
-        case .method: return NewGoalView.yesNo[t.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))] != nil
-        case .perWeek: return t.range(of: #"^[1-7]\s*(x|keer)?(\s*per week)?$"#, options: [.regularExpression, .caseInsensitive]) != nil
+        case .name: return Self.preset(for: t) != nil
+        case .method: return NewGoalView.yesNo[NewGoalView.plain(t)] != nil
+        case .perWeek: return NewGoalView.isPlainCount(t)
         case .date: return NewGoalView.date(from: t) != nil || NewGoalView.dayNumber(t) != nil || NewGoalView.monthNumber(t) != nil
         case .level: return measured != nil && NewGoalView.agrees(t) != nil
         default: return false
         }
-    }
-
-    /// "klopt", "ja" -> true; "klopt niet", "nee" -> false; anything else is not a yes or a no.
-    static func agrees(_ t: String) -> Bool? {
-        let l = t.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-        if ["klopt", "dat klopt", "ja klopt", "ja dat klopt", "klopt wel", "klopt nog"].contains(l) { return true }
-        if ["klopt niet", "dat klopt niet", "nee klopt niet", "klopt niet meer"].contains(l) { return false }
-        return yesNo[l].map { $0 == "Ja" }
     }
 
     // MARK: - Apple Health
@@ -1240,8 +1260,10 @@ struct NewGoalView: View {
     /// The Health facts that are on screen and go into your prompt.
     private var measured: RunLevel? { skipHealth ? nil : healthLevel }
 
-    private static let healthCheck = "Klopt dat nog? Dan zet ik het in je prompt."
-    private static let healthDropped = "Prima, dan laat ik Apple Health erbuiten. Wat lukt je nu? En hoe zwaar voelt dat?"
+    private static var healthCheck: String { String(localized: "Klopt dat nog? Dan zet ik het in je prompt.") }
+    private static var healthDropped: String {
+        String(localized: "Prima, dan laat ik Apple Health erbuiten. Wat lukt je nu? En hoe zwaar voelt dat?")
+    }
 
     /// Asks Apple Health (with Apple's own sheet when that is still needed) and says what it shows.
     private func lookInHealth(_ said: String) async {
@@ -1249,15 +1271,15 @@ struct NewGoalView: View {
         if health.canAskLevel { await health.connect() }
         guard let found = await health.level() else {
             healthEmpty = true
-            reply(said, "Ik zie in Apple Health geen loopjes van de laatste 3 maanden. Vertel het zelf maar: wat lukt je nu?")
+            reply(said, String(localized: "Ik zie in Apple Health geen loopjes van de laatste 3 maanden. Vertel het zelf maar: wat lukt je nu?"))
             return
         }
         healthLevel = found
         skipHealth = false
         if shown != nil {
             // The rest was already on screen: only say what is new.
-            reply(said, found.vo2Max.map { "Je VO2max is \(RunLevel.vo2Text($0)). Die zet ik er ook bij." }
-                  ?? "Ik zie geen VO2max in Apple Health. De rest blijft staan.")
+            reply(said, found.vo2Max.map { String(localized: "Je VO2max is \(RunLevel.vo2Text($0)). Die zet ik er ook bij.", comment: "VO2max value with its unit") }
+                  ?? String(localized: "Ik zie geen VO2max in Apple Health. De rest blijft staan."))
         } else {
             reply(said, "\(found.said) \(NewGoalView.healthCheck)")
         }
@@ -1294,7 +1316,7 @@ struct NewGoalView: View {
             }
             if mentionsTopic(of: target, in: t) {
                 jump(to: target)
-                reply(t, "Geen probleem, dan pas ik dat aan.")
+                reply(t, String(localized: "Geen probleem, dan pas ik dat aan."))
                 return
             }
             // Not clearly about that earlier question: read it as an answer to this one.
@@ -1306,7 +1328,7 @@ struct NewGoalView: View {
         }
         // "Weet ik nog niet" on what you train for: help choose.
         if step == .name, NewGoalView.saysNo(t) {
-            reply(t, "Geen probleem! Kies hieronder iets, bijvoorbeeld Fit blijven. Je kunt het later nog veranderen.")
+            reply(t, String(localized: "Geen probleem! Kies hieronder iets, bijvoorbeeld Fit blijven. Je kunt het later nog veranderen.", comment: "Fit blijven is the name of one of the goal pills"))
             return
         }
         // Nonsense as a goal or a level, like "Pizza". Sending the same again means you mean it.
@@ -1334,13 +1356,20 @@ struct NewGoalView: View {
     /// Explains the question again, with choices to tap where that helps.
     private func explainAgain(_ t: String, sorry: Bool = false) {
         options = switch step {
-        case .trail: ["Weet ik niet"]
-        case .date: ["Nog geen datum"]
-        case .method: ["Help me ermee", "Ik heb er al een", "Doe ik later"]
-        case .perWeek: ["2x per week", "3x per week", "4x per week"]
+        case .trail: [String(localized: "Weet ik niet")]
+        case .date: [String(localized: "Nog geen datum")]
+        case .method: Self.methodOptions
+        case .perWeek: [2, 3, 4].map(Self.perWeekText)
         default: []
         }
-        reply(t, (sorry ? "Sorry, daar kom ik niet uit. " : "") + explain(step))
+        reply(t, (sorry ? String(localized: "Sorry, daar kom ik niet uit.") + " " : "") + explain(step))
+    }
+
+    /// The pills for "Zal ik je helpen?". Tapping one sends it as your answer, so the reader must understand it.
+    private static var methodOptions: [String] {
+        [String(localized: "Help me ermee", comment: "Pill and answer: Rondje helps make a schedule. Must contain 'help' in English: the chat reads it back."),
+         String(localized: "Ik heb er al een", comment: "Pill and answer: I already have a schedule. Must contain 'already' in English: the chat reads it back."),
+         String(localized: "Doe ik later", comment: "Pill and answer: I'll do it later. Must contain 'later' in English: the chat reads it back.")]
     }
 
     /// What Rondje asked last on this question: a follow-up like "Welke tijd?", or the question itself.
@@ -1353,18 +1382,9 @@ struct NewGoalView: View {
         askedTime || trailMissing != nil || heldDay != nil || heldMonth != nil
     }
 
-    /// Words that say you change something you said before: "o nee", "eigenlijk", "ik bedoelde".
-    static func soundsLikeChange(_ t: String) -> Bool {
-        let l = t.lowercased()
-        return ["eigenlijk", "oeps", "verkeerd", "fout", "klopt niet", "toch", "sorry", "verander", "aanpas",
-                "moet zijn", "bedoel", "o nee", "oh nee", "wacht", "in plaats van", "ipv", "vergis"]
-            .contains(where: l.contains)
-    }
-
     /// Whether you clearly talk about an earlier question: "de datum klopt niet".
     private func mentionsTopic(of s: Step, in t: String) -> Bool {
-        let l = t.lowercased()
-        return topics.first { $0.0 == s }?.1.contains(where: l.contains) ?? false
+        Self.talksAbout(s, in: t)
     }
 
     private enum Taken { case ok, no, ask(String) }
@@ -1375,7 +1395,7 @@ struct NewGoalView: View {
     private func take(_ t: String) -> Taken {
         switch step {
         case .name:
-            let match = goalPresets.first { $0.title.lowercased() == t.lowercased() }
+            let match = Self.preset(for: t)
             // A day in the same message ("Polar Bear Trail op 10 januari") answers the next question too.
             // Look in what you typed, also when Apple Intelligence picked out only the name.
             let found = match == nil ? NewGoalView.dateInText(pending ?? t) : nil
@@ -1399,7 +1419,7 @@ struct NewGoalView: View {
             let r = NewGoalView.trail(from: t)
             let n = t.split(whereSeparator: { !$0.isNumber && $0 != "," && $0 != "." }).first.map(String.init)
             if trailMissing == .up { guard let up = r.up ?? n else { return .no }; trailUp = up }
-            else { guard let km = r.km ?? n else { return .no }; trailKm = km.replacingOccurrences(of: ".", with: ",") }
+            else { guard let km = r.km ?? n else { return .no }; trailKm = NewGoalView.localDecimal(km) }
         case .trail where NewGoalView.saysNo(t):
             trailKm = ""
             trailUp = ""
@@ -1410,11 +1430,11 @@ struct NewGoalView: View {
             trailUp = r.up ?? ""
             if r.up == nil {
                 trailMissing = .up
-                return .ask("En hoeveel hoogtemeters heeft hij? Weet je het niet, ook goed.")
+                return .ask(String(localized: "En hoeveel hoogtemeters heeft hij? Weet je het niet, ook goed."))
             }
             if r.km == nil {
                 trailMissing = .km
-                return .ask("En hoeveel kilometer is hij?")
+                return .ask(String(localized: "En hoeveel kilometer is hij?"))
             }
         case .date where NewGoalView.saysNo(t):
             hasDate = false
@@ -1435,32 +1455,40 @@ struct NewGoalView: View {
                 heldDay = d
                 let next = NewGoalView.nextDays(d, count: 2)
                 guard next.count == 2 else { return .no }
-                options = next.map { "\(d) \(NewGoalView.months[Calendar.current.component(.month, from: $0) - 1])" }
-                return .ask("Welke \(d)e bedoel je? \(Format.day(dayString(next[0]))) of \(Format.day(dayString(next[1])).lowercased())?")
+                // "13 december" or "13 December": sent as your answer when you tap it, and read like any date.
+                let dayMonth = DateFormatter()
+                dayMonth.locale = Format.locale
+                dayMonth.dateFormat = "d MMMM"
+                options = next.map { dayMonth.string(from: $0) }
+                let which = Format.isEnglish ? Self.ordinal(d) : "\(d)e"
+                let first = Format.day(dayString(next[0])), second = midSentence(Format.day(dayString(next[1])))
+                return .ask(String(localized: "Welke \(which) bedoel je? \(first) of \(second)?",
+                                   comment: "A day number as an ordinal (13e, 13th), then two dates with that day"))
             case let (nil, m?):
                 heldMonth = m
-                return .ask("Welke dag in \(NewGoalView.months[m - 1]) precies?")
+                let month = Self.monthName(m)
+                return .ask(String(localized: "Welke dag in \(month) precies?", comment: "A month name"))
             default:
                 return .no
             }
         case .method:
-            let l = t.lowercased()
             // "Zal ik je helpen? Of heb je er al een?" asks two things, so a bare ja or nee is unclear.
-            let bare = l.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-            if let word = NewGoalView.yesNo[bare] {
-                options = ["Help me ermee", "Ik heb er al een", "Doe ik later"]
-                return .ask("Sorry, ik stelde twee vragen tegelijk. Wil je hulp met een schema, of heb je er al een?")
+            if NewGoalView.yesNo[NewGoalView.plain(t)] != nil {
+                options = Self.methodOptions
+                return .ask(String(localized: "Sorry, ik stelde twee vragen tegelijk. Wil je hulp met een schema, of heb je er al een?"))
             }
-            if ["heb er al", "heb al", "heb ik al", "zelf", "plak", "typ"].contains(where: l.contains) { method = .paste }
-            else if ["later", "nee", "nog niet", "niet nu"].contains(where: l.contains) { method = .later }
-            else if ["ja", "graag", "help", "maak", "ai", "claude", "chatgpt", "prima", "oké", "ok"].contains(where: l.contains) { method = .ai }
-            else { return .no }
+            guard let chosen = NewGoalView.method(from: t) else { return .no }
+            method = chosen
         case .perWeek:
             let numbers = Set(t.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }.filter { (1...7).contains($0) })
             if numbers.count > 1 {
                 let both = numbers.sorted()
-                options = both.map { "\($0)x per week" }
-                return .ask("Wordt het \(both.map(String.init).joined(separator: " of ")) keer per week? Je kunt het later altijd nog aanpassen.")
+                options = both.map(Self.perWeekText)
+                // "3 of 4", "2, 3 or 4"
+                let some = both.dropLast().map(String.init).joined(separator: Format.isEnglish ? ", " : " of ")
+                let last = both[both.count - 1]
+                return .ask(String(localized: "Wordt het \(some) of \(last) keer per week? Je kunt het later altijd nog aanpassen.",
+                                   comment: "First: one or more numbers ('3' or '2, 3'), then the last number"))
             }
             guard let n = NewGoalView.count(from: t), (1...7).contains(n) else { return .no }
             perWeek = n
@@ -1485,17 +1513,14 @@ struct NewGoalView: View {
             ownAim = t
             aimTime = ""
             wantsTime = false
-            let l = t.lowercased()
-            if l.contains("tijd"), !l.contains(where: \.isNumber), !NewGoalView.saysNo(t) {
+            if NewGoalView.wantsTimeWithoutNumber(t) {
                 wantsTime = true
                 askedTime = true
-                return .ask("Welke tijd wil je neerzetten? Typ bijvoorbeeld 1:55 of onder de 2 uur.")
+                return .ask(String(localized: "Welke tijd wil je neerzetten? Typ bijvoorbeeld 1:55 of onder de 2 uur."))
             }
         case .wishes:
-            // "nee", "geen", "niks": no wishes.
-            let none = ["nee", "geen", "niks", "nope", "geen wensen", "nee hoor", "niet echt"]
-            let l = t.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-            ownWish = none.contains(l) || l.hasPrefix("geen idee") || l.hasPrefix("weet ik") ? "" : t
+            // "nee", "geen", "niks", "none": no wishes.
+            ownWish = NewGoalView.noWishes(t) ? "" : t
         default:
             return .no
         }
@@ -1512,47 +1537,54 @@ struct NewGoalView: View {
         if done.contains(.date), let d = NewGoalView.dateInText(t) {
             bigDay = d
             hasDate = true
-            return "Helemaal goed, de grote dag is nu \(Format.day(dayString(d)).lowercased())."
+            let day = midSentence(Format.day(dayString(d)))
+            return String(localized: "Helemaal goed, de grote dag is nu \(day).", comment: "The new day of the race")
         }
         if done.contains(.perWeek), l.contains("week"), let n = NewGoalView.count(from: t), (1...7).contains(n) {
             perWeek = n
-            return "Helemaal goed, ik heb het aangepast naar \(n)x per week."
+            return String(localized: "Helemaal goed, ik heb het aangepast naar \(n)x per week.")
         }
         if done.contains(.trail), isTrail {
             let r = NewGoalView.trail(from: t)
             if r.km != nil || r.up != nil {
                 if let km = r.km { trailKm = km }
                 if let up = r.up { trailUp = up }
-                return "Helemaal goed, ik heb het aangepast naar \(answer(.trail))."
+                return String(localized: "Helemaal goed, ik heb het aangepast naar \(answer(.trail)).", comment: "Trail distance and climb, e.g. '15 km, 400 hoogtemeters'")
             }
         }
-        if done.contains(.name), let m = l.range(of: #"(?:heet|naam is|noem het)\s+(?:eigenlijk\s+)?"#, options: .regularExpression),
-           m.upperBound < l.endIndex {
-            let new = String(t[m.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-            guard !new.isEmpty else { return nil }
-            ownName = goalPresets.first { $0.title.lowercased() == new.lowercased() } == nil
-            name = goalPresets.first { $0.title.lowercased() == new.lowercased() }?.title ?? new
-            return "Helemaal goed, je doel heet nu \(trimmedName)."
+        if done.contains(.name), let new = NewGoalView.newName(in: t) {
+            let match = Self.preset(for: new)
+            ownName = match == nil
+            name = match?.title ?? new
+            return String(localized: "Helemaal goed, je doel heet nu \(trimmedName).")
         }
 
         // "De datum klopt niet" without a new date: ask that question again, then carry on here.
-        if let target = topics.first(where: { done.contains($0.0) && $0.1.contains(where: l.contains) })?.0 {
+        if let target = Self.topics.first(where: { done.contains($0.step) && Self.talksAbout($0.step, in: t) })?.step {
             jump(to: target)
-            return "Geen probleem, dan pas ik dat aan."
+            return String(localized: "Geen probleem, dan pas ik dat aan.")
         }
         return nil
     }
 
-    private let topics: [(Step, [String])] = [
-        (.date, ["datum", "dag", "wanneer"]),
-        (.perWeek, ["per week", "hoe vaak", "keer"]),
-        (.name, ["naam", "heet"]),
-        (.trail, ["afstand", "hoogte", "kilometer"]),
-        (.level, ["niveau", "lukt"]),
-        (.aim, ["bereiken"]),
-        (.wishes, ["wens"]),
-        (.method, ["schema", "hulp", "helpen"]),
+    /// Words that point at an earlier question. Dutch as parts of words ("dag" in "racedag"),
+    /// English as whole words, so "sunday" is not about the date.
+    private static let topics: [(step: Step, dutch: [String], english: [String])] = [
+        (.date, ["datum", "dag", "wanneer"], ["date", "day", "when"]),
+        (.perWeek, ["per week", "hoe vaak", "keer"], ["per week", "a week", "how often", "times"]),
+        (.name, ["naam", "heet"], ["name", "called"]),
+        (.trail, ["afstand", "hoogte", "kilometer"], ["distance", "climb", "climbing", "elevation", "kilometers", "kilometres"]),
+        (.level, ["niveau", "lukt"], ["level"]),
+        (.aim, ["bereiken"], ["aim", "achieve"]),
+        (.wishes, ["wens"], ["wish", "wishes"]),
+        (.method, ["schema", "hulp", "helpen"], ["schedule", "plan", "help"]),
     ]
+
+    private static func talksAbout(_ s: Step, in t: String) -> Bool {
+        let l = t.lowercased()
+        guard let topic = topics.first(where: { $0.step == s }) else { return false }
+        return topic.dutch.contains(where: l.contains) || hasWord(l, topic.english)
+    }
 
     /// Puts a new value in an earlier answer, trying each text in turn ("4" from Apple Intelligence,
     /// then your own words). Nil when none can be read, or nothing changes.
@@ -1579,7 +1611,7 @@ struct NewGoalView: View {
             if let km = r.km { trailKm = km }
             if let up = r.up { trailUp = up }
         case .name:
-            let match = goalPresets.first { $0.title.lowercased() == value.lowercased() }
+            let match = Self.preset(for: value)
             ownName = match == nil
             name = match?.title ?? value
         case .level:
@@ -1595,9 +1627,11 @@ struct NewGoalView: View {
         }
         guard answer(s) != before else { return nil }
         switch s {
-        case .date: return "Helemaal goed, de grote dag is nu \(answer(.date).lowercased())."
-        case .name: return "Helemaal goed, je doel heet nu \(trimmedName)."
-        default: return "Helemaal goed, ik heb het aangepast: \(answer(s))."
+        case .date:
+            let day = hasDate ? midSentence(answer(.date)) : answer(.date).lowercased()
+            return String(localized: "Helemaal goed, de grote dag is nu \(day).", comment: "The new day of the race")
+        case .name: return String(localized: "Helemaal goed, je doel heet nu \(trimmedName).")
+        default: return String(localized: "Helemaal goed, ik heb het aangepast: \(answer(s)).", comment: "The new answer, as Rondje read it")
         }
     }
 
@@ -1622,18 +1656,18 @@ struct NewGoalView: View {
     /// What Rondje says when you ask back, or when your answer did not fit the question.
     private func explain(_ s: Step) -> String {
         switch s {
-        case .name: return "Waar train je voor? Een wedstrijd, een afstand, of gewoon fit blijven. Kies hierboven, of typ bijvoorbeeld Devil's Trail."
-        case .trail: return "Hoe lang is je trail, en hoeveel hoogtemeters? Typ bijvoorbeeld 15 km, 400 hoogtemeters, of weet ik niet."
-        case .date: return "Op welke dag is je wedstrijd of doel? Typ bijvoorbeeld 13 december, of nog geen datum."
-        case .method: return "Ik kan je helpen een schema te maken met je eigen AI, zoals Claude of ChatGPT. Wil je dat, of heb je al een schema? Later mag ook."
-        case .perWeek: return "Hoe vaak per week wil je hardlopen? Twijfel je, dan is 3 keer een mooi begin."
+        case .name: return String(localized: "Waar train je voor? Een wedstrijd, een afstand, of gewoon fit blijven. Kies hierboven, of typ bijvoorbeeld Devil's Trail.")
+        case .trail: return String(localized: "Hoe lang is je trail, en hoeveel hoogtemeters? Typ bijvoorbeeld 15 km, 400 hoogtemeters, of weet ik niet.")
+        case .date: return String(localized: "Op welke dag is je wedstrijd of doel? Typ bijvoorbeeld 13 december, of nog geen datum.")
+        case .method: return String(localized: "Ik kan je helpen een schema te maken met je eigen AI, zoals Claude of ChatGPT. Wil je dat, of heb je al een schema? Later mag ook.")
+        case .perWeek: return String(localized: "Hoe vaak per week wil je hardlopen? Twijfel je, dan is 3 keer een mooi begin.")
         case .level:
-            if measured != nil { return "Klopt wat ik in Apple Health zie? Tik dan op Klopt. Je mag er ook bij vertellen hoe zwaar het lopen nu voelt." }
-            return "Hoe ver kun je nu lopen, en hoe zwaar voelt dat? Bijvoorbeeld: 5 km lukt, maar het is zwaar."
-        case .aim: return "Wat wil je halen? Bijvoorbeeld uitlopen, een tijd neerzetten of sneller worden. Zeg het gerust in je eigen woorden."
-        case .wishes: return "Heb je wensen voor je schema? Bijvoorbeeld een lange duurloop in het weekend of nooit op woensdag. Geen wensen mag ook."
-        case .paste: return "Plak hier het hele antwoord van je AI-app, met alle trainingen erin."
-        default: return "Kies gerust een van de knoppen hieronder."
+            if measured != nil { return String(localized: "Klopt wat ik in Apple Health zie? Tik dan op Klopt. Je mag er ook bij vertellen hoe zwaar het lopen nu voelt.") }
+            return String(localized: "Hoe ver kun je nu lopen, en hoe zwaar voelt dat? Bijvoorbeeld: 5 km lukt, maar het is zwaar.")
+        case .aim: return String(localized: "Wat wil je halen? Bijvoorbeeld uitlopen, een tijd neerzetten of sneller worden. Zeg het gerust in je eigen woorden.")
+        case .wishes: return String(localized: "Heb je wensen voor je schema? Bijvoorbeeld een lange duurloop in het weekend of nooit op woensdag. Geen wensen mag ook.")
+        case .paste: return String(localized: "Plak hier het hele antwoord van je AI-app, met alle trainingen erin.")
+        default: return String(localized: "Kies gerust een van de knoppen hieronder.")
         }
     }
 
@@ -1647,200 +1681,13 @@ struct NewGoalView: View {
     }
 
     private func answerName(_ value: String, preset: Bool) {
-        let match = goalPresets.first { $0.title.lowercased() == value.lowercased() }
+        let match = Self.preset(for: value)
         ownName = match == nil
         name = match?.title ?? value
         guard nameOK else { return }
         typedAnswers[.name] = nil
         clearComposer()
         goNext()
-    }
-
-    // MARK: - Reading typed answers
-
-    private static let numberWords: [(String, Int)] = [
-        ("een", 1), ("één", 1), ("twee", 2), ("drie", 3), ("vier", 4), ("vijf", 5), ("zes", 6), ("zeven", 7),
-    ]
-
-    /// "14 devember" -> "14 december": words close to a month name (one or two letters off).
-    static func fixMonthTypos(_ text: String) -> String {
-        text.split(separator: " ", omittingEmptySubsequences: false).map { raw in
-            let w = String(raw)
-            guard w.count >= 5, !months.contains(w), w.allSatisfy(\.isLetter) else { return w }
-            let best = months.map { ($0, distance(w, $0)) }.min { $0.1 < $1.1 }
-            return best.flatMap { $0.1 <= 2 ? $0.0 : nil } ?? w
-        }.joined(separator: " ")
-    }
-
-    private static func distance(_ a: String, _ b: String) -> Int {
-        let a = Array(a), b = Array(b)
-        var row = Array(0...b.count)
-        for i in 1...max(a.count, 1) where !a.isEmpty {
-            var prev = row[0]
-            row[0] = i
-            for j in 1...max(b.count, 1) where !b.isEmpty {
-                let cur = row[j]
-                row[j] = min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] == b[j - 1] ? 0 : 1))
-                prev = cur
-            }
-        }
-        return row[b.count]
-    }
-
-    /// Finds a date inside a sentence: "oeps, het is eigenlijk 15 december".
-    /// Only explicit dates count here, not a loose weekday ("lange duurloop toch op zondag").
-    private static let datePatterns = [
-        #"\b\d{1,2}\s+(?:jan|feb|mrt|maa|apr|mei|jun|jul|aug|sep|okt|nov|dec)[a-z]*(?:\s+\d{4})?"#,
-        #"\b\d{1,2}[-/]\d{1,2}(?:[-/]\d{4})?\b"#,
-    ]
-
-    static func dateInText(_ text: String, now: Date = .now) -> Date? {
-        let l = text.lowercased()
-        for p in datePatterns {
-            if let r = l.range(of: p, options: .regularExpression), let d = date(from: String(l[r]), now: now) { return d }
-        }
-        return nil
-    }
-
-    /// "Polar Bear Trail op 10 januari" -> "Polar Bear Trail": the name without the day in it.
-    static func withoutDate(_ text: String) -> String {
-        var t = text
-        for p in datePatterns {
-            // With the little words that lead up to the day: "op", "is op", "van", a comma.
-            t = t.replacingOccurrences(of: #"[\s,]*(?:\b(?:is|die|dat|en|het)\s+)?(?:\b(?:op|van|rond|rondom)\s+)?"# + p,
-                                       with: "", options: [.regularExpression, .caseInsensitive])
-        }
-        return t.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ",.")))
-    }
-
-    /// Something that looks like a number: digits or a number word.
-    static func mentionsNumber(_ text: String) -> Bool {
-        let l = text.lowercased()
-        let words = ["een", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf",
-                     "vijftien", "twintig", "dertig", "veertig", "vijftig", "honderd", "dag", "keer"]
-        return l.contains(where: \.isNumber) || words.contains { l.range(of: #"\b\#($0)"#, options: .regularExpression) != nil }
-    }
-
-    /// Something that looks like a date: a number, a month or a weekday.
-    static func mentionsDate(_ text: String) -> Bool {
-        let l = text.lowercased()
-        return l.contains(where: \.isNumber) || (months + weekdays).contains { l.contains($0.prefix(3)) }
-            || ["morgen", "week", "maand", "kerst", "pasen", "zomer", "winter", "voorjaar", "najaar"].contains(where: l.contains)
-    }
-
-    /// "weet ik niet", "nog geen datum", "nee" -> true
-    static func saysNo(_ text: String) -> Bool {
-        let l = text.lowercased()
-        guard !l.contains(where: \.isNumber) else { return false }
-        return ["weet ik", "weet niet", "geen", "nog niet", "nee", "onbekend"].contains { l.contains($0) }
-    }
-
-    /// "4", "4x", "vier keer", "een keer of vier", "om de dag" -> runs per week
-    static func count(from text: String) -> Int? {
-        let l = text.lowercased()
-        if l.contains("elke dag") || l.contains("dagelijks") { return 7 }
-        if l.contains("om de dag") || l.contains("om de andere dag") { return 3 }
-        if let r = l.range(of: #"\d+"#, options: .regularExpression) { return Int(l[r]) }
-        // The first number word, skipping "een" when another one follows ("een keer of vier").
-        var found: [(pos: String.Index, n: Int, word: String)] = []
-        for (word, n) in numberWords {
-            if let r = l.range(of: #"\b\#(word)\b"#, options: .regularExpression) { found.append((r.lowerBound, n, word)) }
-        }
-        found.sort { $0.pos < $1.pos }
-        return (found.first { $0.n != 1 } ?? found.first)?.n
-    }
-
-    /// "15 km, 400 hoogtemeters", "15 km", "400 hm" -> (km, up)
-    static func trail(from text: String) -> (km: String?, up: String?) {
-        let l = text.lowercased().replacingOccurrences(of: ",", with: ".")
-        func grab(_ pattern: String) -> String? {
-            guard let re = try? NSRegularExpression(pattern: pattern),
-                  let m = re.firstMatch(in: l, range: NSRange(l.startIndex..., in: l)),
-                  let r = Range(m.range(at: 1), in: l) else { return nil }
-            return String(l[r]).replacingOccurrences(of: ".", with: ",")
-        }
-        let up = grab(#"(\d+)\s*(?:hm|hoogtemeters?|m\b|meter)"#)
-        var km = grab(#"(\d+(?:\.\d+)?)\s*(?:km|k\b|kilometer)"#)
-        if km == nil, up == nil { km = grab(#"(\d+(?:\.\d+)?)"#) }
-        return (km, up)
-    }
-
-    /// A lone day number: "13", "de 13e", "rond de 13de" -> 13
-    static func dayNumber(_ text: String) -> Int? {
-        let l = text.lowercased()
-        guard let re = try? NSRegularExpression(pattern: #"\b(\d{1,2})(?:e|de|ste)?\b"#) else { return nil }
-        let found = re.matches(in: l, range: NSRange(l.startIndex..., in: l))
-            .compactMap { Range($0.range(at: 1), in: l).flatMap { Int(l[$0]) } }
-        guard found.count == 1, l.filter(\.isNumber).count == String(found[0]).count, (1...31).contains(found[0]) else { return nil }
-        // "over 3 maanden" or "18 km" is not a day: only small words may stand around it.
-        let filler: Set<String> = ["de", "op", "rond", "ongeveer", "het", "is", "om", "e", "ste", "eigenlijk", "toch"]
-        let words = l.split(whereSeparator: { !$0.isLetter }).map(String.init)
-        guard words.allSatisfy(filler.contains) else { return nil }
-        return found[0]
-    }
-
-    /// A month named in the text, with small typos: "half devember" -> 12
-    static func monthNumber(_ text: String) -> Int? {
-        let words = fixMonthTypos(text.lowercased()).split(whereSeparator: { !$0.isLetter }).map(String.init)
-        return months.firstIndex { m in words.contains { $0.count >= 3 && m.hasPrefix($0) } }.map { $0 + 1 }
-    }
-
-    /// The next days with this day number: 13 -> 13 december, 13 januari
-    static func nextDays(_ day: Int, count: Int, now: Date = .now) -> [Date] {
-        let cal = Calendar.current
-        var from = cal.startOfDay(for: now)
-        var out: [Date] = []
-        while out.count < count, let d = cal.nextDate(after: from, matching: DateComponents(day: day), matchingPolicy: .strict) {
-            out.append(d)
-            from = d
-        }
-        return out
-    }
-
-    static let months = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus",
-                                 "september", "oktober", "november", "december"]
-    private static let weekdays = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
-
-    /// "13 december", "13 dec 2026", "13-12-2026", "13/12",
-    /// "zaterdag", "volgende week zaterdag" -> the next such day from today
-    static func date(from text: String, now: Date = .now) -> Date? {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: now)
-        var t = text.lowercased().trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ".", with: "")
-        t = fixMonthTypos(t)
-        t = t.replacingOccurrences(of: #"^(?:ergens|rond|rondom|ongeveer|zo'n|op|het is|de race is)\s+"#, with: "", options: .regularExpression)
-
-        // "zaterdag", "deze zaterdag", "volgende week zaterdag"
-        if let wi = weekdays.firstIndex(where: { t.hasSuffix($0) }), !t.contains(where: \.isNumber) {
-            let target = (wi + 1) % 7 + 1 // Calendar weekday: Sunday 1, Monday 2
-            var d = cal.nextDate(after: today, matching: DateComponents(weekday: target), matchingPolicy: .nextTime) ?? today
-            if t.contains("volgende week") {
-                let thisWeek = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
-                let nextWeek = cal.date(byAdding: .day, value: 7, to: thisWeek) ?? today
-                while d < nextWeek { d = cal.date(byAdding: .day, value: 7, to: d) ?? d }
-            }
-            return d
-        }
-
-        t = t.replacingOccurrences(of: #"^(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|do|vr|za|zo)\s+"#,
-                                   with: "", options: .regularExpression)
-
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "nl_NL")
-        for format in ["d MMMM yyyy", "d MMM yyyy", "d-M-yyyy", "d/M/yyyy", "yyyy-M-d"] {
-            f.dateFormat = format
-            if let d = f.date(from: t) { return cal.startOfDay(for: d) }
-        }
-        for format in ["d MMMM", "d MMM", "d-M", "d/M"] {
-            f.dateFormat = format
-            guard let d = f.date(from: t) else { continue }
-            var c = cal.dateComponents([.month, .day], from: d)
-            c.year = cal.component(.year, from: today)
-            guard var date = cal.date(from: c) else { continue }
-            if date < today { date = cal.date(byAdding: .year, value: 1, to: date) ?? date }
-            return date
-        }
-        return nil
     }
 
     // MARK: - Pieces
@@ -1859,23 +1706,64 @@ struct NewGoalView: View {
     }
 
     /// Your level is exactly the pill you tap, nothing added.
-    private let levels = ["Net begonnen", "5 km lukt", "5 km gaat makkelijk", "10 km lukt", "10 km gaat makkelijk", "Langer dan 10 km"]
+    /// It goes into your prompt in the app's language.
+    private var levels: [String] {
+        [String(localized: "Net begonnen"), String(localized: "5 km lukt"), String(localized: "5 km gaat makkelijk"),
+         String(localized: "10 km lukt"), String(localized: "10 km gaat makkelijk"), String(localized: "Langer dan 10 km")]
+    }
 
-    private let goalPresets: [(icon: String, title: String)] = [
-        ("figure.run", "5 km"),
-        ("figure.run", "10 km"),
-        ("medal", "Halve marathon"),
-        ("trophy", "Marathon"),
-        ("mountain.2", "Trailrun"),
-        ("sparkles", "Beginnen met hardlopen"),
-        ("heart", "Fit blijven"),
-    ]
+    /// A goal from the list. The key is the Dutch name, the title is what you see and what the goal is called.
+    /// Typed in either language, "Half marathon" and "Halve marathon" are both this goal.
+    private struct GoalPreset {
+        let key: String
+        let icon: String
+        let title: String
+        let also: [String]
+    }
+
+    private static var goalPresets: [GoalPreset] {
+        [GoalPreset(key: "5 km", icon: "figure.run", title: String(localized: "5 km"), also: ["5k", "5 k"]),
+         GoalPreset(key: "10 km", icon: "figure.run", title: String(localized: "10 km"), also: ["10k", "10 k"]),
+         GoalPreset(key: "Halve marathon", icon: "medal", title: String(localized: "Halve marathon"), also: ["half marathon"]),
+         GoalPreset(key: "Marathon", icon: "trophy", title: String(localized: "Marathon"), also: []),
+         GoalPreset(key: "Trailrun", icon: "mountain.2", title: String(localized: "Trailrun"), also: ["trail run"]),
+         GoalPreset(key: "Beginnen met hardlopen", icon: "sparkles", title: String(localized: "Beginnen met hardlopen"),
+                    also: ["start running", "starting to run", "begin running"]),
+         GoalPreset(key: "Fit blijven", icon: "heart", title: String(localized: "Fit blijven"), also: ["stay fit", "staying fit", "keep fit"])]
+    }
+
+    /// The goal from the list you named, in Dutch or English.
+    private static func preset(for t: String) -> GoalPreset? {
+        let l = plain(t)
+        return goalPresets.first { p in ([p.key, p.title] + p.also).contains { $0.lowercased() == l } }
+    }
+
+    /// The goal from the list you chose, nil for your own goal.
+    private var preset: GoalPreset? {
+        ownName ? nil : Self.goalPresets.first { $0.title == name }
+    }
+
+    /// "13th", "1st": a day number as an English ordinal.
+    private static func ordinal(_ n: Int) -> String {
+        let f = NumberFormatter()
+        f.locale = Format.locale
+        f.numberStyle = .ordinal
+        return f.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+
+    /// "december" or "December", in the app's language.
+    private static func monthName(_ m: Int) -> String {
+        let f = DateFormatter()
+        f.locale = Format.locale
+        let names = f.standaloneMonthSymbols ?? months
+        return names.indices.contains(m - 1) ? names[m - 1] : months[m - 1]
+    }
 
     private func summaryRow(_ icon: String, _ text: String) -> some View {
         Label { Text(text) } icon: { Image(systemName: icon).foregroundStyle(Theme.accent) }
     }
 
-    private func bigButton(_ title: String, _ icon: String?, action: @escaping () -> Void) -> some View {
+    private func bigButton(_ title: LocalizedStringKey, _ icon: String?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Group {
                 if let icon { Label(title, systemImage: icon) } else { Text(title) }
@@ -1900,7 +1788,7 @@ struct NewGoalView: View {
 
     // MARK: - Values
 
-    private var isTrail: Bool { !ownName && name == "Trailrun" }
+    private var isTrail: Bool { preset?.key == "Trailrun" }
 
     /// "Trailrun" becomes "Trailrun 15 km" once the distance is filled in.
     private var trimmedName: String {
@@ -1914,7 +1802,8 @@ struct NewGoalView: View {
         var lines: [String] = []
         if isTrail { lines.append(trailDetails) }
         if ownName && !trimmedName.isEmpty {
-            lines.append("Zoek de datum, afstand en hoogtemeters van \(trimmedName) op als je die niet weet, en houd daar rekening mee in het schema.")
+            lines.append(String(localized: "Zoek de datum, afstand en hoogtemeters van \(trimmedName) op als je die niet weet, en houd daar rekening mee in het schema.",
+                                comment: "A line in the prompt for the runner's own AI. The goal name the runner typed."))
         }
         return lines.joined(separator: "\n")
     }
@@ -1923,14 +1812,14 @@ struct NewGoalView: View {
     private var trailDetails: String {
         let km = trailKm.trimmingCharacters(in: .whitespaces), up = trailUp.trimmingCharacters(in: .whitespaces)
         switch (km.isEmpty, up.isEmpty) {
-        case (false, false): return "Het is een trailrun van \(km) km met \(up) hoogtemeters."
-        case (false, true): return "Het is een trailrun van \(km) km."
-        case (true, false): return "Het is een trailrun met \(up) hoogtemeters."
-        default: return "Het is een trailrun."
+        case (false, false): return String(localized: "Het is een trailrun van \(km) km met \(up) hoogtemeters.", comment: "A line in the prompt for the runner's own AI")
+        case (false, true): return String(localized: "Het is een trailrun van \(km) km.", comment: "A line in the prompt for the runner's own AI")
+        case (true, false): return String(localized: "Het is een trailrun met \(up) hoogtemeters.", comment: "A line in the prompt for the runner's own AI")
+        default: return String(localized: "Het is een trailrun.", comment: "A line in the prompt for the runner's own AI")
         }
     }
 
-    private func numberField(_ label: String, _ placeholder: String, unit: String, text: Binding<String>, keyboard: UIKeyboardType) -> some View {
+    private func numberField(_ label: LocalizedStringKey, _ placeholder: LocalizedStringKey, unit: LocalizedStringKey, text: Binding<String>, keyboard: UIKeyboardType) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(.subheadline.bold()).foregroundStyle(Theme.accent)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -2039,9 +1928,393 @@ struct NewGoalView: View {
         }
         // New workouts always go to the Watch right away.
         if !workouts.isEmpty {
-            Task { await planner.put(workouts, time: goal.defaultTime, title: "\(goal.name) toegevoegd", events: store.events) }
+            Task { await planner.put(workouts, time: goal.defaultTime, title: String(localized: "\(goal.name) toegevoegd", comment: "Goal name"), events: store.events) }
         }
         dismiss()
+    }
+}
+
+// MARK: - Reading typed answers
+
+/// The rules that read what you type. They understand Dutch and English, whatever language
+/// the app is in. They only pick values out of your words, they never change them.
+extension NewGoalView {
+    /// A yes or a no on its own: "ja", "yes", "nope".
+    static let yesNo: [String: Bool] = [
+        "ja": true, "jaa": true, "jep": true, "jazeker": true, "yes": true, "ok": true, "oké": true,
+        "okay": true, "prima": true, "goed": true, "is goed": true, "zeker": true,
+        "yeah": true, "yep": true, "yup": true, "ya": true, "sure": true, "fine": true, "alright": true,
+        "all right": true, "of course": true,
+        "nee": false, "neen": false, "nope": false, "no": false, "niet": false, "nah": false, "not": false,
+    ]
+
+    /// Lowercase, straight apostrophes, no spaces or punctuation around it.
+    static func plain(_ t: String) -> String {
+        t.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+            .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+    }
+
+    /// Whether one of these words or phrases is in the text as a whole word: "no" in "no idea", not in "now".
+    static func hasWord(_ l: String, _ words: [String]) -> Bool {
+        words.contains { l.range(of: #"\b"# + NSRegularExpression.escapedPattern(for: $0) + #"\b"#, options: .regularExpression) != nil }
+    }
+
+    /// "klopt", "ja", "that's right" -> true; "klopt niet", "nee", "not anymore" -> false; anything else is not a yes or a no.
+    static func agrees(_ t: String) -> Bool? {
+        let l = plain(t).replacingOccurrences(of: ",", with: "")
+        let yes = ["klopt", "dat klopt", "ja klopt", "ja dat klopt", "klopt wel", "klopt nog",
+                   "right", "that's right", "thats right", "yes that's right", "yes right", "still right", "that's still right",
+                   "correct", "that's correct", "thats correct", "yes correct", "yes that's correct", "still correct",
+                   "true", "exactly", "yes still right", "yes still correct"]
+        let no = ["klopt niet", "dat klopt niet", "nee klopt niet", "klopt niet meer",
+                  "not right", "that's not right", "thats not right", "no that's not right", "not correct",
+                  "that's not correct", "incorrect", "wrong", "that's wrong", "not true", "not anymore", "not any more",
+                  "no longer", "no not anymore", "no longer true", "no longer right"]
+        if yes.contains(l) { return true }
+        if no.contains(l) { return false }
+        return yesNo[l]
+    }
+
+    /// Words that say you change something you said before: "o nee", "eigenlijk", "actually", "I meant".
+    static func soundsLikeChange(_ t: String) -> Bool {
+        let l = t.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+        return ["eigenlijk", "oeps", "verkeerd", "fout", "klopt niet", "toch", "sorry", "verander", "aanpas",
+                "moet zijn", "bedoel", "o nee", "oh nee", "wacht", "in plaats van", "ipv", "vergis",
+                "actually", "oops", "wrong", "mistake", "i meant", "i mean", "meant to say", "should be", "oh no",
+                "change", "instead", "not right", "correction"]
+            .contains(where: l.contains) || l.hasPrefix("wait")
+    }
+
+    /// "weet ik niet", "nog geen datum", "nee", "don't know", "no date yet" -> true
+    static func saysNo(_ text: String) -> Bool {
+        let l = text.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+        guard !l.contains(where: \.isNumber) else { return false }
+        return ["weet ik", "weet niet", "geen", "nog niet", "onbekend",
+                "don't know", "dont know", "do not know", "not sure", "unsure", "no idea", "no clue", "not yet",
+                "unknown", "dunno"].contains(where: l.contains)
+            || l.range(of: #"\bnee+n?\b"#, options: .regularExpression) != nil
+            || hasWord(l, ["no", "nope", "none", "nah", "tbd"])
+    }
+
+    /// "nee", "geen wensen", "none", "not really": no wishes for the schedule.
+    static func noWishes(_ t: String) -> Bool {
+        let l = plain(t)
+        let none = ["nee", "geen", "niks", "nope", "geen wensen", "nee hoor", "niet echt",
+                    "no", "none", "nah", "nothing", "no wishes", "not really", "no thanks", "no thank you", "nothing special",
+                    "nothing really", "no not really"]
+        return none.contains(l) || ["geen idee", "weet ik", "no idea", "don't know", "dont know", "i don't know", "not sure"]
+            .contains(where: l.hasPrefix)
+    }
+
+    /// "een tijd neerzetten", "a good time" without a number: Rondje asks which time.
+    /// "my first time" is not about a finish time.
+    static func wantsTimeWithoutNumber(_ t: String) -> Bool {
+        let l = t.lowercased()
+        guard !l.contains(where: \.isNumber), !saysNo(t) else { return false }
+        if l.contains("tijd") { return true }
+        let rest = l.replacingOccurrences(of: #"\b(?:first|next|last|this|some|any|every|each|free|spare|on|in|full|part)\s+time\b"#,
+                                          with: "", options: .regularExpression)
+        return hasWord(rest, ["time"])
+    }
+
+    /// The method question: help with a schedule, you have one already, or later. Nil when it is not clear.
+    /// What you have already comes first: "nee, ik heb er al een".
+    private static func method(from t: String) -> Method? {
+        let l = t.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+        if ["heb er al", "heb al", "heb ik al", "zelf", "plak", "typ",
+            "already", "have one", "have a schedule", "have a plan", "got one", "got a plan", "myself", "my own", "paste"]
+            .contains(where: l.contains) { return .paste }
+        if ["later", "nog niet", "niet nu", "not now", "not yet", "another time"].contains(where: l.contains)
+            || l.range(of: #"\bnee+n?\b"#, options: .regularExpression) != nil
+            || hasWord(l, ["no", "nope", "nah", "skip"]) { return .later }
+        if ["ja", "graag", "help", "maak", "claude", "chatgpt", "prima", "oké",
+            "yes", "please", "sure", "make", "create", "build", "need"].contains(where: l.contains)
+            || hasWord(l, ["ai", "ok", "okay"]) { return .ai }
+        return nil
+    }
+
+    /// Asked to rename the goal: "het heet eigenlijk X", "it's actually called X". Gives X.
+    static func newName(in t: String) -> String? {
+        let l = t.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+        guard let m = l.range(of: #"(?:heet|naam is|noem het|called|name is|call it|named)\s+(?:eigenlijk\s+|actually\s+)?"#,
+                              options: .regularExpression),
+              m.upperBound < l.endIndex else { return nil }
+        // Same length as what you typed (only the apostrophe changed), so the same place in your own text.
+        let at = t.index(t.startIndex, offsetBy: l.distance(from: l.startIndex, to: m.upperBound))
+        let new = String(t[at...]).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        return new.isEmpty ? nil : new
+    }
+
+    // MARK: Numbers
+
+    private static let numberWords: [(String, Int)] = [
+        ("een", 1), ("één", 1), ("twee", 2), ("drie", 3), ("vier", 4), ("vijf", 5), ("zes", 6), ("zeven", 7),
+        ("one", 1), ("once", 1), ("two", 2), ("twice", 2), ("three", 3), ("four", 4), ("five", 5), ("six", 6), ("seven", 7),
+    ]
+
+    /// "4", "4x", "vier keer", "een keer of vier", "om de dag", "three times a week", "every other day" -> runs per week
+    static func count(from text: String) -> Int? {
+        let l = text.lowercased()
+        if ["om de dag", "om de andere dag", "every other day", "every second day"].contains(where: l.contains) { return 3 }
+        if ["elke dag", "dagelijks", "every day", "everyday", "daily"].contains(where: l.contains) { return 7 }
+        if let r = l.range(of: #"\d+"#, options: .regularExpression) { return Int(l[r]) }
+        // The first number word, skipping "een" when another one follows ("een keer of vier"):
+        // in Dutch it is also just "a".
+        var found: [(pos: String.Index, n: Int, word: String)] = []
+        for (word, n) in numberWords {
+            if let r = l.range(of: #"\b\#(word)\b"#, options: .regularExpression) { found.append((r.lowerBound, n, word)) }
+        }
+        found.sort { $0.pos < $1.pos }
+        return (found.first { !["een", "één"].contains($0.word) } ?? found.first)?.n
+    }
+
+    /// "4", "4x", "4 keer per week", "4 times a week": a plain number of runs.
+    static func isPlainCount(_ t: String) -> Bool {
+        t.range(of: #"^[1-7]\s*(?:x|keer|times?)?(?:\s*(?:per|a|each|every)\s+week)?$"#,
+                options: [.regularExpression, .caseInsensitive]) != nil
+    }
+
+    /// Something that looks like a number: digits or a number word.
+    static func mentionsNumber(_ text: String) -> Bool {
+        let l = text.lowercased()
+        let words = ["een", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf",
+                     "vijftien", "twintig", "dertig", "veertig", "vijftig", "honderd", "dag", "keer",
+                     "one", "once", "two", "twice", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                     "eleven", "twelve", "fifteen", "twenty", "thirty", "forty", "fifty", "hundred", "day", "times"]
+        return l.contains(where: \.isNumber) || words.contains { l.range(of: #"\b\#($0)"#, options: .regularExpression) != nil }
+    }
+
+    /// A number written the way the app shows it: "15,5" in Dutch, "15.5" in English.
+    static func localDecimal(_ n: String) -> String {
+        let sep = Format.locale.decimalSeparator ?? ","
+        return n.replacingOccurrences(of: ",", with: sep).replacingOccurrences(of: ".", with: sep)
+    }
+
+    /// "15 km, 400 hoogtemeters", "15 km", "400 hm", "15 km with 600 m climbing", "1,200 m" -> (km, up)
+    static func trail(from text: String) -> (km: String?, up: String?) {
+        let l = text.lowercased().replacingOccurrences(of: ",", with: ".")
+        func grab(_ pattern: String) -> String? {
+            guard let re = try? NSRegularExpression(pattern: pattern),
+                  let m = re.firstMatch(in: l, range: NSRange(l.startIndex..., in: l)),
+                  let r = Range(m.range(at: 1), in: l) else { return nil }
+            return String(l[r])
+        }
+        // "1.200 hm" and "1,200 m" are twelve hundred meters.
+        let up = grab(#"(\d{1,2}\.\d{3}|\d+)\s*(?:hm|hoogtemeters?|m\b|meter|metre|d\+)"#)?.replacingOccurrences(of: ".", with: "")
+        var km = grab(#"(\d+(?:\.\d+)?)\s*(?:km|k\b|kilomet)"#)
+        if km == nil, up == nil { km = grab(#"(\d+(?:\.\d+)?)"#) }
+        return (km.map(localDecimal), up)
+    }
+
+    // MARK: Dates
+
+    static let months = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus",
+                         "september", "oktober", "november", "december"]
+    static let englishMonths = ["january", "february", "march", "april", "may", "june", "july", "august",
+                                "september", "october", "november", "december"]
+    private static let allMonths = months + englishMonths
+    private static let weekdays = ["maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"]
+    private static let englishWeekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
+    /// "december", "dec", "mrt", "sept", "devember", "janaury" -> the month number.
+    static func monthIndex(_ word: String) -> Int? {
+        let w = word.lowercased()
+        for list in [months, englishMonths] {
+            if let i = list.firstIndex(of: w) { return i + 1 }
+        }
+        if w == "mrt" { return 3 }
+        // A start of a month name; "maar" is Dutch for "but", not March.
+        if w.count >= 3, w != "maar" {
+            for list in [months, englishMonths] {
+                if let i = list.firstIndex(where: { $0.hasPrefix(w) }) { return i + 1 }
+            }
+        }
+        let fixed = fixMonthTypos(w)
+        return fixed != w ? monthIndex(fixed) : nil
+    }
+
+    /// "14 devember" -> "14 december", "janaury" -> "january": words close to a month name.
+    /// Only about as long as the month, so "maybe" never becomes May.
+    static func fixMonthTypos(_ text: String) -> String {
+        text.split(separator: " ", omittingEmptySubsequences: false).map { raw in
+            let w = String(raw)
+            guard w.count >= 5, !allMonths.contains(w), w.allSatisfy(\.isLetter) else { return w }
+            let best = allMonths.filter { abs($0.count - w.count) <= 1 }.map { ($0, distance(w, $0)) }.min { $0.1 < $1.1 }
+            return best.flatMap { $0.1 <= ($0.0.count >= 6 ? 2 : 1) ? $0.0 : nil } ?? w
+        }.joined(separator: " ")
+    }
+
+    private static func distance(_ a: String, _ b: String) -> Int {
+        let a = Array(a), b = Array(b)
+        var row = Array(0...b.count)
+        for i in 1...max(a.count, 1) where !a.isEmpty {
+            var prev = row[0]
+            row[0] = i
+            for j in 1...max(b.count, 1) where !b.isEmpty {
+                let cur = row[j]
+                row[j] = min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] == b[j - 1] ? 0 : 1))
+                prev = cur
+            }
+        }
+        return row[b.count]
+    }
+
+    /// Finds a date inside a sentence: "oeps, het is eigenlijk 15 december", "it's actually January 10th".
+    /// Only explicit dates count here, not a loose weekday ("lange duurloop toch op zondag").
+    private static let monthStem = #"(?:jan|feb|mrt|maa|mar|apr|mei|may|jun|jul|aug|sep|okt|oct|nov|dec)[a-z]*"#
+    private static let datePatterns = [
+        // "10 januari", "10th of January", "10 Jan 2027"
+        #"\b\d{1,2}(?:st|nd|rd|th|ste|de|e)?\s+(?:of\s+)?"# + monthStem + #"(?:,?\s+\d{4})?"#,
+        // "January 10", "Jan 10th, 2027", but not "mei 10 km"
+        #"\b"# + monthStem + #"\.?\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4})?(?!\s*(?:km|k|m|hm|mi|miles?|x|keer|times?|min|uur|hours?|kilomet)\b)"#,
+        // "13-12-2026", "13/12"
+        #"\b\d{1,2}[-/]\d{1,2}(?:[-/]\d{4})?\b"#,
+    ]
+
+    static func dateInText(_ text: String, now: Date = .now) -> Date? {
+        let l = text.lowercased()
+        for p in datePatterns {
+            guard let re = try? NSRegularExpression(pattern: p) else { continue }
+            for m in re.matches(in: l, range: NSRange(l.startIndex..., in: l)) {
+                if let r = Range(m.range, in: l), let d = date(from: String(l[r]), now: now) { return d }
+            }
+        }
+        return nil
+    }
+
+    /// "Polar Bear Trail op 10 januari" -> "Polar Bear Trail", "Polar Bear Trail on January 10th" -> "Polar Bear Trail":
+    /// the name without the day in it.
+    static func withoutDate(_ text: String) -> String {
+        var t = text
+        for p in datePatterns {
+            // With the little words that lead up to the day: "op", "is op", "van", "on", "is on the", a comma.
+            // Only what really reads as a day goes: "3 maal" stays.
+            guard let re = try? NSRegularExpression(
+                pattern: #"[\s,]*(?:\b(?:is|die|dat|en|het|and|which is|it['’]s)\s+)?(?:\b(?:op|van|rond|rondom|on|at|around|in)\s+)?(?:\bthe\s+)?("# + p + ")",
+                options: .caseInsensitive) else { continue }
+            for m in re.matches(in: t, range: NSRange(t.startIndex..., in: t)).reversed() {
+                guard let whole = Range(m.range, in: t), let day = Range(m.range(at: 1), in: t),
+                      date(from: String(t[day])) != nil else { continue }
+                t.removeSubrange(whole)
+            }
+        }
+        return t.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ",.")))
+    }
+
+    /// Something that looks like a date: a number, a month or a weekday.
+    static func mentionsDate(_ text: String) -> Bool {
+        let l = text.lowercased()
+        return l.contains(where: \.isNumber) || (allMonths + weekdays + englishWeekdays).contains { l.contains($0.prefix(3)) }
+            || ["morgen", "week", "maand", "kerst", "pasen", "zomer", "winter", "voorjaar", "najaar",
+                "tomorrow", "month", "christmas", "easter", "summer", "spring", "autumn"].contains(where: l.contains)
+    }
+
+    /// A lone day number: "13", "de 13e", "rond de 13de", "the 13th", "around the 13th" -> 13
+    static func dayNumber(_ text: String) -> Int? {
+        let l = text.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+        guard let re = try? NSRegularExpression(pattern: #"\b(\d{1,2})(?:e|de|ste|st|nd|rd|th)?\b"#) else { return nil }
+        let found = re.matches(in: l, range: NSRange(l.startIndex..., in: l))
+            .compactMap { Range($0.range(at: 1), in: l).flatMap { Int(l[$0]) } }
+        guard found.count == 1, l.filter(\.isNumber).count == String(found[0]).count, (1...31).contains(found[0]) else { return nil }
+        // "over 3 maanden" or "18 km" is not a day: only small words may stand around it.
+        let filler: Set<String> = ["de", "op", "rond", "ongeveer", "het", "is", "om", "e", "ste", "eigenlijk", "toch",
+                                   "the", "on", "around", "about", "it", "s", "its", "st", "nd", "rd", "th", "actually"]
+        let words = l.split(whereSeparator: { !$0.isLetter }).map(String.init)
+        guard words.allSatisfy(filler.contains) else { return nil }
+        return found[0]
+    }
+
+    /// A month named in the text, with small typos: "half devember" -> 12, "mid January" -> 1
+    static func monthNumber(_ text: String) -> Int? {
+        let words = fixMonthTypos(text.lowercased()).split(whereSeparator: { !$0.isLetter }).map(String.init)
+        return words.lazy.compactMap { $0.count >= 3 ? monthIndex($0) : nil }.first
+    }
+
+    /// The next days with this day number: 13 -> 13 december, 13 januari
+    static func nextDays(_ day: Int, count: Int, now: Date = .now) -> [Date] {
+        let cal = Calendar.current
+        var from = cal.startOfDay(for: now)
+        var out: [Date] = []
+        while out.count < count, let d = cal.nextDate(after: from, matching: DateComponents(day: day), matchingPolicy: .strict) {
+            out.append(d)
+            from = d
+        }
+        return out
+    }
+
+    /// The day with this day and month, this year or the next one when it has passed.
+    private static func day(_ day: Int, _ month: Int, year: Int?, today: Date) -> Date? {
+        let cal = Calendar.current
+        guard (1...12).contains(month), (1...31).contains(day) else { return nil }
+        let c = DateComponents(year: year ?? cal.component(.year, from: today), month: month, day: day)
+        guard var d = cal.date(from: c), cal.component(.day, from: d) == day else { return nil }
+        if year == nil, d < today { d = cal.date(byAdding: .year, value: 1, to: d) ?? d }
+        return cal.startOfDay(for: d)
+    }
+
+    /// "13 december", "13 dec 2026", "13-12-2026", "13/12", "January 10th", "the 10th of Jan",
+    /// "zaterdag", "volgende week zaterdag", "next Sunday", "Sunday next week" -> the next such day from today
+    static func date(from text: String, now: Date = .now) -> Date? {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: now)
+        var t = text.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+            .replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: " ")
+        t = t.split(separator: " ").joined(separator: " ")
+        t = fixMonthTypos(t)
+        let lead = #"^(?:ergens|rond|rondom|ongeveer|zo'n|op|het is|de race is|it's|it is|its|on|around|about|roughly|the race is|race is|the)\s+"#
+        while let r = t.range(of: lead, options: .regularExpression) { t.removeSubrange(r) }
+
+        // "zaterdag", "deze zaterdag", "volgende week zaterdag", "next sunday", "sunday next week"
+        if !t.contains(where: \.isNumber) {
+            let words = t.split(separator: " ").map(String.init)
+            let little: Set<String> = ["deze", "volgende", "komende", "aanstaande", "week", "op",
+                                       "this", "next", "coming", "upcoming", "on", "the", "of", "week"]
+            let wi = weekdays.firstIndex { t.hasSuffix($0) } ?? englishWeekdays.firstIndex { t.hasSuffix($0) }
+                ?? words.lazy.compactMap { w in weekdays.firstIndex(of: w) ?? englishWeekdays.firstIndex(of: w) }.first
+                    .flatMap { i in words.allSatisfy { little.contains($0) || $0 == weekdays[i] || $0 == englishWeekdays[i] } ? i : nil }
+            if let wi {
+                let target = (wi + 1) % 7 + 1 // Calendar weekday: Sunday 1, Monday 2
+                var d = cal.nextDate(after: today, matching: DateComponents(weekday: target), matchingPolicy: .nextTime) ?? today
+                if t.contains("volgende week") || t.contains("next week") {
+                    let thisWeek = cal.dateInterval(of: .weekOfYear, for: today)?.start ?? today
+                    let nextWeek = cal.date(byAdding: .day, value: 7, to: thisWeek) ?? today
+                    while d < nextWeek { d = cal.date(byAdding: .day, value: 7, to: d) ?? d }
+                }
+                return d
+            }
+        }
+
+        t = t.replacingOccurrences(of: #"^(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag|ma|di|wo|do|vr|za|zo|monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\s+(?:the\s+)?"#,
+                                   with: "", options: .regularExpression)
+        // "10th", "13e", "13de" -> "10", "13"
+        t = t.replacingOccurrences(of: #"\b(\d{1,2})(?:st|nd|rd|th|ste|de|e)\b"#, with: "$1", options: .regularExpression)
+
+        func groups(_ pattern: String) -> [String?]? {
+            guard let re = try? NSRegularExpression(pattern: pattern),
+                  let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)) else { return nil }
+            return (1..<m.numberOfRanges).map { Range(m.range(at: $0), in: t).map { String(t[$0]) } }
+        }
+        // "13 december 2026", "10 of january"
+        if let g = groups(#"^(\d{1,2}) (?:of )?([a-z]+)(?: (\d{4}))?$"#), let d = g[0].flatMap({ Int($0) }),
+           let m = g[1].flatMap(monthIndex) {
+            return day(d, m, year: g[2].flatMap { Int($0) }, today: today)
+        }
+        // "january 10", "jan 10 2027"
+        if let g = groups(#"^([a-z]+) (\d{1,2})(?: (\d{4}))?$"#), let m = g[0].flatMap(monthIndex),
+           let d = g[1].flatMap({ Int($0) }) {
+            return day(d, m, year: g[2].flatMap { Int($0) }, today: today)
+        }
+        // "13-12-2026", "13/12": day first, like in Dutch and British English
+        if let g = groups(#"^(\d{1,2})[-/](\d{1,2})(?:[-/](\d{4}))?$"#), let d = g[0].flatMap({ Int($0) }),
+           let m = g[1].flatMap({ Int($0) }) {
+            return day(d, m, year: g[2].flatMap { Int($0) }, today: today)
+        }
+        // "2026-12-13"
+        if let g = groups(#"^(\d{4})-(\d{1,2})-(\d{1,2})$"#), let y = g[0].flatMap({ Int($0) }),
+           let m = g[1].flatMap({ Int($0) }), let d = g[2].flatMap({ Int($0) }) {
+            return day(d, m, year: y, today: today)
+        }
+        return nil
     }
 }
 

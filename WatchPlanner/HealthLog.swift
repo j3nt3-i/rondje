@@ -27,12 +27,15 @@ struct DoneRun: Equatable {
     }
 
     static func kmText(_ km: Double) -> String {
-        km.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "nl_NL"))) + " km"
+        let number = km.formatted(.number.precision(.fractionLength(1)).locale(Format.locale))
+        return String(localized: "\(number) km", comment: "Distance, like 8,2 km")
     }
 
     static func timeText(_ minutes: Double) -> String {
         let m = Int(minutes.rounded())
-        return m >= 60 ? "\(m / 60) u \(m % 60) min" : "\(m) min"
+        return m >= 60
+            ? String(localized: "\(m / 60) u \(m % 60) min", comment: "Duration in hours and minutes")
+            : String(localized: "\(m) min", comment: "Duration in minutes")
     }
 }
 
@@ -55,17 +58,17 @@ struct RunLevel: Equatable {
     var said: String {
         var parts: [String] = []
         if runs == 0 {
-            parts.append("De laatste 4 weken zie ik geen loopjes.")
+            parts.append(String(localized: "De laatste 4 weken zie ik geen loopjes.", comment: "Chat line from Rondje"))
         } else if km > 0.05 {
-            parts.append("De laatste 4 weken liep je \(runs) keer, samen \(DoneRun.kmText(km)). Dat is zo'n \(kmPerWeek) per week.")
+            parts.append(String(localized: "De laatste 4 weken liep je \(runs) keer, samen \(DoneRun.kmText(km)). Dat is zo'n \(kmPerWeek) per week.", comment: "Chat line from Rondje: runs, total distance, distance per week"))
         } else {
-            parts.append("De laatste 4 weken liep je \(runs) keer.")
+            parts.append(String(localized: "De laatste 4 weken liep je \(runs) keer.", comment: "Chat line from Rondje: number of runs"))
         }
-        if let longestKm { parts.append("Je langste loop in 3 maanden was \(DoneRun.kmText(longestKm)).") }
+        if let longestKm { parts.append(String(localized: "Je langste loop in 3 maanden was \(DoneRun.kmText(longestKm)).", comment: "Chat line from Rondje")) }
         switch (pace, vo2Max.map(RunLevel.vo2Text)) {
-        case let (pace?, vo2?): parts.append("Je tempo is gemiddeld \(pace) en je VO2max \(vo2).")
-        case let (pace?, nil): parts.append("Je tempo is gemiddeld \(pace).")
-        case let (nil, vo2?): parts.append("Je VO2max is \(vo2).")
+        case let (pace?, vo2?): parts.append(String(localized: "Je tempo is gemiddeld \(pace) en je VO2max \(vo2).", comment: "Chat line from Rondje: pace like 5:42 /km, VO2max number"))
+        case let (pace?, nil): parts.append(String(localized: "Je tempo is gemiddeld \(pace).", comment: "Chat line from Rondje: pace like 5:42 /km"))
+        case let (nil, vo2?): parts.append(String(localized: "Je VO2max is \(vo2).", comment: "Chat line from Rondje"))
         case (nil, nil): break
         }
         return parts.joined(separator: " ")
@@ -75,14 +78,14 @@ struct RunLevel: Equatable {
     var prompt: String {
         var parts: [String] = []
         if runs == 0 {
-            parts.append("de laatste 4 weken geen loopjes")
+            parts.append(String(localized: "de laatste 4 weken geen loopjes", comment: "Part of the AI prompt, about the runner, lower case"))
         } else if km > 0.05 {
-            parts.append("de laatste 4 weken \(runs) loopjes, samen \(DoneRun.kmText(km)) (ongeveer \(kmPerWeek) per week)")
+            parts.append(String(localized: "de laatste 4 weken \(runs) loopjes, samen \(DoneRun.kmText(km)) (ongeveer \(kmPerWeek) per week)", comment: "Part of the AI prompt, lower case: runs, total distance, distance per week"))
         } else {
-            parts.append("de laatste 4 weken \(runs) loopjes")
+            parts.append(String(localized: "de laatste 4 weken \(runs) loopjes", comment: "Part of the AI prompt, lower case: number of runs"))
         }
-        if let longestKm { parts.append("langste loop in de laatste 3 maanden \(DoneRun.kmText(longestKm))") }
-        if let pace { parts.append("gemiddeld tempo \(pace)") }
+        if let longestKm { parts.append(String(localized: "langste loop in de laatste 3 maanden \(DoneRun.kmText(longestKm))", comment: "Part of the AI prompt, lower case")) }
+        if let pace { parts.append(String(localized: "gemiddeld tempo \(pace)", comment: "Part of the AI prompt, lower case: pace like 5:42 /km")) }
         if let vo2Max { parts.append("VO2max \(RunLevel.vo2Text(vo2Max))") }
         return parts.joined(separator: ", ") + "."
     }
@@ -90,15 +93,15 @@ struct RunLevel: Equatable {
     /// Short, for the summary before you copy the prompt.
     var short: String {
         var parts: [String] = []
-        if runs > 0, km > 0.05 { parts.append("\(kmPerWeek) per week") }
-        if let longestKm { parts.append("langste \(DoneRun.kmText(longestKm))") }
+        if runs > 0, km > 0.05 { parts.append(String(localized: "\(kmPerWeek) per week", comment: "Short summary: distance per week")) }
+        if let longestKm { parts.append(String(localized: "langste \(DoneRun.kmText(longestKm))", comment: "Short summary: longest run distance")) }
         if let pace { parts.append(pace) }
         if parts.isEmpty, let vo2Max { parts.append("VO2max \(RunLevel.vo2Text(vo2Max))") }
-        return parts.isEmpty ? "Geen loopjes in 4 weken" : parts.joined(separator: " · ")
+        return parts.isEmpty ? String(localized: "Geen loopjes in 4 weken") : parts.joined(separator: " · ")
     }
 
     static func vo2Text(_ v: Double) -> String {
-        v.formatted(.number.precision(.fractionLength(0)))
+        v.formatted(.number.precision(.fractionLength(0)).locale(Format.locale))
     }
 }
 

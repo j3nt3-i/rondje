@@ -32,7 +32,7 @@ enum WorkoutKind {
         let blocks = w.blocks ?? []
         if w.date == raceDate || w.name == scheduleName || name.contains("wedstrijd") {
             self = .race
-        } else if name.contains("heuvel") {
+        } else if name.contains("heuvel") || name.contains("hill") {
             self = .hills
         } else if blocks.count == 1, blocks[0].iterations == 1, blocks[0].steps.count == 1, w.warmup == nil {
             self = .easy
@@ -103,22 +103,22 @@ extension PlannedWorkout {
     var stepLines: [StepLine] {
         var lines: [StepLine] = []
         func add(_ title: String, _ goal: GoalSpec?, _ zone: Int?, isRepeat: Bool = false, indented: Bool = false) {
-            let detail = goal.map { $0.type == .open ? "Open" : $0.label } ?? ""
+            let detail = goal.map { $0.type == .open ? String(localized: "Open", comment: "Step with no target") : $0.label } ?? ""
             lines.append(StepLine(id: lines.count, title: title, detail: detail, zone: zone,
                                   isRepeat: isRepeat, indented: indented))
         }
-        if let wu = warmup { add("Warming-up", wu.goal, wu.zone) }
+        if let wu = warmup { add(String(localized: "Warming-up"), wu.goal, wu.zone) }
         for b in blocks ?? [] {
             if b.iterations == 1 && b.steps.count == 1 {
-                add("Loop", b.steps[0].goal, b.steps[0].zone)
+                add(String(localized: "Loop", comment: "A single running step, the noun"), b.steps[0].goal, b.steps[0].zone)
             } else {
-                add("\(b.iterations)x herhalen", nil, nil, isRepeat: true)
+                add(String(localized: "\(b.iterations)x herhalen"), nil, nil, isRepeat: true)
                 for s in b.steps {
-                    add(s.purpose == .work ? "Hard" : "Herstel", s.goal, s.zone, indented: true)
+                    add(s.purpose == .work ? String(localized: "Hard", comment: "Interval step: the hard part") : String(localized: "Herstel", comment: "Interval step: the recovery part"), s.goal, s.zone, indented: true)
                 }
             }
         }
-        if let cd = cooldown { add("Cooling-down", cd.goal, cd.zone) }
+        if let cd = cooldown { add(String(localized: "Cooling-down"), cd.goal, cd.zone) }
         return lines
     }
 }
@@ -158,9 +158,15 @@ struct StepLineView: View {
 // MARK: - Formatting
 
 enum Format {
+    /// The language the app runs in: "nl" or "en". Follows the iPhone; other languages get Dutch.
+    static let language: String = Bundle.main.preferredLocalizations.first == "en" ? "en" : "nl"
+    static var isEnglish: Bool { language == "en" }
+    /// For dates and numbers, so they match the app's language and not only the iPhone's region.
+    static let locale = Locale(identifier: isEnglish ? "en_GB" : "nl_NL")
+
     private static func formatter(_ format: String) -> DateFormatter {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "nl_NL")
+        f.locale = locale
         f.dateFormat = format
         return f
     }
@@ -195,10 +201,10 @@ enum Format {
         let cal = ScheduleDates.calendar
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: .now), to: cal.startOfDay(for: date)).day ?? 0
         switch days {
-        case ..<0: return "geweest"
-        case 0: return "vandaag!"
-        case 1: return "morgen!"
-        default: return "nog \(days) dagen"
+        case ..<0: return String(localized: "geweest", comment: "Countdown: the date has passed")
+        case 0: return String(localized: "vandaag!", comment: "Countdown")
+        case 1: return String(localized: "morgen!", comment: "Countdown")
+        default: return String(localized: "nog \(days) dagen", comment: "Countdown: days to go")
         }
     }
 
@@ -261,11 +267,11 @@ struct WorkoutRow: View {
     private var status: (text: String, color: Color)? {
         guard !isPast else { return nil }
         if custom, ScheduleDates.watchVisibleFrom(workout.date) != nil || onWatch != true {
-            return ("Bij workouts", Theme.accent)
+            return (String(localized: "Bij workouts", comment: "Status: listed in the Workout app"), Theme.accent)
         }
         // Added workouts for later need no label; only today's says it is on the Watch.
         guard onWatch == true, ScheduleDates.watchVisibleFrom(workout.date) == nil else { return nil }
-        return ("Op Watch", Theme.accent)
+        return (String(localized: "Op Watch", comment: "Status: on the Apple Watch"), Theme.accent)
     }
 }
 

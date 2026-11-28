@@ -38,7 +38,7 @@ struct EditScheduleView: View {
                 } header: {
                     Text("Schema")
                 } footer: {
-                    Text("Pas de tekst aan, of plak een nieuw schema eroverheen. Elke training begint met een datum, zoals 1 dec 2026: Heuvels."
+                    Text(String(localized: "Pas de tekst aan, of plak een nieuw schema eroverheen. Elke training begint met een datum, zoals 1 dec 2026: Heuvels.", comment: "The example after zoals must stay a date plus workout name the app can read, like 1 Dec 2026: Hills")
                          + (WorkoutAI.unavailableReason.map { " " + $0 } ?? ""))
                 }
 
@@ -46,7 +46,7 @@ struct EditScheduleView: View {
                     Section {
                         HStack(spacing: 10) {
                             ProgressView()
-                            Text(isReading ? "Schema lezen..." : "Apple Intelligence leest mee...").foregroundStyle(.secondary)
+                            (isReading ? Text("Schema lezen...") : Text("Apple Intelligence leest mee...")).foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -140,9 +140,9 @@ struct EditScheduleView: View {
     private func changesSection(_ new: TrainingSchedule) -> some View {
         let c = changes
         let summary = [
-            c.added.isEmpty ? nil : "\(c.added.count) nieuw",
-            c.changed.isEmpty ? nil : "\(c.changed.count) gewijzigd",
-            c.removed.isEmpty ? nil : "\(c.removed.count) weg",
+            c.added.isEmpty ? nil : String(localized: "\(c.added.count) nieuw", comment: "Number of new workouts"),
+            c.changed.isEmpty ? nil : String(localized: "\(c.changed.count) gewijzigd", comment: "Number of changed workouts"),
+            c.removed.isEmpty ? nil : String(localized: "\(c.removed.count) weg", comment: "Number of removed workouts"),
         ].compactMap { $0 }
         return Section {
             if c.isEmpty {
@@ -159,11 +159,11 @@ struct EditScheduleView: View {
                 }
             }
         } header: {
-            Text(summary.isEmpty ? "\(new.workouts.count) trainingen" : summary.joined(separator: " · "))
+            Text(summary.isEmpty ? String(localized: "\(new.workouts.count) trainingen", comment: "Number of workouts in a goal") : summary.joined(separator: " · "))
         }
     }
 
-    private func row(_ w: PlannedWorkout, _ tag: String, _ color: Color) -> some View {
+    private func row(_ w: PlannedWorkout, _ tag: LocalizedStringKey, _ color: Color) -> some View {
         HStack {
             WorkoutRow(workout: w, kind: WorkoutKind(w, scheduleName: event.name, raceDate: event.raceDate),
                        isPast: ScheduleDates.isPast(w.date))
@@ -243,7 +243,7 @@ struct EditScheduleView: View {
             if touchWatch {
                 await planner.remove(outdated, time: event.defaultTime, events: store.events)
                 if !toPut.isEmpty {
-                    await planner.put(toPut, time: event.defaultTime, title: "Schema bijgewerkt", events: store.events)
+                    await planner.put(toPut, time: event.defaultTime, title: String(localized: "Schema bijgewerkt"), events: store.events)
                 }
             }
             saving = false

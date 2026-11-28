@@ -99,7 +99,7 @@ struct HealthIntro: View {
         }
     }
 
-    private func row(_ icon: String, _ title: String, _ text: String) -> some View {
+    private func row(_ icon: String, _ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 16) {
             Image(systemName: icon)
                 .font(.title2)

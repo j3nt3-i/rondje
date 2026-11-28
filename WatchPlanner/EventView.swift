@@ -106,7 +106,7 @@ struct EventView: View {
                                 .tint(.gray)
                             } else if !ScheduleDates.isPast(w.date) {
                                 Button("Op Watch", systemImage: "applewatch") {
-                                    Task { await planner.put([w], time: event.defaultTime, title: "Toegevoegd", events: store.events) }
+                                    Task { await planner.put([w], time: event.defaultTime, title: String(localized: "Toegevoegd", comment: "Alert title: added to the Watch"), events: store.events) }
                                 }
                                 .tint(Theme.accent)
                             }
@@ -121,15 +121,15 @@ struct EventView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
                     Button("Zet alles op Watch", systemImage: "applewatch") {
-                        Task { await planner.put(event.workouts, time: event.defaultTime, title: "\(event.name) toegevoegd", events: store.events) }
+                        Task { await planner.put(event.workouts, time: event.defaultTime, title: String(localized: "\(event.name) toegevoegd", comment: "Alert title, the goal name"), events: store.events) }
                     }
                     .disabled(event.workouts.allSatisfy { ScheduleDates.isPast($0.date) || planner.onWatchIDs.contains($0.id) })
                     Button("Wijzig schema", systemImage: "list.bullet.rectangle") { showEditSchedule = true }
                     Button("Wijzig naam en datum", systemImage: "pencil") { showEdit = true }
                     Button("Kopieer als tekst", systemImage: "doc.on.doc") {
                         UIPasteboard.general.string = WorkoutText.programText(for: event)
-                        message = Message(title: "Gekopieerd",
-                                          text: "Het hele schema staat op je klembord. Handig om aan je eigen AI te geven om het aan te passen.")
+                        message = Message(title: String(localized: "Gekopieerd"),
+                                          text: String(localized: "Het hele schema staat op je klembord. Handig om aan je eigen AI te geven om het aan te passen."))
                     }
                     if health.canConnect {
                         Button("Koppel Apple Health", systemImage: "heart") {
@@ -179,10 +179,10 @@ struct EventView: View {
         do {
             try store.add(workout, to: event.name)
             if planNow {
-                Task { await planner.put([workout], time: event.defaultTime, title: "Op je Watch gezet", events: store.events) }
+                Task { await planner.put([workout], time: event.defaultTime, title: String(localized: "Op je Watch gezet"), events: store.events) }
             }
         } catch {
-            message = Message(title: "Lukt niet", text: error.localizedDescription)
+            message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
         }
     }
 
@@ -191,7 +191,7 @@ struct EventView: View {
             try store.delete(workout, from: event.name)
             Task { await planner.remove([workout], time: event.defaultTime, events: store.events) }
         } catch {
-            message = Message(title: "Lukt niet", text: error.localizedDescription)
+            message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
         }
     }
 
@@ -201,7 +201,7 @@ struct EventView: View {
             Task { await planner.remove(event.workouts, time: event.defaultTime, events: store.events) }
             dismiss()
         } catch {
-            message = Message(title: "Lukt niet", text: error.localizedDescription)
+            message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
         }
     }
 

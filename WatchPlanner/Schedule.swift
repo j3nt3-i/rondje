@@ -109,24 +109,24 @@ struct ScheduleError: LocalizedError {
 }
 
 extension TrainingSchedule {
-    /// Decodes and checks a schedule. Throws a ScheduleError with a Dutch message.
+    /// Decodes and checks a schedule. Throws a ScheduleError with a message in the app language.
     static func decode(_ data: Data) throws -> TrainingSchedule {
         let schedule: TrainingSchedule
         do {
             schedule = try JSONDecoder().decode(TrainingSchedule.self, from: data)
         } catch let DecodingError.keyNotFound(key, ctx) {
-            throw ScheduleError(message: "Veld \"\(key.stringValue)\" ontbreekt\(path(ctx)).")
+            throw ScheduleError(message: String(localized: "Veld \"\(key.stringValue)\" ontbreekt\(path(ctx))."))
         } catch let DecodingError.dataCorrupted(ctx) {
-            throw ScheduleError(message: "Geen geldige JSON\(path(ctx)).")
+            throw ScheduleError(message: String(localized: "Geen geldige JSON\(path(ctx))."))
         } catch let DecodingError.typeMismatch(_, ctx) {
-            throw ScheduleError(message: "Verkeerd type\(path(ctx)).")
+            throw ScheduleError(message: String(localized: "Verkeerd type\(path(ctx))."))
         } catch let DecodingError.valueNotFound(_, ctx) {
-            throw ScheduleError(message: "Waarde ontbreekt\(path(ctx)).")
+            throw ScheduleError(message: String(localized: "Waarde ontbreekt\(path(ctx))."))
         } catch {
-            throw ScheduleError(message: "Geen geldige JSON.")
+            throw ScheduleError(message: String(localized: "Geen geldige JSON."))
         }
         guard !schedule.workouts.isEmpty else {
-            throw ScheduleError(message: "Er staan geen trainingen in het schema.")
+            throw ScheduleError(message: String(localized: "Er staan geen trainingen in het schema."))
         }
         try schedule.validate()
         return schedule
@@ -134,33 +134,33 @@ extension TrainingSchedule {
 
     private static func path(_ ctx: DecodingError.Context) -> String {
         let p = ctx.codingPath.map { $0.intValue.map(String.init) ?? $0.stringValue }.joined(separator: ".")
-        return p.isEmpty ? "" : " bij \(p)"
+        return p.isEmpty ? "" : String(localized: " bij \(p)", comment: "Where in the JSON an error is, like \" bij workouts.2.name\"")
     }
 
     func validate() throws {
         guard ScheduleDates.time(defaultTime) != nil else {
-            throw ScheduleError(message: "defaultTime moet zoiets zijn als \"07:00\".")
+            throw ScheduleError(message: String(localized: "defaultTime moet zoiets zijn als \"07:00\"."))
         }
         if let raceDate, ScheduleDates.day(raceDate) == nil {
-            throw ScheduleError(message: "raceDate moet yyyy-mm-dd zijn.")
+            throw ScheduleError(message: String(localized: "raceDate moet yyyy-mm-dd zijn."))
         }
         for w in workouts {
             let label = "\"\(w.name)\""
             guard ScheduleDates.day(w.date) != nil else {
-                throw ScheduleError(message: "\(label): datum moet yyyy-mm-dd zijn.")
+                throw ScheduleError(message: String(localized: "\(label): datum moet yyyy-mm-dd zijn."))
             }
             let blocks = w.blocks ?? []
             if blocks.isEmpty {
-                throw ScheduleError(message: "\(label): voeg minstens een block toe.")
+                throw ScheduleError(message: String(localized: "\(label): voeg minstens een block toe."))
             }
             try w.warmup.map { try $0.validate(label) }
             try w.cooldown.map { try $0.validate(label) }
             for b in blocks {
                 guard b.iterations >= 1 else {
-                    throw ScheduleError(message: "\(label): iterations moet minstens 1 zijn.")
+                    throw ScheduleError(message: String(localized: "\(label): iterations moet minstens 1 zijn."))
                 }
                 guard !b.steps.isEmpty else {
-                    throw ScheduleError(message: "\(label): een block heeft geen stappen.")
+                    throw ScheduleError(message: String(localized: "\(label): een block heeft geen stappen."))
                 }
                 for s in b.steps {
                     try s.goal.validate(label)
@@ -173,7 +173,7 @@ extension TrainingSchedule {
 
 private func validateZone(_ zone: Int?, _ label: String) throws {
     if let zone, !(1...5).contains(zone) {
-        throw ScheduleError(message: "\(label): zone moet tussen 1 en 5 liggen.")
+        throw ScheduleError(message: String(localized: "\(label): zone moet tussen 1 en 5 liggen."))
     }
 }
 
@@ -191,19 +191,19 @@ extension GoalSpec {
             return
         case .time:
             guard unit == "sec" || unit == "min" else {
-                throw ScheduleError(message: "\(label): tijd heeft unit \"sec\" of \"min\" nodig.")
+                throw ScheduleError(message: String(localized: "\(label): tijd heeft unit \"sec\" of \"min\" nodig."))
             }
         case .distance:
             guard unit == "km" else {
-                throw ScheduleError(message: "\(label): afstand heeft unit \"km\" nodig.")
+                throw ScheduleError(message: String(localized: "\(label): afstand heeft unit \"km\" nodig."))
             }
         }
         guard let value, value > 0 else {
-            throw ScheduleError(message: "\(label): een doel heeft een waarde groter dan 0 nodig.")
+            throw ScheduleError(message: String(localized: "\(label): een doel heeft een waarde groter dan 0 nodig."))
         }
     }
 
-    /// Short Dutch label, like "3 min" or "12 km".
+    /// Short label, like "3 min" or "12 km". The same in both languages, and the parser reads it.
     var label: String {
         switch type {
         case .open: return "open"
@@ -242,7 +242,7 @@ final class ScheduleStore {
             }
             loadError = nil
         } catch {
-            loadError = "Opgeslagen doelen konden niet geladen worden. \(error.localizedDescription)"
+            loadError = String(localized: "Opgeslagen doelen konden niet geladen worden. \(error.localizedDescription)")
         }
     }
 
@@ -264,9 +264,9 @@ final class ScheduleStore {
     /// Saves changes to an event, also when its name changed.
     func update(_ oldName: String, to event: TrainingSchedule) throws {
         let name = event.name.trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty else { throw ScheduleError(message: "Geef je doel een naam.") }
+        guard !name.isEmpty else { throw ScheduleError(message: String(localized: "Geef je doel een naam.")) }
         guard name == oldName || self.event(named: name) == nil else {
-            throw ScheduleError(message: "Er is al een doel met die naam.")
+            throw ScheduleError(message: String(localized: "Er is al een doel met die naam."))
         }
         var all = events
         guard let i = all.firstIndex(where: { $0.name == oldName }) else { return }
@@ -282,7 +282,7 @@ final class ScheduleStore {
     func add(_ workout: PlannedWorkout, to eventName: String) throws {
         guard var e = event(named: eventName) else { return }
         guard !e.workouts.contains(where: { $0.id == workout.id }) else {
-            throw ScheduleError(message: "Er staat al een training met deze naam op die dag.")
+            throw ScheduleError(message: String(localized: "Er staat al een training met deze naam op die dag."))
         }
         e.workouts.append(workout)
         e.workouts.sort { $0.date < $1.date }
@@ -292,7 +292,7 @@ final class ScheduleStore {
     func replace(_ old: PlannedWorkout, with new: PlannedWorkout, in eventName: String) throws {
         guard var e = event(named: eventName) else { return }
         guard !e.workouts.contains(where: { $0.id == new.id && $0.id != old.id }) else {
-            throw ScheduleError(message: "Er staat al een training met deze naam op die dag.")
+            throw ScheduleError(message: String(localized: "Er staat al een training met deze naam op die dag."))
         }
         e.workouts.removeAll { $0.id == old.id }
         e.workouts.append(new)

@@ -20,13 +20,13 @@ enum ScheduleServiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notSupported:
-            return "Plannen werkt hier niet. Je hebt een iPhone met een gekoppelde Apple Watch nodig."
+            return String(localized: "Plannen werkt hier niet. Je hebt een iPhone met een gekoppelde Apple Watch nodig.")
         case .notAuthorized:
-            return "Geen toestemming om trainingen te plannen. Zet het aan in Instellingen > Watch Planner."
+            return String(localized: "Geen toestemming om trainingen te plannen. Zet het aan in Instellingen > Watch Planner.")
         case .nothingToSchedule:
-            return "Er staan geen trainingen meer op de planning vanaf vandaag."
+            return String(localized: "Er staan geen trainingen meer op de planning vanaf vandaag.")
         case .invalidDate(let name):
-            return "\"\(name)\" heeft een ongeldige datum of tijd."
+            return String(localized: "\"\(name)\" heeft een ongeldige datum of tijd.")
         }
     }
 }
@@ -54,7 +54,7 @@ final class ScheduleService {
         }
         return await scheduler.scheduledWorkouts.map { item in
             let known = byPlanID[item.plan.id]
-            var name = known?.name ?? "Training"
+            var name = known?.name ?? String(localized: "Training")
             if case .custom(let custom) = item.plan.workout, let display = custom.displayName {
                 name = display
             }

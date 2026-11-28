@@ -102,7 +102,7 @@ struct EventsView: View {
                 }
 
             }
-            .alert("\(toDelete?.name ?? "Doel") verwijderen?", isPresented: Binding(
+            .alert("\(toDelete?.name ?? String(localized: "Doel")) verwijderen?", isPresented: Binding(
                 get: { toDelete != nil },
                 set: { if !$0 { toDelete = nil } }
             ), presenting: toDelete) { event in
@@ -118,7 +118,7 @@ struct EventsView: View {
             try store.deleteEvent(named: event.name)
             Task { await planner.remove(event.workouts, time: event.defaultTime, events: store.events) }
         } catch {
-            planner.message = Message(title: "Lukt niet", text: error.localizedDescription)
+            planner.message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
         }
     }
 
@@ -168,9 +168,9 @@ struct EventsView: View {
                         .foregroundStyle(Theme.accent)
                 }
                 Text([
-                    "\(total) trainingen",
-                    ran > 0 ? "\(ran) gedaan" : nil,
-                    onWatch > 0 ? "\(onWatch) op Watch" : nil,
+                    String(localized: "\(total) trainingen", comment: "Number of workouts in a goal"),
+                    ran > 0 ? String(localized: "\(ran) gedaan", comment: "Number of workouts you ran") : nil,
+                    onWatch > 0 ? String(localized: "\(onWatch) op Watch", comment: "Number of workouts on the Apple Watch") : nil,
                 ].compactMap { $0 }.joined(separator: " · "))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -186,8 +186,8 @@ struct EventsView: View {
     private func relativeDay(_ day: String) -> String {
         guard let date = ScheduleDates.day(day) else { return day }
         let cal = ScheduleDates.calendar
-        if cal.isDateInToday(date) { return "Vandaag" }
-        if cal.isDateInTomorrow(date) { return "Morgen" }
+        if cal.isDateInToday(date) { return String(localized: "Vandaag") }
+        if cal.isDateInTomorrow(date) { return String(localized: "Morgen") }
         return Format.shortDay(date)
     }
 }
@@ -200,8 +200,8 @@ struct EmptyHome: View {
     @State private var page = 0
 
     private struct Page {
-        let title: String
-        let text: String
+        let title: LocalizedStringKey
+        let text: LocalizedStringKey
     }
 
     private let pages = [
