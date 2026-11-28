@@ -843,6 +843,16 @@
         }
       }
     },
+    "3D-weergave": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3D view"
+          }
+        }
+      }
+    },
     "5 km": {
       "localizations": {
         "en": {
@@ -889,6 +899,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "AI"
+          }
+        }
+      }
+    },
+    "Aan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
           }
         }
       }
@@ -1430,6 +1450,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Goals"
+          }
+        }
+      }
+    },
+    "Draait mee": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turns with you"
           }
         }
       }
@@ -2414,26 +2444,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check Apple Health"
-          }
-        }
-      }
-    },
-    "Kijk vooruit": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Look ahead"
-          }
-        }
-      }
-    },
-    "Klaar": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Done"
           }
         }
       }
@@ -3462,6 +3472,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Make workouts"
+          }
+        }
+      }
+    },
+    "Uit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
           }
         }
       }

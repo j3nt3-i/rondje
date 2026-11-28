@@ -40,22 +40,14 @@ struct RouteSection: View {
                 .accessibilityLabel(Text("Kaart met je route"))
                 .accessibilityHint(Text("Opent de kaart op het hele scherm"))
                 .fullScreenCover(isPresented: $fullMap) {
-                    NavigationStack {
-                        RouteMap(route: route, interactive: true)
-                            .ignoresSafeArea(edges: .bottom)
-                            .onAppear {
-                                // Running with the map open: keep the screen on.
-                                UIApplication.shared.isIdleTimerDisabled = true
-                            }
-                            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-                            .navigationTitle(route.name ?? String(localized: "Route"))
-                            .navigationBarTitleDisplayMode(.inline)
-                            .toolbar {
-                                ToolbarItem(placement: .confirmationAction) {
-                                    Button("Klaar") { fullMap = false }
-                                }
-                            }
-                    }
+                    // The whole screen is map; only a small close button on top.
+                    RouteMap(route: route, interactive: true, onClose: { fullMap = false })
+                        .accessibilityAction(.escape) { fullMap = false }
+                        .onAppear {
+                            // Running with the map open: keep the screen on.
+                            UIApplication.shared.isIdleTimerDisabled = true
+                        }
+                        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
                 }
                 stats(route)
                 if route.hasElevation {
@@ -140,23 +132,29 @@ struct RouteSection: View {
 struct RouteMap: View {
     let route: GPXRoute
     var interactive = true
+    /// The full map closes with a cross in its top corner.
+    var onClose: (() -> Void)?
     /// Made once, not on every frame.
     private let coords: [CLLocationCoordinate2D]
+    /// Lets the compass and scale sit where Rondje puts them, clear of the cross and the status bar.
+    @Namespace private var mapScope
 
-    init(route: GPXRoute, interactive: Bool = true) {
+    init(route: GPXRoute, interactive: Bool = true, onClose: (() -> Void)? = nil) {
         self.route = route
         self.interactive = interactive
+        self.onClose = onClose
         coords = route.points.map(\.coordinate)
     }
 
     /// Following you, the whole route, or free: where you swiped, zoomed or turned it to.
     enum Mode { case following, whole, free }
-    /// How the map follows you. Ahead: tilted like a sat nav, turned to where you go, with you
-    /// below the middle so you see what comes. North: flat from above, north up.
-    enum Style { case ahead, north }
+    /// Which way the map points while following: north up, or turned to where you go.
+    enum Heading { case north, turning }
 
     @State private var mode: Mode = .following
-    @State private var style: Style = .ahead
+    @State private var heading: Heading = .turning
+    /// 3D: tilted like a sat nav, with you below the middle so you see what comes. 2D: from above.
+    @State private var tilted = true
     @State private var position: MapCameraPosition = .automatic
     /// Only the full map asks for your location; the small one in the list never does.
     @State private var you: LocationFollower?
@@ -174,9 +172,9 @@ struct RouteMap: View {
 
     /// Metres from the camera to the middle of the screen while following. Close, so the route is big.
     private static let distance: Double = 450
-    /// Tilt while looking ahead, in degrees from straight down.
+    /// Tilt in 3D, in degrees from straight down.
     private static let tilt: Double = 50
-    /// How far ahead of you the middle of the screen is while looking ahead, so you sit below the middle.
+    /// In 3D, how far ahead of you the middle of the screen is, so you sit below the middle.
     private static let lookAhead: Double = 85
     private static let flightSeconds: Double = 0.7
 
@@ -215,7 +213,7 @@ struct RouteMap: View {
     }
 
     var body: some View {
-        Map(position: $position, interactionModes: interactive ? .all : []) {
+        Map(position: $position, interactionModes: interactive ? .all : [], scope: mapScope) {
             MapPolyline(coordinates: coords)
                 .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
             MapPolyline(coordinates: coords)
@@ -232,7 +230,7 @@ struct RouteMap: View {
             if interactive {
                 if let marker {
                     Annotation("", coordinate: marker.coordinate, anchor: .center) {
-                        YouArrow(angle: marker.heading - arrowFrame)
+                        YouArrow(angle: marker.heading - arrowFrame, pitch: arrowPitch)
                     }
                     .annotationTitles(.hidden)
                 }
@@ -242,22 +240,22 @@ struct RouteMap: View {
         }
         // Flat: with 3D buildings the route could disappear behind them when tilted.
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
-        .mapControls {
-            if interactive {
-                MapCompass()
-                MapScaleView()
-            }
-        }
+        // No built-in controls: the compass and scale are placed in the top bar, away from the status bar.
+        .mapControls {}
+        // Only the map runs under the status bar and home indicator; the buttons on top stay clear.
+        .ignoresSafeArea(edges: interactive ? .all : [])
         .onMapCameraChange(frequency: .continuous) { context in
             mapHeading = context.camera.heading
             lastCamera = context.camera
         }
-        .onMapCameraChange(frequency: .onEnd) {
+        .onMapCameraChange(frequency: .onEnd) { context in
             // Like Google Maps: any swipe, zoom or turn of your own stops following,
             // until you tap the follow button. The moves Rondje makes itself do not count.
             if position.positionedByUser {
                 mode = .free
                 flight = nil
+                // A two-finger tilt is a 3D choice too: following keeps it.
+                tilted = context.camera.pitch > 5
             }
         }
         .onAppear { position = wholeRoute }
@@ -278,21 +276,66 @@ struct RouteMap: View {
             if interactive { buttons }
         }
         .overlay(alignment: .top) {
-            if interactive, you?.denied == true {
+            if interactive { topBar }
+        }
+        .mapScope(mapScope)
+    }
+
+    /// Cross and scale on the left, the location message next to them, compass on the right.
+    private var topBar: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
+                if let onClose {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark")
+                            .font(.headline.bold())
+                            .foregroundStyle(.primary)
+                            .frame(width: 44, height: 44)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Sluit"))
+                    .accessibilitySortPriority(1)
+                }
+                MapScaleView(scope: mapScope)
+            }
+            if you?.denied == true {
                 Text("Rondje mag je locatie niet zien. Zet het aan in Instellingen, bij Rondje.")
                     .font(.footnote)
                     .padding(12)
                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-                    .padding()
             }
+            Spacer(minLength: 0)
+            MapCompass(scope: mapScope)
         }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    /// How tilted the ground under your arrow looks, so the arrow can lie flat on it in 3D.
+    private var arrowPitch: Double {
+        let raw = (driving && flight == nil) ? (tilted ? Self.tilt : 0) : (lastCamera?.pitch ?? 0)
+        return Self.groundTilt(raw)
+    }
+
+    /// You sit nearer the camera than the middle of the screen, where the ground looks less steep.
+    private static func groundTilt(_ pitch: Double) -> Double {
+        let p = pitch * .pi / 180
+        let k = distance * cos(p) / (distance - lookAhead * sin(p))
+        return acos(min(1, k)) * 180 / .pi
+    }
+
+    /// What the map shows now: while following, the chosen view; otherwise the real tilt.
+    private var showsTilted: Bool {
+        followingYou ? tilted : (lastCamera?.pitch ?? 0) > 5
     }
 
     /// The heading the arrow is drawn against. While Rondje places the camera it knows the exact
     /// heading; otherwise (your fingers, a fly-in) it uses what the map reports.
     private var arrowFrame: Double {
         guard driving, flight == nil, let marker else { return mapHeading }
-        return style == .ahead ? marker.heading : 0
+        return heading == .turning ? marker.heading : 0
     }
 
     // MARK: Moving
@@ -364,21 +407,24 @@ struct RouteMap: View {
         withTransaction(quiet) { position = .camera(camera) }
     }
 
-    /// The camera for following you in the current style.
+    /// The camera for following you: north up or turned with you, in 2D or 3D.
     private func camera(for m: Marker) -> MapCamera {
-        switch style {
-        case .ahead:
-            MapCamera(centerCoordinate: Self.point(from: m.coordinate, heading: m.heading, metres: Self.lookAhead),
-                      distance: Self.distance, heading: m.heading, pitch: Self.tilt)
-        case .north:
-            MapCamera(centerCoordinate: m.coordinate, distance: Self.distance, heading: 0, pitch: 0)
-        }
+        let look = heading == .turning ? m.heading : 0
+        let center = tilted ? Self.point(from: m.coordinate, heading: look, metres: Self.lookAhead) : m.coordinate
+        return MapCamera(centerCoordinate: center, distance: Self.distance, heading: look,
+                         pitch: tilted ? Self.tilt : 0)
     }
 
     /// Eases from wherever the map is now straight to you. Never via the route.
     private func fly() {
         guard let marker else { return }
-        flight = Flight(from: lastCamera ?? camera(for: marker), start: .now)
+        let from = lastCamera ?? camera(for: marker)
+        flight = Flight(from: from, start: .now)
+        // After your own swipe MapKit counts the position as yours, and the frame loop keeps off it.
+        // Put the map back where it is, as Rondje's, so the fly-in starts right here.
+        var quiet = Transaction()
+        quiet.disablesAnimations = true
+        withTransaction(quiet) { position = .camera(from) }
     }
 
     /// Part of the way from one camera to another. The zoom changes evenly in steps you can see,
@@ -410,45 +456,74 @@ struct RouteMap: View {
 
     // MARK: Buttons
 
+    /// Like Apple Maps: an outline arrow when the map is free, a filled arrow while it follows you
+    /// north up, and the arrow with a line while it also turns with you.
+    private var locationIcon: String {
+        guard followingYou else { return "location" }
+        return heading == .turning ? "location.north.line.fill" : "location.fill"
+    }
+
     // Big and within thumb reach while running. Lit means: this is what the map shows now.
     private var buttons: some View {
         VStack(spacing: 12) {
-            mapButton("Hele route", "point.topleft.down.to.point.bottomright.curvepath",
+            // Like Apple Maps, the button says what you switch to.
+            let isTilted = showsTilted
+            mapButton(isTilted ? "2D" : "3D", text: true, label: "3D-weergave", active: false,
+                      value: isTilted ? "Aan" : "Uit") {
+                tilted = !isTilted
+                if followingYou {
+                    fly()
+                } else if let lastCamera {
+                    // Tilt or flatten the map where it is. It is no longer the plain whole route then.
+                    var camera = lastCamera
+                    camera.pitch = tilted ? Self.tilt : 0
+                    if mode == .whole { mode = .free }
+                    withAnimation { position = .camera(camera) }
+                }
+            }
+            mapButton("point.topleft.down.to.point.bottomright.curvepath", label: "Hele route",
                       // Also while waiting for your first fix, because then the map shows the route.
                       active: mode == .whole || (mode == .following && marker == nil)) {
                 mode = .whole
                 flight = nil
                 withAnimation { position = wholeRoute }
             }
-            // Tap to follow you again, in the style you had. Tap while following to switch
-            // between looking ahead and north up.
-            mapButton("Volg mij", style == .north ? "location.north.fill" : "location.north.line.fill",
-                      active: followingYou,
-                      value: followingYou ? (style == .north ? "Noorden boven" : "Kijk vooruit") : nil) {
-                if followingYou {
-                    style = style == .ahead ? .north : .ahead
-                } else {
+            // Free: follow you, north up. Following: also turn with you. Turning: back to north up.
+            mapButton(locationIcon, label: "Volg mij", active: followingYou,
+                      value: followingYou ? (heading == .turning ? "Draait mee" : "Noorden boven") : nil) {
+                if !followingYou {
                     mode = .following
+                    heading = .north
+                } else {
+                    heading = heading == .north ? .turning : .north
                 }
                 fly()
             }
         }
         .padding(.trailing, 16)
-        .padding(.bottom, 40)
+        .padding(.bottom, 16)
     }
 
-    private func mapButton(_ title: LocalizedStringKey, _ icon: String, active: Bool,
+    /// A round map button with an SF Symbol, or with short text like "3D".
+    private func mapButton(_ symbol: String, text: Bool = false, label: LocalizedStringKey, active: Bool,
                            value: LocalizedStringKey? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .font(.title2.bold())
-                .foregroundStyle(active ? .black : .primary)
-                .frame(width: 60, height: 60)
-                .background(active ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
-                .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+            Group {
+                if text {
+                    Text(verbatim: symbol).font(.system(.title3, design: .rounded).bold())
+                } else {
+                    Image(systemName: symbol).font(.title2.bold())
+                }
+            }
+            .foregroundStyle(active ? .black : .primary)
+            .frame(width: 60, height: 60)
+            .background(active ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
+            .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(title))
+        .accessibilityLabel(Text(label))
+        // Voice Control: also answer to the text you see on the button, like "3D".
+        .accessibilityInputLabels(text ? [Text(verbatim: symbol), Text(label)] : [Text(label)])
         .accessibilityValue(value.map { Text($0) } ?? Text(verbatim: ""))
         .accessibilityAddTraits(active ? .isSelected : [])
     }
@@ -468,20 +543,24 @@ struct RouteMap: View {
 struct YouArrow: View {
     /// Degrees, clockwise from straight up on the screen.
     let angle: Double
+    /// How tilted the map is: the arrow lies down on it by the same amount, in perspective.
+    var pitch: Double = 0
 
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(.black.opacity(0.85))
-                .frame(width: 40, height: 40)
-                .overlay(Circle().stroke(.white, lineWidth: 3))
-            Image(systemName: "location.north.fill")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(Theme.accent)
-                .rotationEffect(.degrees(angle))
-        }
-        .shadow(color: .black.opacity(0.4), radius: 4, y: 2)
-        .accessibilityLabel(Text("Jij"))
+        // Just the arrow, with a thin dark edge so it stands out on any map colour.
+        Image(systemName: "location.north.fill")
+            .font(.system(size: 30, weight: .bold))
+            .foregroundStyle(Theme.accent)
+            .shadow(color: .black, radius: 0, x: 1.5, y: 0)
+            .shadow(color: .black, radius: 0, x: -1.5, y: 0)
+            .shadow(color: .black, radius: 0, x: 0, y: 1.5)
+            .shadow(color: .black, radius: 0, x: 0, y: -1.5)
+            .rotationEffect(.degrees(angle))
+            // A hint of depth, like the map itself; a strong perspective would look like a keystone.
+            .rotation3DEffect(.degrees(pitch), axis: (x: 1, y: 0, z: 0), perspective: 0.12)
+            .shadow(color: .black.opacity(0.5), radius: 4, y: 2)
+            .frame(width: 44, height: 44)
+            .accessibilityLabel(Text("Jij"))
     }
 }
 
