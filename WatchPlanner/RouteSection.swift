@@ -151,7 +151,8 @@ struct RouteMap: View {
     /// Which way the map points while following: north up, or turned to where you go.
     enum Heading { case north, turning }
 
-    @State private var mode: Mode = .following
+    /// It opens on the whole trail; the location button starts following you.
+    @State private var mode: Mode = .whole
     @State private var heading: Heading = .turning
     /// 3D: tilted like a sat nav, with you below the middle so you see what comes. 2D: from above.
     @State private var tilted = true
