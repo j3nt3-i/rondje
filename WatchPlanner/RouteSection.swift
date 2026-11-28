@@ -243,6 +243,10 @@ struct RouteMap: View {
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         // No built-in controls: the compass and scale are placed in the top bar, away from the status bar.
         .mapControls {}
+        // Keeps Apple's map credit clear of the rounded screen corner. Set on the map itself,
+        // before it runs under the edges, so MapKit lays its credit out inside this margin.
+        .safeAreaPadding(.bottom, interactive ? 30 : 0)
+        .safeAreaPadding(.horizontal, interactive ? 18 : 0)
         // Only the map runs under the status bar and home indicator; the buttons on top stay clear.
         .ignoresSafeArea(edges: interactive ? .all : [])
         .onMapCameraChange(frequency: .continuous) { context in
