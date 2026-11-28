@@ -19,6 +19,8 @@ struct PlannedWorkout: Codable, Equatable, Identifiable {
     var cooldown: StepSpec?
     /// What you are going to do and why, in plain words, from your AI or yourself.
     var note: String? = nil
+    /// File name of a GPX route kept by the app (see RouteFiles), optional.
+    var route: String? = nil
 
     var id: String { "\(date) \(name)" }
 }
@@ -254,6 +256,12 @@ final class ScheduleStore {
     func upsert(_ event: TrainingSchedule) throws {
         var all = events
         if let i = all.firstIndex(where: { $0.name == event.name }) {
+            // A workout that is edited or pasted again keeps its GPX route.
+            var event = event
+            let routes = Dictionary(all[i].workouts.compactMap { w in w.route.map { (w.id, $0) } }) { a, _ in a }
+            for j in event.workouts.indices where event.workouts[j].route == nil {
+                event.workouts[j].route = routes[event.workouts[j].id]
+            }
             all[i] = event
         } else {
             all.append(event)
@@ -298,6 +306,17 @@ final class ScheduleStore {
         e.workouts.append(new)
         e.workouts.sort { $0.date < $1.date }
         try upsert(e)
+    }
+
+    /// Sets or clears a workout's GPX route. The old route file goes away.
+    func setRoute(_ route: String?, for workoutID: String, in eventName: String) throws {
+        var all = events
+        guard let i = all.firstIndex(where: { $0.name == eventName }),
+              let j = all[i].workouts.firstIndex(where: { $0.id == workoutID }) else { return }
+        let old = all[i].workouts[j].route
+        all[i].workouts[j].route = route
+        try save(all)
+        if let old, old != route { RouteFiles.remove(old) }
     }
 
     func delete(_ workout: PlannedWorkout, from eventName: String) throws {

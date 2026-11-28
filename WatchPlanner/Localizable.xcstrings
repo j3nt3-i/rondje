@@ -1363,6 +1363,16 @@
         }
       }
     },
+    "Dit lijkt geen GPX-bestand met een route.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This doesn't look like a GPX file with a route."
+          }
+        }
+      }
+    },
     "Do 3 dec": {
       "localizations": {
         "en": {
@@ -1581,6 +1591,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continue"
+          }
+        }
+      }
+    },
+    "Gebruik %@ als afstand": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use %@ as the distance"
           }
         }
       }
@@ -1815,6 +1835,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Changed"
+          }
+        }
+      }
+    },
+    "Haal route weg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove route"
           }
         }
       }
@@ -2070,6 +2100,26 @@
         }
       }
     },
+    "Hoogte": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elevation"
+          }
+        }
+      }
+    },
+    "Hoogteprofiel, %lld meter omhoog": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elevation profile, %lld metres of climbing"
+          }
+        }
+      }
+    },
     "Ik gebruik %@": {
       "comment": "The AI app the runner picked, e.g. Claude",
       "localizations": {
@@ -2288,6 +2338,36 @@
         }
       }
     },
+    "Je ziet de route hier, niet op je Watch. Apple laat apps geen route naar Workout sturen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You see the route here, not on your Watch. Apple doesn't let apps send a route to Workout."
+          }
+        }
+      }
+    },
+    "Kaart met je route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map of your route"
+          }
+        }
+      }
+    },
+    "Kies een andere GPX": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick another GPX"
+          }
+        }
+      }
+    },
     "Kies een doel, zoals een wedstrijd of je eerste 10 km. Rondje telt met je af.": {
       "localizations": {
         "en": {
@@ -2314,6 +2394,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check Apple Health"
+          }
+        }
+      }
+    },
+    "Klaar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
           }
         }
       }
@@ -2394,6 +2484,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connect Apple Health"
+          }
+        }
+      }
+    },
+    "Laag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low"
           }
         }
       }
@@ -2740,6 +2840,26 @@
         }
       }
     },
+    "Omhoog": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up"
+          }
+        }
+      }
+    },
+    "Omlaag": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down"
+          }
+        }
+      }
+    },
     "Op Watch": {
       "comment": "Status: on the Apple Watch",
       "localizations": {
@@ -2788,6 +2908,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open"
+          }
+        }
+      }
+    },
+    "Opent de kaart op het hele scherm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens the map full screen"
           }
         }
       }
@@ -3019,6 +3149,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rondje doesn't write anything to Health and doesn't keep any of it."
+          }
+        }
+      }
+    },
+    "Route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route"
+          }
+        }
+      }
+    },
+    "Route lukt niet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route didn't work"
           }
         }
       }
@@ -3362,6 +3512,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add goal"
+          }
+        }
+      }
+    },
+    "Voeg een GPX-route toe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a GPX route"
           }
         }
       }
@@ -3917,6 +4077,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "hills"
+          }
+        }
+      }
+    },
+    "km": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "km"
           }
         }
       }

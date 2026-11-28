@@ -14,6 +14,18 @@ struct WorkoutDetailView: View {
     @State private var showEdit = false
     @State private var copied = false
 
+    /// The workout as stored now, so a route added here shows right away.
+    private var current: PlannedWorkout {
+        store.event(named: event.name)?.workouts.first { $0.id == workout.id } ?? workout
+    }
+
+    /// A workout that is one plain run can take its distance from the route.
+    private var isOnePlainRun: Bool {
+        let w = current
+        return w.warmup == nil && w.cooldown == nil && w.blocks?.count == 1
+            && w.blocks?.first?.iterations == 1 && w.blocks?.first?.steps.count == 1
+    }
+
     var body: some View {
         let kind = WorkoutKind(workout, scheduleName: event.name, raceDate: event.raceDate)
         List {
@@ -92,15 +104,18 @@ struct WorkoutDetailView: View {
             }
 
             Section("Opbouw") {
-                ForEach(workout.stepLines) { StepLineView(line: $0) }
+                ForEach(current.stepLines) { StepLineView(line: $0) }
             }
 
+            RouteSection(workout: current, eventName: event.name,
+                         useDistance: isOnePlainRun ? { useDistance($0) } : nil)
+
             Section {
-                Text(WorkoutText.written(for: workout))
+                Text(WorkoutText.written(for: current))
                     .font(.callout)
                     .textSelection(.enabled)
                 Button {
-                    UIPasteboard.general.string = WorkoutText.written(for: workout)
+                    UIPasteboard.general.string = WorkoutText.written(for: current)
                     copied = true
                 } label: {
                     copied ? Label("Gekopieerd", systemImage: "checkmark") : Label("Kopieer als tekst", systemImage: "doc.on.doc")
@@ -147,8 +162,33 @@ struct WorkoutDetailView: View {
         }
     }
 
+    /// Makes the route's distance the workout's distance, and updates the Watch when it is on there.
+    private func useDistance(_ km: Double) {
+        let old = current
+        var new = old
+        guard var block = new.blocks?.first, var step = block.steps.first else { return }
+        step.goal = GoalSpec(type: .distance, value: km, unit: "km")
+        block.steps[0] = step
+        new.blocks = [block]
+        let onWatch = planner.onWatchIDs.contains(old.id)
+        do {
+            try store.replace(old, with: new, in: event.name)
+        } catch {
+            planner.message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
+            return
+        }
+        if onWatch {
+            Task {
+                await planner.remove([old], time: event.defaultTime, events: store.events)
+                await planner.put([new], time: event.defaultTime, title: String(localized: "Gewijzigd"), events: store.events)
+            }
+        }
+    }
+
     private func save(_ new: PlannedWorkout, planNow: Bool) {
-        let old = workout
+        var new = new
+        let old = current
+        if new.route == nil { new.route = old.route }
         let wasOnWatch = planner.onWatchIDs.contains(old.id)
         let wasCustom = planner.customIDs.contains(old.id)
         do {
