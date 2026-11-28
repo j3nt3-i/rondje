@@ -43,6 +43,7 @@ struct RouteSection: View {
                     NavigationStack {
                         RouteMap(route: route, interactive: true)
                             .ignoresSafeArea(edges: .bottom)
+                            .onAppear(perform: LocationPermission.askOnce)
                             .navigationTitle(route.name ?? String(localized: "Route"))
                             .navigationBarTitleDisplayMode(.inline)
                             .toolbar {
@@ -145,15 +146,24 @@ struct RouteMap: View {
                 .stroke(Theme.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
             if let start = coords.first {
                 Annotation("Start", coordinate: start) {
+                    // White, so it does not look like your own lime location dot.
                     Circle()
-                        .fill(Theme.accent)
+                        .fill(.white)
                         .frame(width: 14, height: 14)
                         .overlay(Circle().stroke(.black, lineWidth: 3))
                 }
             }
+            // Where you are now, once you allowed it. Shown only, never stored.
+            UserAnnotation()
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
-        .mapControls { if interactive { MapCompass(); MapScaleView() } }
+        .mapControls {
+            if interactive {
+                MapUserLocationButton()
+                MapCompass()
+                MapScaleView()
+            }
+        }
     }
 
     /// The route with some room around it.
@@ -164,6 +174,19 @@ struct RouteMap: View {
         for p in points.dropFirst() { r = r.union(MKMapRect(origin: p, size: MKMapSize(width: 0, height: 0))) }
         let pad = max(r.size.width, r.size.height) * 0.15 + 200
         return r.insetBy(dx: -pad, dy: -pad)
+    }
+}
+
+/// Asks for your location the first time you open a route map full screen.
+/// The map shows you only; Rondje does not keep or send your location.
+@MainActor
+enum LocationPermission {
+    private static let manager = CLLocationManager()
+
+    static func askOnce() {
+        if manager.authorizationStatus == .notDetermined {
+            manager.requestWhenInUseAuthorization()
+        }
     }
 }
 

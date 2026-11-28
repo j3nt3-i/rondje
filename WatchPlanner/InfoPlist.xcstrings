@@ -51,6 +51,23 @@
           }
         }
       }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje shows where you are on the map of your route. Your location stays on your iPhone."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje laat op de kaart van je route zien waar je bent. Je locatie blijft op je iPhone."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
