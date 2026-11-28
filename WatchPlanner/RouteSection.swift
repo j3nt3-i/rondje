@@ -44,7 +44,6 @@ struct RouteSection: View {
                         RouteMap(route: route, interactive: true)
                             .ignoresSafeArea(edges: .bottom)
                             .onAppear {
-                                LocationPermission.askOnce()
                                 // Running with the map open: keep the screen on.
                                 UIApplication.shared.isIdleTimerDisabled = true
                             }
@@ -142,20 +141,27 @@ struct RouteMap: View {
     let route: GPXRoute
     var interactive = true
 
-    /// The full map follows you; the small one shows the whole route.
-    @State private var position: MapCameraPosition?
+    /// What the full map does: follow you, follow you and turn with you, or stay where you put it.
+    enum Mode { case follow, followTurning, free }
+
+    @State private var mode: Mode = .follow
+    @State private var position: MapCameraPosition = .automatic
+    /// Metres from the camera to you while following. Close, so the route is big while running.
+    @State private var distance: Double = 450
+    @State private var you = LocationFollower()
 
     private var wholeRoute: MapCameraPosition { .rect(Self.rect(route.points.map(\.coordinate))) }
-    private var followMe: MapCameraPosition { .userLocation(followsHeading: false, fallback: wholeRoute) }
+    private var following: Bool { mode != .free }
 
     var body: some View {
         let coords = route.points.map(\.coordinate)
-        Map(position: Binding(get: { position ?? (interactive ? followMe : wholeRoute) }, set: { position = $0 }),
-            interactionModes: interactive ? .all : []) {
+        Map(position: $position,
+            // While following you can pinch to zoom; to look around, tap the route button.
+            interactionModes: !interactive ? [] : following ? [.zoom] : .all) {
             MapPolyline(coordinates: coords)
-                .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+                .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
             MapPolyline(coordinates: coords)
-                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
             if let start = coords.first {
                 Annotation("Start", coordinate: start) {
                     // White, so it does not look like your own lime location dot.
@@ -175,23 +181,52 @@ struct RouteMap: View {
                 MapScaleView()
             }
         }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            // Keep the zoom you pinched to; ignore the moves Rondje makes itself.
+            if following, position.positionedByUser { distance = context.camera.distance }
+        }
+        .onAppear {
+            position = wholeRoute
+            if interactive { you.start() }
+        }
+        .onDisappear { you.stop() }
+        .onChange(of: you.location) { move() }
+        .onChange(of: you.heading) { if mode == .followTurning { move() } }
         .overlay(alignment: .bottomTrailing) {
-            if interactive {
-                // Big and within thumb reach while running. Pan away and following stops;
-                // these bring you back.
-                VStack(spacing: 12) {
-                    mapButton("Hele route", "point.topleft.down.to.point.bottomright.curvepath",
-                              active: position?.rect != nil) {
-                        withAnimation { position = wholeRoute }
-                    }
-                    mapButton("Volg mij", "location.fill", active: position?.followsUserLocation ?? true) {
-                        withAnimation { position = followMe }
-                    }
-                }
-                .padding(.trailing, 16)
-                .padding(.bottom, 40)
+            if interactive { buttons }
+        }
+    }
+
+    /// Puts you in the middle, at the chosen zoom, north up or turned to where you go.
+    private func move(animated: Bool = false) {
+        guard following, let here = you.location else { return }
+        let camera = MapCamera(centerCoordinate: here.coordinate, distance: distance,
+                               heading: mode == .followTurning ? (you.heading ?? 0) : 0, pitch: 0)
+        if animated {
+            withAnimation { position = .camera(camera) }
+        } else {
+            position = .camera(camera)
+        }
+    }
+
+    // Big and within thumb reach while running.
+    private var buttons: some View {
+        VStack(spacing: 12) {
+            mapButton("Hele route", "point.topleft.down.to.point.bottomright.curvepath", active: mode == .free) {
+                mode = .free
+                withAnimation { position = wholeRoute }
+            }
+            // Like Apple Maps: tap to follow you, tap again to turn the map with you.
+            mapButton(mode == .followTurning ? "Volg mij, draait mee" : "Volg mij",
+                      mode == .followTurning ? "location.north.line.fill" : "location.fill",
+                      active: following) {
+                if distance > 1500 { distance = 450 }
+                mode = mode == .follow ? .followTurning : .follow
+                move(animated: true)
             }
         }
+        .padding(.trailing, 16)
+        .padding(.bottom, 40)
     }
 
     private func mapButton(_ title: LocalizedStringKey, _ icon: String, active: Bool,
@@ -219,15 +254,60 @@ struct RouteMap: View {
     }
 }
 
-/// Asks for your location the first time you open a route map full screen.
-/// The map shows you only; Rondje does not keep or send your location.
+/// Your position and direction while the full map is open. Shown only, never stored.
+/// While you run, the direction is where you are going, so it also works with the phone in a pocket.
+/// Standing still, it is where the phone points.
 @MainActor
-enum LocationPermission {
-    private static let manager = CLLocationManager()
+@Observable
+final class LocationFollower: NSObject, CLLocationManagerDelegate {
+    private(set) var location: CLLocation?
+    private(set) var heading: Double?
 
-    static func askOnce() {
-        if manager.authorizationStatus == .notDetermined {
-            manager.requestWhenInUseAuthorization()
+    private let manager = CLLocationManager()
+    private var compass: Double?
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.activityType = .fitness
+        manager.headingFilter = 5
+    }
+
+    func start() {
+        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
+        manager.startUpdatingLocation()
+        manager.startUpdatingHeading()
+    }
+
+    func stop() {
+        manager.stopUpdatingLocation()
+        manager.stopUpdatingHeading()
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let last = locations.last else { return }
+        Task { @MainActor in
+            self.location = last
+            // Faster than walking: use the direction you move in.
+            if last.speed > 1.5, last.course >= 0 { self.heading = last.course } else if let c = self.compass { self.heading = c }
+        }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        Task { @MainActor in
+            self.compass = value
+            if (self.location?.speed ?? 0) <= 1.5 { self.heading = value }
+        }
+    }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        Task { @MainActor in
+            if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
+                manager.startUpdatingLocation()
+                manager.startUpdatingHeading()
+            }
         }
     }
 }

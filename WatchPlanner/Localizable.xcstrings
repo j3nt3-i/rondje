@@ -3566,6 +3566,16 @@
         }
       }
     },
+    "Volg mij, draait mee": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow me, turning with you"
+          }
+        }
+      }
+    },
     "Volgende training": {
       "localizations": {
         "en": {
