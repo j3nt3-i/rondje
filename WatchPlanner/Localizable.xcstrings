@@ -2358,6 +2358,16 @@
         }
       }
     },
+    "Jij": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        }
+      }
+    },
     "Kaart met je route": {
       "localizations": {
         "en": {
@@ -2404,6 +2414,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check Apple Health"
+          }
+        }
+      }
+    },
+    "Kijk vooruit": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look ahead"
           }
         }
       }
@@ -2810,6 +2830,16 @@
         }
       }
     },
+    "Noorden boven": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "North up"
+          }
+        }
+      }
+    },
     "Of plak het antwoord hier": {
       "localizations": {
         "en": {
@@ -3143,6 +3173,16 @@
         }
       }
     },
+    "Rondje mag je locatie niet zien. Zet het aan in Instellingen, bij Rondje.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje can't see your location. Turn it on in Settings, under Rondje."
+          }
+        }
+      }
+    },
     "Rondje typt": {
       "localizations": {
         "en": {
@@ -3280,6 +3320,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "On your Watch"
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
           }
         }
       }
@@ -3562,16 +3612,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Follow me"
-          }
-        }
-      }
-    },
-    "Volg mij, draait mee": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Follow me, turning with you"
           }
         }
       }
