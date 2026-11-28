@@ -141,23 +141,28 @@ struct RouteMap: View {
     let route: GPXRoute
     var interactive = true
 
-    /// What the full map does: follow you, follow you and turn with you, or stay where you put it.
-    enum Mode { case follow, followTurning, free }
+    /// What the full map does: follow you, follow you and turn with you, show the whole route,
+    /// or stay where you swiped or zoomed it to.
+    enum Mode { case follow, followTurning, whole, free }
 
     @State private var mode: Mode = .follow
     @State private var position: MapCameraPosition = .automatic
     /// Metres from the camera to you while following. Close, so the route is big while running.
-    @State private var distance: Double = 450
+    private let distance: Double = 450
     @State private var you = LocationFollower()
 
     private var wholeRoute: MapCameraPosition { .rect(Self.rect(route.points.map(\.coordinate))) }
-    private var following: Bool { mode != .free }
+    private var following: Bool { mode == .follow || mode == .followTurning }
+    /// When the camera last moved to you, to glide over the same time the next fix takes.
+    @State private var lastMove: Date?
+    /// The camera Rondje last put on screen, and the glide that is moving it.
+    @State private var shown: MapCamera?
+    @State private var gliding: Task<Void, Never>?
 
     var body: some View {
         let coords = route.points.map(\.coordinate)
         Map(position: $position,
-            // While following you can pinch to zoom; to look around, tap the route button.
-            interactionModes: !interactive ? [] : following ? [.zoom] : .all) {
+            interactionModes: interactive ? .all : []) {
             MapPolyline(coordinates: coords)
                 .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
             MapPolyline(coordinates: coords)
@@ -181,48 +186,111 @@ struct RouteMap: View {
                 MapScaleView()
             }
         }
-        .onMapCameraChange(frequency: .onEnd) { context in
-            // Keep the zoom you pinched to; ignore the moves Rondje makes itself.
-            if following, position.positionedByUser { distance = context.camera.distance }
+        .onMapCameraChange(frequency: .onEnd) {
+            // Like Google Maps: any swipe or zoom of your own stops following,
+            // until you tap Volg mij. The moves Rondje makes itself do not count.
+            if position.positionedByUser {
+                gliding?.cancel()
+                shown = nil
+                mode = .free
+            }
         }
         .onAppear {
             position = wholeRoute
             if interactive { you.start() }
         }
-        .onDisappear { you.stop() }
-        .onChange(of: you.location) { move() }
-        .onChange(of: you.heading) { if mode == .followTurning { move() } }
+        .onDisappear {
+            gliding?.cancel()
+            you.stop()
+        }
+        .onChange(of: you.revision) {
+            // A new position glides, and turns along in the same move; a compass turn alone turns.
+            if you.lastWasPosition { move(.glide) } else if mode == .followTurning { move(.turn) }
+        }
         .overlay(alignment: .bottomTrailing) {
             if interactive { buttons }
         }
     }
 
+    enum Motion { case glide, turn, jump }
+
     /// Puts you in the middle, at the chosen zoom, north up or turned to where you go.
-    private func move(animated: Bool = false) {
-        guard following, let here = you.location else { return }
-        let camera = MapCamera(centerCoordinate: here.coordinate, distance: distance,
+    private func move(_ motion: Motion) {
+        // Not while your fingers are on the map.
+        guard following, !position.positionedByUser, let here = you.location else { return }
+        let target = MapCamera(centerCoordinate: here.coordinate, distance: distance,
                                heading: mode == .followTurning ? (you.heading ?? 0) : 0, pitch: 0)
-        if animated {
-            withAnimation { position = .camera(camera) }
-        } else {
-            position = .camera(camera)
+        switch motion {
+        case .glide:
+            // About one fix per second: glide over as long as the last one took, so it never stops.
+            let gap = lastMove.map { Date.now.timeIntervalSince($0) } ?? 1
+            lastMove = .now
+            glide(to: target, over: min(max(gap, 0.3), 1.5), easing: false)
+        case .turn:
+            glide(to: target, over: 0.5, easing: true)
+        case .jump:
+            // From far away (the whole route), let MapKit fly there.
+            gliding?.cancel()
+            lastMove = .now
+            shown = target
+            withAnimation(.smooth(duration: 0.6)) { position = .camera(target) }
         }
+    }
+
+    /// MapKit runs its own short animation whatever duration you ask, which makes the map
+    /// jump once a second. So the camera moves here in small steps, every frame.
+    private func glide(to target: MapCamera, over seconds: Double, easing: Bool) {
+        gliding?.cancel()
+        guard let from = shown else {
+            shown = target
+            position = .camera(target)
+            return
+        }
+        gliding = Task { @MainActor in
+            let start = Date.now
+            while !Task.isCancelled {
+                if position.positionedByUser { return } // your fingers win
+                let t = min(1, Date.now.timeIntervalSince(start) / seconds)
+                let k = easing ? 1 - (1 - t) * (1 - t) : t
+                let camera = Self.blend(from, target, k)
+                shown = camera
+                var quiet = Transaction()
+                quiet.disablesAnimations = true
+                withTransaction(quiet) { position = .camera(camera) }
+                if t >= 1 { return }
+                try? await Task.sleep(for: .milliseconds(16))
+            }
+        }
+    }
+
+    /// Part of the way from one camera to another, turning the short way round.
+    private static func blend(_ a: MapCamera, _ b: MapCamera, _ k: Double) -> MapCamera {
+        let turn = (b.heading - a.heading + 540).truncatingRemainder(dividingBy: 360) - 180
+        return MapCamera(
+            centerCoordinate: CLLocationCoordinate2D(
+                latitude: a.centerCoordinate.latitude + (b.centerCoordinate.latitude - a.centerCoordinate.latitude) * k,
+                longitude: a.centerCoordinate.longitude + (b.centerCoordinate.longitude - a.centerCoordinate.longitude) * k),
+            distance: a.distance + (b.distance - a.distance) * k,
+            heading: (a.heading + turn * k + 360).truncatingRemainder(dividingBy: 360),
+            pitch: 0)
     }
 
     // Big and within thumb reach while running.
     private var buttons: some View {
         VStack(spacing: 12) {
-            mapButton("Hele route", "point.topleft.down.to.point.bottomright.curvepath", active: mode == .free) {
-                mode = .free
+            mapButton("Hele route", "point.topleft.down.to.point.bottomright.curvepath", active: mode == .whole) {
+                gliding?.cancel()
+                shown = nil
+                mode = .whole
                 withAnimation { position = wholeRoute }
             }
             // Like Apple Maps: tap to follow you, tap again to turn the map with you.
             mapButton(mode == .followTurning ? "Volg mij, draait mee" : "Volg mij",
                       mode == .followTurning ? "location.north.line.fill" : "location.fill",
                       active: following) {
-                if distance > 1500 { distance = 450 }
                 mode = mode == .follow ? .followTurning : .follow
-                move(animated: true)
+                position = .automatic // take the map back from your last gesture
+                move(.jump)
             }
         }
         .padding(.trailing, 16)
@@ -261,10 +329,24 @@ struct RouteMap: View {
 @Observable
 final class LocationFollower: NSObject, CLLocationManagerDelegate {
     private(set) var location: CLLocation?
+    /// Smoothed, in degrees, so the map turns calmly instead of twitching.
     private(set) var heading: Double?
+    /// Goes up with every change, so the map moves once per change.
+    private(set) var revision = 0
+    private(set) var lastWasPosition = false
 
     private let manager = CLLocationManager()
     private var compass: Double?
+
+    /// Moves the heading part of the way to the new direction, along the short way round.
+    /// Small wobbles are ignored.
+    private func steer(to target: Double, share: Double) -> Bool {
+        guard let current = heading else { heading = target; return true }
+        let diff = (target - current + 540).truncatingRemainder(dividingBy: 360) - 180
+        guard abs(diff) >= 3 else { return false }
+        heading = (current + diff * share + 360).truncatingRemainder(dividingBy: 360)
+        return true
+    }
 
     override init() {
         super.init()
@@ -290,7 +372,13 @@ final class LocationFollower: NSObject, CLLocationManagerDelegate {
         Task { @MainActor in
             self.location = last
             // Faster than walking: use the direction you move in.
-            if last.speed > 1.5, last.course >= 0 { self.heading = last.course } else if let c = self.compass { self.heading = c }
+            if last.speed > 1.5, last.course >= 0 {
+                _ = self.steer(to: last.course, share: 0.6)
+            } else if let c = self.compass {
+                _ = self.steer(to: c, share: 0.5)
+            }
+            self.lastWasPosition = true
+            self.revision += 1
         }
     }
 
@@ -298,7 +386,10 @@ final class LocationFollower: NSObject, CLLocationManagerDelegate {
         let value = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
         Task { @MainActor in
             self.compass = value
-            if (self.location?.speed ?? 0) <= 1.5 { self.heading = value }
+            if (self.location?.speed ?? 0) <= 1.5, self.steer(to: value, share: 0.35) {
+                self.lastWasPosition = false
+                self.revision += 1
+            }
         }
     }
 
