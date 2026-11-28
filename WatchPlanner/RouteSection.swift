@@ -43,7 +43,12 @@ struct RouteSection: View {
                     NavigationStack {
                         RouteMap(route: route, interactive: true)
                             .ignoresSafeArea(edges: .bottom)
-                            .onAppear(perform: LocationPermission.askOnce)
+                            .onAppear {
+                                LocationPermission.askOnce()
+                                // Running with the map open: keep the screen on.
+                                UIApplication.shared.isIdleTimerDisabled = true
+                            }
+                            .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
                             .navigationTitle(route.name ?? String(localized: "Route"))
                             .navigationBarTitleDisplayMode(.inline)
                             .toolbar {
@@ -137,9 +142,16 @@ struct RouteMap: View {
     let route: GPXRoute
     var interactive = true
 
+    /// The full map follows you; the small one shows the whole route.
+    @State private var position: MapCameraPosition?
+
+    private var wholeRoute: MapCameraPosition { .rect(Self.rect(route.points.map(\.coordinate))) }
+    private var followMe: MapCameraPosition { .userLocation(followsHeading: false, fallback: wholeRoute) }
+
     var body: some View {
         let coords = route.points.map(\.coordinate)
-        Map(initialPosition: .rect(Self.rect(coords)), interactionModes: interactive ? .all : []) {
+        Map(position: Binding(get: { position ?? (interactive ? followMe : wholeRoute) }, set: { position = $0 }),
+            interactionModes: interactive ? .all : []) {
             MapPolyline(coordinates: coords)
                 .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
             MapPolyline(coordinates: coords)
@@ -159,11 +171,41 @@ struct RouteMap: View {
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .mapControls {
             if interactive {
-                MapUserLocationButton()
                 MapCompass()
                 MapScaleView()
             }
         }
+        .overlay(alignment: .bottomTrailing) {
+            if interactive {
+                // Big and within thumb reach while running. Pan away and following stops;
+                // these bring you back.
+                VStack(spacing: 12) {
+                    mapButton("Hele route", "point.topleft.down.to.point.bottomright.curvepath",
+                              active: position?.rect != nil) {
+                        withAnimation { position = wholeRoute }
+                    }
+                    mapButton("Volg mij", "location.fill", active: position?.followsUserLocation ?? true) {
+                        withAnimation { position = followMe }
+                    }
+                }
+                .padding(.trailing, 16)
+                .padding(.bottom, 40)
+            }
+        }
+    }
+
+    private func mapButton(_ title: LocalizedStringKey, _ icon: String, active: Bool,
+                           action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.title2.bold())
+                .foregroundStyle(active ? .black : .primary)
+                .frame(width: 60, height: 60)
+                .background(active ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
+                .shadow(color: .black.opacity(0.3), radius: 6, y: 2)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(title))
     }
 
     /// The route with some room around it.

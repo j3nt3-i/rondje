@@ -1890,6 +1890,16 @@
         }
       }
     },
+    "Hele route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole route"
+          }
+        }
+      }
+    },
     "Helemaal goed, de grote dag is nu %@.": {
       "comment": "The new day of the race",
       "localizations": {
@@ -3542,6 +3552,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add to your workouts"
+          }
+        }
+      }
+    },
+    "Volg mij": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow me"
           }
         }
       }
