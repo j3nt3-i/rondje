@@ -85,20 +85,13 @@ struct AddWorkoutView: View {
                 } header: {
                     Text("Beschrijf je training")
                 } footer: {
-                    Text(String(localized: "Schrijf het op zoals je het zou zeggen. Rustig, tempo, hard en sprint worden hartslagzones, en je kunt ook zelf een zone noemen, zoals z2.", comment: "The words named here must be words the workout parser reads as zones") + (WorkoutAI.unavailableReason.map { " " + $0 } ?? ""))
+                    // Under the preview once there is one, so what you write and what it becomes stay together.
+                    if !showsPreview { writeHint }
                 }
+                .listSectionSpacing(.compact)
 
-                Section {
-                    TextField("Mag leeg", text: $note, axis: .vertical)
-                        .lineLimit(2...8)
-                } header: {
-                    Text("Uitleg")
-                } footer: {
-                    Text("Wat je gaat doen en waarom, bijvoorbeeld wat voor heuvel je zoekt. Staat bovenaan bij de training.")
-                }
-
-                if result != nil || thinking {
-                    Section("Zo wordt hij") {
+                if showsPreview {
+                    Section {
                         if thinking {
                             HStack(spacing: 10) {
                                 ProgressView()
@@ -125,7 +118,20 @@ struct AddWorkoutView: View {
                         case nil:
                             EmptyView()
                         }
+                    } header: {
+                        Text("Zo wordt hij")
+                    } footer: {
+                        writeHint
                     }
+                }
+
+                Section {
+                    TextField("Mag leeg", text: $note, axis: .vertical)
+                        .lineLimit(2...8)
+                } header: {
+                    Text("Uitleg")
+                } footer: {
+                    Text("Wat je gaat doen en waarom, bijvoorbeeld wat voor heuvel je zoekt. Staat bovenaan bij de training.")
                 }
 
                 Section {
@@ -156,6 +162,12 @@ struct AddWorkoutView: View {
             .task(id: "\(text)|\(dayString)") { await read() }
             .onAppear(perform: fill)
         }
+    }
+
+    private var showsPreview: Bool { result != nil || thinking }
+
+    private var writeHint: Text {
+        Text(String(localized: "Schrijf het op zoals je het zou zeggen. Rustig, tempo, hard en sprint worden hartslagzones, en je kunt ook zelf een zone noemen, zoals z2.", comment: "The words named here must be words the workout parser reads as zones") + (WorkoutAI.unavailableReason.map { " " + $0 } ?? ""))
     }
 
     /// When editing: start from the workout as it is, in the short text format.
