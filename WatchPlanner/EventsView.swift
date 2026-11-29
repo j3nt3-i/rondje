@@ -167,7 +167,8 @@ struct EventsView: View {
             .padding(.leading, -4)
     }
 
-    /// A goal: its name big in its colour, the big day, and small above the bar how far along you are.
+    /// A goal: its icon and name in its colour, the big day, and small above the bar how far along you are.
+    /// The distance stands big at the top of the goal itself, not here.
     private func eventCard(_ e: TrainingSchedule) -> some View {
         let style = GoalStyle(e)
         let progress = GoalProgress(e, done: health.done, healthConnected: health.asked)
@@ -186,19 +187,10 @@ struct EventsView: View {
                     .frame(width: 34, height: 34)
                     .background(style.color.opacity(0.18), in: Circle())
                 Text(verbatim: e.name)
-                    .font(.system(size: 20, weight: .bold))
-                    // Without a distance, the name is the big thing, so it takes the colour.
-                    .foregroundStyle(e.eventKm == nil ? style.color : .primary)
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(style.color)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            if let km = e.eventKm {
-                // Like a race bib: how far, big in the goal's colour.
-                (Text(verbatim: Format.km(km)).font(.system(size: 72, weight: .bold))
-                    + Text(verbatim: " km").font(.system(size: 32, weight: .bold)))
-                    .foregroundStyle(style.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
             }
             if !line.isEmpty {
                 Text(verbatim: line)
