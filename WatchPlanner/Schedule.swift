@@ -308,15 +308,30 @@ final class ScheduleStore {
         try upsert(e)
     }
 
-    /// Sets or clears a workout's GPX route. The old route file goes away.
+    /// Sets or clears a workout's GPX route. The file stays in your routes, to use again for another run.
     func setRoute(_ route: String?, for workoutID: String, in eventName: String) throws {
         var all = events
         guard let i = all.firstIndex(where: { $0.name == eventName }),
               let j = all[i].workouts.firstIndex(where: { $0.id == workoutID }) else { return }
-        let old = all[i].workouts[j].route
         all[i].workouts[j].route = route
         try save(all)
-        if let old, old != route { RouteFiles.remove(old) }
+    }
+
+    /// How many workouts use a route file.
+    func uses(ofRoute file: String) -> Int {
+        events.flatMap(\.workouts).filter { $0.route == file }.count
+    }
+
+    /// Deletes a route from your routes, and from every workout it is on.
+    func forgetRoute(_ file: String) throws {
+        var all = events
+        for i in all.indices {
+            for j in all[i].workouts.indices where all[i].workouts[j].route == file {
+                all[i].workouts[j].route = nil
+            }
+        }
+        try save(all)
+        RouteFiles.remove(file)
     }
 
     func delete(_ workout: PlannedWorkout, from eventName: String) throws {

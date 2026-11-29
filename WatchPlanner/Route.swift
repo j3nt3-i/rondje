@@ -113,20 +113,51 @@ struct GPXRoute {
     }
 }
 
-/// GPX files kept by the app, in Documents/Routes. A workout stores only the file name.
+/// A GPX file kept by the app, for the list of your routes.
+struct StoredRoute: Identifiable {
+    let file: String
+    let route: GPXRoute
+    let added: Date
+    var id: String { file }
+
+    /// The name in the GPX file, or when you added it.
+    var title: String {
+        route.name ?? String(localized: "Route van \(Format.dayMonth(added))", comment: "A GPX route without a name, by the day it was added, like Route van 26 november")
+    }
+}
+
+/// GPX files kept by the app, in Documents/Routes: your routes. A workout stores only the file name,
+/// so one route can be used for several runs.
 enum RouteFiles {
     private static var folder: URL { URL.documentsDirectory.appending(path: "Routes") }
 
     /// Copies a picked file in, after checking it reads as a route. Returns the stored file name.
+    /// The same file picked again is not stored twice.
     static func add(from url: URL) throws -> String {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         let data = try Data(contentsOf: url)
         _ = try GPXRoute.read(data)
+        let existing = (try? FileManager.default.contentsOfDirectory(atPath: folder.path())) ?? []
+        if let same = existing.first(where: { (try? Data(contentsOf: folder.appending(path: $0))) == data }) {
+            return same
+        }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let name = UUID().uuidString + ".gpx"
         try data.write(to: folder.appending(path: name), options: .atomic)
         return name
+    }
+
+    /// All your routes, the newest first.
+    static func all() -> [StoredRoute] {
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path())) ?? []
+        return files.filter { $0.hasSuffix(".gpx") }.compactMap { file -> StoredRoute? in
+            let url = folder.appending(path: file)
+            guard let route = load(file) else { return nil }
+            let added = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+            return StoredRoute(file: file, route: route, added: added)
+        }
+        .sorted { $0.added > $1.added }
     }
 
     static func load(_ name: String) -> GPXRoute? {

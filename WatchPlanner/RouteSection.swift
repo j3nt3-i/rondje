@@ -3,8 +3,8 @@ import MapKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-// The route part of a workout: add a GPX file, see it on a map with its climbs,
-// and use its distance for the workout.
+// The route part of a workout: add a GPX file or one you used before, see it on a map
+// with its climbs, and use its distance for the workout.
 
 struct RouteSection: View {
     let workout: PlannedWorkout
@@ -18,10 +18,12 @@ struct RouteSection: View {
     @State private var route: GPXRoute?
     /// Where you really ran, from Apple Health, once you did this workout. Shown only.
     @State private var ran: [CLLocationCoordinate2D] = []
-    @State private var picking = false
+    /// Opens the list of your routes or Files. Those are shown by the workout screen, outside the list:
+    /// a sheet in a list row stops working once its row is replaced, as happens when a route is picked.
+    @Binding var picker: RoutePickerState
     @State private var fullMap = false
 
-    private static let gpx = UTType(filenameExtension: "gpx", conformingTo: .xml) ?? .xml
+    static let gpx = UTType(filenameExtension: "gpx", conformingTo: .xml) ?? .xml
 
     var body: some View {
         Section {
@@ -72,10 +74,10 @@ struct RouteSection: View {
                         Label("Gebruik \(DoneRun.kmText(km)) als afstand", systemImage: "ruler")
                     }
                 }
-                Button("Kies een andere GPX", systemImage: "arrow.triangle.2.circlepath") { picking = true }
-                Button("Haal route weg", systemImage: "trash", role: .destructive) { setRoute(nil) }
+                routeButton("Kies een andere route", icon: "arrow.triangle.2.circlepath")
+                Button("Haal route weg", systemImage: "minus.circle", role: .destructive) { setRoute(nil) }
             } else {
-                Button("Voeg een GPX-route toe", systemImage: "map") { picking = true }
+                routeButton("Voeg een route toe", icon: "map")
             }
         } header: {
             Text("Route")
@@ -88,13 +90,6 @@ struct RouteSection: View {
         .task(id: RanKey(run: health.done[workout.id], canAsk: health.canAskRoutes)) {
             guard let run = health.done[workout.id] else { ran = []; return }
             ran = await health.ranRoute(run) ?? []
-        }
-        .fileImporter(isPresented: $picking, allowedContentTypes: [Self.gpx, .xml]) { result in
-            do {
-                setRoute(try RouteFiles.add(from: result.get()))
-            } catch {
-                planner.message = Message(title: String(localized: "Route lukt niet"), text: error.localizedDescription)
-            }
         }
     }
 
@@ -157,12 +152,122 @@ struct RouteSection: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Opens your routes when you have any, otherwise straight to Files.
+    private func routeButton(_ title: LocalizedStringKey, icon: String) -> some View {
+        Button(title, systemImage: icon) {
+            if RouteFiles.all().isEmpty { picker.files = true } else { picker.list = true }
+        }
+    }
+
     private func setRoute(_ name: String?) {
         do {
             try store.setRoute(name, for: workout.id, in: eventName)
         } catch {
             planner.message = Message(title: String(localized: "Route lukt niet"), text: error.localizedDescription)
         }
+    }
+}
+
+// MARK: - Your routes
+
+/// Which route picker is open: the list of your routes, or Files.
+struct RoutePickerState {
+    var list = false
+    var files = false
+    /// Set in the list: open Files once the list has closed.
+    var filesAfterList = false
+}
+
+/// Every GPX you added, to use again for another run, or a new one from Files.
+struct RoutePicker: View {
+    let current: String?
+    let onPick: (String) -> Void
+    let onImport: () -> Void
+
+    @Environment(ScheduleStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var routes: [StoredRoute] = []
+    @State private var toForget: StoredRoute?
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    Button("Uit Bestanden", systemImage: "folder") {
+                        onImport()
+                        dismiss()
+                    }
+                } footer: {
+                    Text("Een GPX-bestand, bijvoorbeeld van Strava, Komoot of Garmin.")
+                }
+                if !routes.isEmpty {
+                    Section("Je routes") {
+                        ForEach(routes) { r in
+                            Button {
+                                onPick(r.file)
+                                dismiss()
+                            } label: {
+                                row(r)
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions {
+                                Button("Verwijder", systemImage: "trash", role: .destructive) { toForget = r }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Kies een route")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Annuleer") { dismiss() }
+                }
+            }
+            .task { routes = RouteFiles.all() }
+            .confirmationDialog("Route verwijderen?", isPresented: Binding(
+                get: { toForget != nil }, set: { if !$0 { toForget = nil } }), titleVisibility: .visible) {
+                Button("Verwijder", role: .destructive) {
+                    guard let r = toForget else { return }
+                    try? store.forgetRoute(r.file)
+                    routes.removeAll { $0.file == r.file }
+                }
+            } message: {
+                if let r = toForget, store.uses(ofRoute: r.file) > 0 {
+                    Text("Hij verdwijnt ook bij de trainingen waar hij nu bij staat.")
+                }
+            }
+        }
+    }
+
+    private func row(_ r: StoredRoute) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 38, height: 38)
+                .background(Theme.accent.opacity(0.15), in: Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: r.title)
+                    .font(.headline)
+                    .lineLimit(2)
+                Text(verbatim: [
+                    DoneRun.kmText(r.route.km),
+                    r.route.hasElevation ? String(localized: "\(Int(r.route.climb.rounded())) m omhoog", comment: "Climb of a route, like 205 m omhoog") : nil,
+                ].compactMap { $0 }.joined(separator: " · "))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            if r.file == current {
+                Image(systemName: "checkmark")
+                    .font(.headline)
+                    .foregroundStyle(Theme.accent)
+                    .accessibilityLabel(Text("Gekozen"))
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityAddTraits(r.file == current ? .isSelected : [])
     }
 }
 

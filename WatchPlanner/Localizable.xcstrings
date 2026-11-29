@@ -2429,16 +2429,6 @@
         }
       }
     },
-    "Kies een andere GPX": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick another GPX"
-          }
-        }
-      }
-    },
     "Kies een doel, zoals een wedstrijd of je eerste 10 km. Rondje telt met je af.": {
       "localizations": {
         "en": {
@@ -3607,16 +3597,6 @@
         }
       }
     },
-    "Voeg een GPX-route toe": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a GPX route"
-          }
-        }
-      }
-    },
     "Voeg toe": {
       "localizations": {
         "en": {
@@ -4330,6 +4310,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Workouts behind you: %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld m omhoog": {
+      "comment": "Climb of a route, like 205 m omhoog",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld m up"
+          }
+        }
+      }
+    },
+    "Een GPX-bestand, bijvoorbeeld van Strava, Komoot of Garmin.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A GPX file, for example from Strava, Komoot or Garmin."
+          }
+        }
+      }
+    },
+    "Gekozen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chosen"
+          }
+        }
+      }
+    },
+    "Hij verdwijnt ook bij de trainingen waar hij nu bij staat.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It also goes from the workouts it is on now."
+          }
+        }
+      }
+    },
+    "Je routes": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your routes"
+          }
+        }
+      }
+    },
+    "Kies een andere route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose another route"
+          }
+        }
+      }
+    },
+    "Kies een route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a route"
+          }
+        }
+      }
+    },
+    "Route van %@": {
+      "comment": "A GPX route without a name, by the day it was added, like Route van 26 november",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route from %@"
+          }
+        }
+      }
+    },
+    "Route verwijderen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete route?"
+          }
+        }
+      }
+    },
+    "Uit Bestanden": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From Files"
+          }
+        }
+      }
+    },
+    "Voeg een route toe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a route"
           }
         }
       }

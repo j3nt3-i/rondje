@@ -11,6 +11,7 @@ struct WorkoutDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showPreview = false
     @State private var showEdit = false
+    @State private var routePicker = RoutePickerState()
 
     /// The workout as stored now, so a route added here shows right away.
     private var current: PlannedWorkout {
@@ -106,7 +107,8 @@ struct WorkoutDetailView: View {
             }
 
             RouteSection(workout: current, eventName: event.name,
-                         useDistance: isOnePlainRun ? { useDistance($0) } : nil)
+                         useDistance: isOnePlainRun ? { useDistance($0) } : nil,
+                         picker: $routePicker)
 
             Section {
                 Button {
@@ -127,6 +129,30 @@ struct WorkoutDetailView: View {
         .toolbar {
             Button("Wijzig") { showEdit = true }
         }
+        // The route pickers, each on its own layer: SwiftUI shows only one sheet per view.
+        .background {
+            Color.clear
+                .sheet(isPresented: $routePicker.list, onDismiss: {
+                    if routePicker.filesAfterList {
+                        routePicker.filesAfterList = false
+                        routePicker.files = true
+                    }
+                }) {
+                    RoutePicker(current: current.route,
+                                onPick: { setRoute($0) },
+                                onImport: { routePicker.filesAfterList = true })
+                }
+        }
+        .background {
+            Color.clear
+                .fileImporter(isPresented: $routePicker.files, allowedContentTypes: [RouteSection.gpx, .xml]) { result in
+                    do {
+                        setRoute(try RouteFiles.add(from: result.get()))
+                    } catch {
+                        planner.message = Message(title: String(localized: "Route lukt niet"), text: error.localizedDescription)
+                    }
+                }
+        }
         .sheet(isPresented: $showEdit) {
             AddWorkoutView(
                 existingIDs: Set(event.workouts.map(\.id)).subtracting([workout.id]),
@@ -143,6 +169,14 @@ struct WorkoutDetailView: View {
             // Apple's preview does not tell whether "add" was tapped. You open it to add,
             // so count it as added; "Weg" undoes it.
             if wasShown && !shown { planner.setCustom(workout.id, true) }
+        }
+    }
+
+    private func setRoute(_ file: String) {
+        do {
+            try store.setRoute(file, for: workout.id, in: event.name)
+        } catch {
+            planner.message = Message(title: String(localized: "Route lukt niet"), text: error.localizedDescription)
         }
     }
 
