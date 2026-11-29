@@ -1,3 +1,4 @@
+import CoreLocation
 import Foundation
 import HealthKit
 import Observation
@@ -12,6 +13,8 @@ struct DoneRun: Equatable {
     var minutes: Double
     var km: Double?
     var heartRate: Double?
+    /// The workout in Apple Health, to read the route you ran when it is shown.
+    var workoutID: UUID? = nil
 
     /// "5:42 /km", when the distance is known.
     var pace: String? {
@@ -118,6 +121,8 @@ final class HealthLog {
     private(set) var asked = false
     /// True while there is still something to ask for the chat: everything, or only your VO2max.
     private(set) var canAskLevel = false
+    /// True while Rondje may still ask to see the routes you ran. Added later, so asked on its own.
+    private(set) var canAskRoutes = false
 
     private let store = HKHealthStore()
     private var events: [TrainingSchedule] = []
@@ -127,10 +132,16 @@ final class HealthLog {
         [HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.heartRate)]
     }
 
-    /// The same, and your VO2max for the chat. Asked in one go, so Apple's sheet shows once.
-    private var allTypes: Set<HKObjectType> {
+    /// The same, and your VO2max for the chat.
+    private var levelTypes: Set<HKObjectType> {
         readTypes.union([HKQuantityType(.vo2Max)])
     }
+
+    /// The routes you ran, to show them next to a GPX route. Health wants the workouts asked with them.
+    private var routeTypes: Set<HKObjectType> { [HKObjectType.workoutType(), HKSeriesType.workoutRoute()] }
+
+    /// Everything, asked in one go, so Apple's sheet shows once.
+    private var allTypes: Set<HKObjectType> { levelTypes.union(routeTypes) }
 
     /// "Niet nu" on the home screen: do not offer it again.
     var declined: Bool {
@@ -149,7 +160,9 @@ final class HealthLog {
         asked = status == .unnecessary
         canConnect = status == .shouldRequest
         canAsk = canConnect && !declined
-        canAskLevel = (try? await store.statusForAuthorizationRequest(toShare: [], read: allTypes)) == .shouldRequest
+        canAskLevel = (try? await store.statusForAuthorizationRequest(toShare: [], read: levelTypes)) == .shouldRequest
+        let routes = try? await store.statusForAuthorizationRequest(toShare: [], read: routeTypes)
+        canAskRoutes = asked && routes == .shouldRequest
         guard asked else { return }
         await load()
     }
@@ -159,6 +172,38 @@ final class HealthLog {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         try? await store.requestAuthorization(toShare: [], read: allTypes)
         await refresh(events)
+    }
+
+    /// Shows Apple's sheet for only the routes you ran.
+    func askRoutes() async {
+        guard HKHealthStore.isHealthDataAvailable() else { return }
+        try? await store.requestAuthorization(toShare: [], read: routeTypes)
+        canAskRoutes = (try? await store.statusForAuthorizationRequest(toShare: [], read: routeTypes)) == .shouldRequest
+    }
+
+    /// Where you ran, as your Watch recorded it, or nil when Health has no route for this run
+    /// (a treadmill, no GPS, or no permission: Health does not say which). Shown only, never stored.
+    func ranRoute(_ run: DoneRun) async -> [CLLocationCoordinate2D]? {
+        guard HKHealthStore.isHealthDataAvailable(), let id = run.workoutID else { return nil }
+        let workouts = try? await HKSampleQueryDescriptor(
+            predicates: [.workout(HKQuery.predicateForObject(with: id))], sortDescriptors: []
+        ).result(for: store)
+        guard let workout = workouts?.first else { return nil }
+        let routes = (try? await HKSampleQueryDescriptor(
+            predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))],
+            sortDescriptors: [SortDescriptor(\.startDate)]
+        ).result(for: store)) ?? []
+        var coords: [CLLocationCoordinate2D] = []
+        for route in routes {
+            do {
+                for try await location in HKWorkoutRouteQueryDescriptor(route).results(for: store) {
+                    coords.append(location.coordinate)
+                }
+            } catch {
+                continue
+            }
+        }
+        return coords.count >= 2 ? coords : nil
     }
 
     /// How you have been running lately, or nil when Health shows nothing from the last 12 weeks.
@@ -233,7 +278,8 @@ final class HealthLog {
                 km: (w.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity() ?? w.totalDistance)?
                     .doubleValue(for: .meterUnit(with: .kilo)),
                 heartRate: w.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?
-                    .doubleValue(for: HKUnit.count().unitDivided(by: .minute()))
+                    .doubleValue(for: HKUnit.count().unitDivided(by: .minute())),
+                workoutID: w.uuid
             )
             // Started from Rondje on your Watch: Health knows exactly which workout it was.
             if let plan = try? await w.workoutPlan, let id = byPlan[plan.id], found[id] == nil {

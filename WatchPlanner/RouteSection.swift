@@ -14,7 +14,10 @@ struct RouteSection: View {
 
     @Environment(ScheduleStore.self) private var store
     @Environment(Planner.self) private var planner
+    @Environment(HealthLog.self) private var health
     @State private var route: GPXRoute?
+    /// Where you really ran, from Apple Health, once you did this workout. Shown only.
+    @State private var ran: [CLLocationCoordinate2D] = []
     @State private var picking = false
     @State private var fullMap = false
 
@@ -25,7 +28,7 @@ struct RouteSection: View {
             if let route {
                 // Still in the list, so scrolling the page does not move the map. Tap for the full map.
                 Button { fullMap = true } label: {
-                    RouteMap(route: route, interactive: false)
+                    RouteMap(route: route, ran: ran, interactive: false)
                         .frame(height: 260)
                         .overlay(alignment: .bottomTrailing) {
                             Image(systemName: "arrow.up.left.and.arrow.down.right")
@@ -41,13 +44,20 @@ struct RouteSection: View {
                 .accessibilityHint(Text("Opent de kaart op het hele scherm"))
                 .fullScreenCover(isPresented: $fullMap) {
                     // The whole screen is map; only a small close button on top.
-                    RouteMap(route: route, interactive: true, onClose: { fullMap = false })
+                    RouteMap(route: route, ran: ran, interactive: true, onClose: { fullMap = false })
                         .accessibilityAction(.escape) { fullMap = false }
                         .onAppear {
                             // Running with the map open: keep the screen on.
                             UIApplication.shared.isIdleTimerDisabled = true
                         }
                         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+                }
+                if !ran.isEmpty {
+                    legend
+                } else if health.done[workout.id] != nil, health.canAskRoutes {
+                    Button("Laat zien waar je liep", systemImage: "figure.run") {
+                        Task { await health.askRoutes() }
+                    }
                 }
                 stats(route)
                 if route.hasElevation {
@@ -75,12 +85,41 @@ struct RouteSection: View {
         .task(id: workout.route) {
             route = workout.route.flatMap(RouteFiles.load)
         }
+        .task(id: RanKey(run: health.done[workout.id], canAsk: health.canAskRoutes)) {
+            guard let run = health.done[workout.id] else { ran = []; return }
+            ran = await health.ranRoute(run) ?? []
+        }
         .fileImporter(isPresented: $picking, allowedContentTypes: [Self.gpx, .xml]) { result in
             do {
                 setRoute(try RouteFiles.add(from: result.get()))
             } catch {
                 planner.message = Message(title: String(localized: "Route lukt niet"), text: error.localizedDescription)
             }
+        }
+    }
+
+    /// Reads the route you ran again when the run or the permission changes.
+    private struct RanKey: Equatable {
+        var run: DoneRun?
+        var canAsk: Bool
+    }
+
+    /// Which line is which, under the map.
+    private var legend: some View {
+        HStack(spacing: 18) {
+            legendItem(Theme.accent, "Gepland")
+            legendItem(RouteMap.ranColor, "Gelopen")
+            Spacer(minLength: 0)
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+
+    private func legendItem(_ color: Color, _ text: LocalizedStringKey) -> some View {
+        HStack(spacing: 6) {
+            Capsule().fill(color).frame(width: 18, height: 5)
+                .accessibilityHidden(true)
+            Text(text)
         }
     }
 
@@ -131,6 +170,8 @@ struct RouteSection: View {
 
 struct RouteMap: View {
     let route: GPXRoute
+    /// Where you really ran, drawn over the planned route. Empty until you did the workout.
+    var ran: [CLLocationCoordinate2D] = []
     var interactive = true
     /// The full map closes with a cross in its top corner.
     var onClose: (() -> Void)?
@@ -139,8 +180,12 @@ struct RouteMap: View {
     /// Lets the compass and scale sit where Rondje puts them, clear of the cross and the status bar.
     @Namespace private var mapScope
 
-    init(route: GPXRoute, interactive: Bool = true, onClose: (() -> Void)? = nil) {
+    /// The colour of the line you ran: white, clear next to the lime planned route.
+    static let ranColor = Color.white
+
+    init(route: GPXRoute, ran: [CLLocationCoordinate2D] = [], interactive: Bool = true, onClose: (() -> Void)? = nil) {
         self.route = route
+        self.ran = ran
         self.interactive = interactive
         self.onClose = onClose
         coords = route.points.map(\.coordinate)
@@ -180,7 +225,7 @@ struct RouteMap: View {
     private static let lookAhead: Double = 85
     private static let flightSeconds: Double = 0.7
 
-    private var wholeRoute: MapCameraPosition { .rect(Self.rect(coords)) }
+    private var wholeRoute: MapCameraPosition { .rect(Self.rect(coords + ran)) }
     private var followingYou: Bool { mode == .following && marker != nil }
 
     struct Marker: Equatable {
@@ -220,6 +265,12 @@ struct RouteMap: View {
                 .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
             MapPolyline(coordinates: coords)
                 .stroke(Theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            if ran.count >= 2 {
+                MapPolyline(coordinates: ran)
+                    .stroke(.black.opacity(0.6), style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: ran)
+                    .stroke(Self.ranColor, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+            }
             if let start = coords.first {
                 Annotation("Start", coordinate: start) {
                     Circle()
@@ -269,6 +320,8 @@ struct RouteMap: View {
             }
         }
         .onAppear { position = wholeRoute }
+        // The run comes in from Health a moment later: make room for it too.
+        .onChange(of: ran.count) { if mode == .whole { position = wholeRoute } }
         .task {
             // Runs while the full map is open; SwiftUI stops it when the map closes.
             guard interactive else { return }

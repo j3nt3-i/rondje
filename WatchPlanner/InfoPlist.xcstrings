@@ -41,13 +41,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rondje looks at which runs you did, to tick off your workouts and put your level in your prompt."
+            "value": "Rondje looks at which runs you did and where you ran, to tick off your workouts, show the route you ran and put your level in your prompt."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rondje kijkt welke loopjes je hebt gedaan, om je trainingen af te vinken en je niveau in je prompt te zetten."
+            "value": "Rondje kijkt welke loopjes je hebt gedaan en waar je liep, om je trainingen af te vinken, je gelopen route te laten zien en je niveau in je prompt te zetten."
           }
         }
       }

@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 import WorkoutKit
 
 struct WorkoutDetailView: View {
@@ -12,7 +11,6 @@ struct WorkoutDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showPreview = false
     @State private var showEdit = false
-    @State private var copied = false
 
     /// The workout as stored now, so a route added here shows right away.
     private var current: PlannedWorkout {
@@ -109,20 +107,6 @@ struct WorkoutDetailView: View {
 
             RouteSection(workout: current, eventName: event.name,
                          useDistance: isOnePlainRun ? { useDistance($0) } : nil)
-
-            Section {
-                Text(WorkoutText.written(for: current))
-                    .font(.callout)
-                    .textSelection(.enabled)
-                Button {
-                    UIPasteboard.general.string = WorkoutText.written(for: current)
-                    copied = true
-                } label: {
-                    copied ? Label("Gekopieerd", systemImage: "checkmark") : Label("Kopieer als tekst", systemImage: "doc.on.doc")
-                }
-            } header: {
-                Text("Als tekst")
-            }
 
             Section {
                 Button {

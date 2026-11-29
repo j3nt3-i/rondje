@@ -943,16 +943,6 @@
         }
       }
     },
-    "Als tekst": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As text"
-          }
-        }
-      }
-    },
     "Andere datum": {
       "localizations": {
         "en": {
@@ -1797,6 +1787,16 @@
         }
       }
     },
+    "Gelopen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ran"
+          }
+        }
+      }
+    },
     "Gelukt! Ik vond %lld trainingen. Kijk even of ze kloppen.": {
       "localizations": {
         "en": {
@@ -1835,6 +1835,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pasted"
+          }
+        }
+      }
+    },
+    "Gepland": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planned"
           }
         }
       }
@@ -2534,6 +2544,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Let your own AI, like Claude or ChatGPT, make a plan. Or type your workouts the way you'd say them."
+          }
+        }
+      }
+    },
+    "Laat zien waar je liep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show where you ran"
           }
         }
       }

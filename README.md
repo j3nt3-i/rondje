@@ -112,6 +112,7 @@ In a workout, "Voeg toe aan je workouts" opens Apple's preview; adding there put
 Rondje only reads from Apple Health and stores nothing of it. Without permission everything else works as before.
 
 - **Ticking off**: on the home screen, "Koppel Apple Health". A planned workout gets a tick when Health has a run for it: exactly when you started it from Rondje on the Watch, otherwise any run on that day.
+- **Where you ran**: on a workout with a GPX route that you did, the map shows the route your Watch recorded (white) over the planned route (lime). Read from Health when you open the workout, never stored. Phones that connected Health before this get a "Laat zien waar je liep" button once, for the extra permission.
 - **Your level in the chat**: at the question about your level, Rondje says what Health shows (runs and km in the last 4 weeks, longest run in 3 months, average pace, VO2max). Only after "Klopt" does it go into the prompt.
 
 ## Check that it worked
