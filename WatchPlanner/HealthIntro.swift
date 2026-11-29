@@ -41,7 +41,7 @@ struct HealthIntro: View {
                             .background(.white, in: RoundedRectangle(cornerRadius: 16))
                             .accessibilityHidden(true)
                         Text("Een schema dat bij je past")
-                            .font(.system(.largeTitle, design: .rounded).bold())
+                            .font(.system(size: 34, weight: .bold))
                         Text("Daarvoor kijkt Rondje graag even in Apple Health.")
                             .foregroundStyle(.secondary)
                     }

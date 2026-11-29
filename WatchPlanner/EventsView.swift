@@ -148,7 +148,7 @@ struct EventsView: View {
                     .font(.subheadline.bold())
                     .foregroundStyle(kind.color)
                 Text(w.name)
-                    .font(.system(.title3, design: .rounded).bold())
+                    .font(.system(size: 22, weight: .bold))
                 Text(WorkoutText.text(for: w, zones: false, separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -161,67 +161,68 @@ struct EventsView: View {
     /// A big white section title, like "Activity Rings" in Apple Fitness.
     private func bigHeader(_ title: LocalizedStringKey) -> some View {
         Text(title)
-            .font(.title2.bold())
+            .font(.system(size: 22, weight: .bold))
             .foregroundStyle(.white)
             .textCase(nil)
             .padding(.leading, -4)
     }
 
-    /// A goal like a friend in Apple Fitness: its name, big bright numbers and a ring.
+    /// A goal: its name big in its colour, the big day, and small above the bar how far along you are.
     private func eventCard(_ e: TrainingSchedule) -> some View {
         let style = GoalStyle(e)
         let progress = GoalProgress(e, done: health.done, healthConnected: health.asked)
+        let onWatch = e.workouts.filter { planner.onWatchIDs.contains($0.id) }.count
         let race = e.raceDate.flatMap(ScheduleDates.day)
-        let days = race.map { ScheduleDates.calendar.dateComponents([.day], from: ScheduleDates.calendar.startOfDay(for: .now), to: $0).day ?? 0 }
+        let line = [
+            race.map { "\(Format.shortDay($0)) · \(Format.countdown(to: $0))" },
+            onWatch > 0 ? String(localized: "\(onWatch) op Watch", comment: "Number of workouts on the Apple Watch") : nil,
+        ].compactMap { $0 }.joined(separator: " · ")
 
-        return HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    Image(systemName: style.icon)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(style.color)
-                        .frame(width: 34, height: 34)
-                        .background(style.color.opacity(0.18), in: Circle())
-                    Text(verbatim: e.name)
-                        .font(.title3)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    if progress.total > 0 {
-                        bigNumber("\(progress.count)/\(progress.total)",
-                                  progress.fromHealth ? String(localized: "trainingen gedaan") : String(localized: "trainingen geweest"))
-                    } else {
-                        Text("Nog geen trainingen").font(.system(size: 24, weight: .semibold, design: .rounded))
-                    }
-                    if let days, days >= 0 {
-                        switch days {
-                        case 0: bigNumber(String(localized: "Vandaag!", comment: "Big on a goal card on race day"), "")
-                        case 1: bigNumber("1", String(localized: "dag te gaan", comment: "After a big 1, like 1 DAY TO GO"))
-                        default: bigNumber("\(days)", String(localized: "dagen te gaan", comment: "After a big number, like 21 DAYS TO GO"))
-                        }
-                    }
-                }
+        return VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: style.icon)
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(style.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .frame(width: 34, height: 34)
+                .background(style.color.opacity(0.18), in: Circle())
+                .padding(.bottom, 4)
+            if let km = e.eventKm {
+                // Like a race bib: the name, and how far big in the goal's colour.
+                Text(verbatim: e.name)
+                    .font(.system(size: 22, weight: .bold))
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                (Text(verbatim: Format.km(km)).font(.system(size: 56, weight: .bold))
+                    + Text(verbatim: " km").font(.system(size: 28, weight: .bold)))
+                    .foregroundStyle(style.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            } else {
+                Text(verbatim: e.name)
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundStyle(style.color)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 0)
+            if !line.isEmpty {
+                Text(verbatim: line)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
             if progress.total > 0 {
-                GoalRing(share: progress.share, color: style.color)
+                VStack(spacing: 6) {
+                    progress.counts
+                    GoalBar(share: progress.share, color: style.color)
+                }
+                .padding(.top, 10)
+            } else {
+                Text("Nog geen trainingen")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 10)
             }
         }
         .padding(.vertical, 10)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: e.name))
-        .accessibilityValue(Text(verbatim: [
-            progress.total > 0
-                ? (progress.fromHealth
-                    ? String(localized: "\(progress.count) van \(progress.total) trainingen gedaan", comment: "Hero progress, for VoiceOver")
-                    : String(localized: "\(progress.count) van \(progress.total) trainingen geweest", comment: "Hero progress, for VoiceOver"))
-                : String(localized: "Nog geen trainingen"),
-            race.map { "\(Format.day(e.raceDate ?? "")), \(Format.countdown(to: $0))" },
-        ].compactMap { $0 }.joined(separator: ", ")))
     }
 
     private func relativeDay(_ day: String) -> String {
@@ -261,7 +262,7 @@ struct EmptyHome: View {
                             .accessibilityHidden(true)
                         VStack(spacing: 10) {
                             Text(pages[i].title)
-                                .font(.system(.largeTitle, design: .rounded).bold())
+                                .font(.system(size: 34, weight: .bold))
                             Text(pages[i].text)
                                 .foregroundStyle(.secondary)
                         }

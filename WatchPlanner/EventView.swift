@@ -239,15 +239,19 @@ struct GoalHero: View {
         VStack(spacing: 0) {
             VStack(spacing: 14) {
                 Text(verbatim: event.name)
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(.system(size: 42, weight: .bold))
                     .foregroundStyle(style.color)
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
                     .minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
+                if let km = event.eventKm {
+                    (Text(verbatim: Format.km(km)).font(.system(size: 34, weight: .bold))
+                        + Text(verbatim: " km").font(.system(size: 20, weight: .bold)))
+                }
                 if let raceDay = event.raceDate.flatMap(ScheduleDates.day) {
                     Label("\(Format.shortDay(raceDay)) · \(Format.countdown(to: raceDay))", systemImage: "flag.checkered")
-                        .font(.system(.subheadline, design: .rounded).bold())
+                        .font(.subheadline.bold())
                         .accessibilityLabel(Text("De grote dag: \(Format.day(event.raceDate ?? "")), \(Format.countdown(to: raceDay))", comment: "Hero, for VoiceOver: the race date and the countdown"))
                 }
             }
@@ -257,27 +261,12 @@ struct GoalHero: View {
             .padding(.bottom, 52)
 
             if progress.total > 0 {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("Je voortgang")
-                                .font(.caption.bold())
-                                .textCase(.uppercase)
-                                .tracking(0.6)
-                            progress.label
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text(verbatim: "\(progress.count)/\(progress.total)")
-                            .font(.system(size: 32, weight: .semibold, design: .rounded))
-                            .monospacedDigit()
-                            .foregroundStyle(style.color)
-                    }
+                VStack(alignment: .leading, spacing: 8) {
+                    progress.counts
                     GoalBar(share: progress.share, color: style.color)
                 }
-                // No side padding: the label, number and bar line up with the workouts below.
-                .padding(.vertical, 22)
+                // No side padding: the counts and bar line up with the workouts below.
+                .padding(.vertical, 20)
                 // Wider than the header, so the band runs from edge to edge of the screen.
                 .background { Color.black.opacity(0.3).padding(.horizontal, -Self.bleed) }
                 .accessibilityElement(children: .ignore)

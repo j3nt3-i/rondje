@@ -31,7 +31,7 @@ struct WorkoutDetailView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     KindIcon(kind: kind, size: 64)
                     Text(workout.name)
-                        .font(.system(.title, design: .rounded).bold())
+                        .font(.system(size: 32, weight: .bold))
                     Text(Format.day(workout.date))
                         .font(.headline)
                         .foregroundStyle(kind.color)

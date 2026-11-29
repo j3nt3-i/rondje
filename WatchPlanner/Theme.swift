@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 
 // Dark look in the style of the Fitness app.
 
@@ -141,7 +140,7 @@ struct StepLineView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(line.detail)
-                        .font(.system(.title3, design: .rounded).bold())
+                        .font(.system(size: 20, weight: .bold))
                 }
                 Spacer()
                 if line.zone == nil {
@@ -206,6 +205,11 @@ enum Format {
         case 1: return String(localized: "morgen!", comment: "Countdown")
         default: return String(localized: "nog \(days) dagen", comment: "Countdown: days to go")
         }
+    }
+
+    /// "22" or "21,1": a distance in km, without a needless ",0".
+    static func km(_ km: Double) -> String {
+        km.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
     }
 
     /// "26 november"
@@ -365,7 +369,21 @@ struct GoalProgress {
     }
 
     var share: Double { total == 0 ? 0 : min(1, Double(count) / Double(total)) }
-    var label: Text { fromHealth ? Text("trainingen gedaan") : Text("trainingen geweest") }
+
+    /// Small, above the bar: "3 gedaan" on the left and "12 totaal" on the right.
+    var counts: some View {
+        HStack {
+            if fromHealth {
+                Text("\(count) gedaan", comment: "Small above the progress bar: workouts done")
+            } else {
+                Text("\(count) geweest", comment: "Small above the progress bar: workouts behind you, without Apple Health")
+            }
+            Spacer()
+            Text("\(total) totaal", comment: "Small above the progress bar: workouts in the goal")
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(.secondary)
+    }
 }
 
 /// A thin bar that fills up in the goal's colour.
@@ -384,32 +402,4 @@ struct GoalBar: View {
         .frame(height: 6)
         .accessibilityHidden(true)
     }
-}
-
-/// A ring that fills up in the goal's colour, like an Activity ring.
-struct GoalRing: View {
-    let share: Double
-    let color: Color
-    var size: CGFloat = 64
-    var width: CGFloat = 11
-
-    var body: some View {
-        ZStack {
-            Circle().stroke(color.opacity(0.22), lineWidth: width)
-            Circle()
-                .trim(from: 0, to: max(share, 0.001))
-                .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .opacity(share > 0 ? 1 : 0)
-        }
-        .frame(width: size, height: size)
-        .padding(width / 2)
-        .accessibilityHidden(true)
-    }
-}
-
-/// A big number with a small word after it, like "916/550KCAL" in Apple Fitness.
-func bigNumber(_ number: String, _ unit: String, size: CGFloat = 34) -> Text {
-    Text(verbatim: number).font(.system(size: size, weight: .semibold, design: .rounded))
-        + Text(verbatim: unit.uppercased()).font(.system(size: size * 0.55, weight: .semibold, design: .rounded))
 }

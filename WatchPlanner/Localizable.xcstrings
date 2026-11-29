@@ -4279,26 +4279,6 @@
         }
       }
     },
-    "trainingen gedaan": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "workouts done"
-          }
-        }
-      }
-    },
-    "trainingen geweest": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "workouts behind you"
-          }
-        }
-      }
-    },
     "vandaag!": {
       "comment": "Countdown",
       "localizations": {
@@ -4321,35 +4301,46 @@
         }
       }
     },
-    "Vandaag!": {
-      "comment": "Big on a goal card on race day",
+    "%lld gedaan": {
+      "comment": "Small above the progress bar: workouts done",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today!"
+            "value": "%lld done"
           }
         }
       }
     },
-    "dag te gaan": {
-      "comment": "After a big 1, like 1 DAY TO GO",
+    "%lld geweest": {
+      "comment": "Small above the progress bar: workouts behind you, without Apple Health",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "day to go"
+            "value": "%lld behind you"
           }
         }
       }
     },
-    "dagen te gaan": {
-      "comment": "After a big number, like 21 DAYS TO GO",
+    "%lld op Watch": {
+      "comment": "Number of workouts on the Apple Watch",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "days to go"
+            "value": "%lld on Watch"
+          }
+        }
+      }
+    },
+    "%lld totaal": {
+      "comment": "Small above the progress bar: workouts in the goal",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld total"
           }
         }
       }

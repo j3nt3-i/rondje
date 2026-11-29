@@ -1790,6 +1790,18 @@ struct NewGoalView: View {
 
     private var isTrail: Bool { preset?.key == "Trailrun" }
 
+    /// How long the event is, when the chat knows: the trail distance you typed, or the race from the list.
+    private var goalKm: Double? {
+        switch preset?.key {
+        case "Trailrun": return Double(trailKm.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces))
+        case "5 km": return 5
+        case "10 km": return 10
+        case "Halve marathon": return 21.1
+        case "Marathon": return 42.2
+        default: return nil
+        }
+    }
+
     /// "Trailrun" becomes "Trailrun 15 km" once the distance is filled in.
     private var trimmedName: String {
         let n = name.trimmingCharacters(in: .whitespaces)
@@ -1919,7 +1931,7 @@ struct NewGoalView: View {
         var workouts: [PlannedWorkout] = []
         if method != .later, case .success(let e) = result { workouts = e.workouts }
         let goal = TrainingSchedule(name: goalName, defaultTime: "07:00", workouts: workouts,
-                                    raceDate: hasDate ? dayString(bigDay) : nil)
+                                    raceDate: hasDate ? dayString(bigDay) : nil, km: goalKm)
         do {
             try store.upsert(goal)
         } catch {

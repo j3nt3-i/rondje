@@ -151,7 +151,7 @@ struct RouteSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Text(verbatim: value)
-                .font(.system(.title3, design: .rounded).bold())
+                .font(.system(size: 20, weight: .bold))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -593,7 +593,7 @@ struct RouteMap: View {
         Button(action: action) {
             Group {
                 if text {
-                    Text(verbatim: symbol).font(.system(.title3, design: .rounded).bold())
+                    Text(verbatim: symbol).font(.title3.bold())
                 } else {
                     Image(systemName: symbol).font(.title2.bold())
                 }

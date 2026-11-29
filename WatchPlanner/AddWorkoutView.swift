@@ -222,7 +222,7 @@ struct AddWorkoutView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text("\(cal.component(.day, from: day))")
-                    .font(.system(.title3, design: .rounded).bold())
+                    .font(.title3.bold())
                 Circle()
                     .fill(busy ? (selected ? Color.black : Theme.accent) : .clear)
                     .frame(width: 5, height: 5)
