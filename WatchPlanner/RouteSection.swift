@@ -450,6 +450,18 @@ struct RouteMap: View {
         withTransaction(quiet) { position = .camera(from) }
     }
 
+    /// Stops following and lays the map flat, north up, with you in the middle, to look around.
+    private func lookAround() {
+        mode = .free
+        flight = nil
+        tilted = false
+        let center = marker?.coordinate ?? lastCamera?.centerCoordinate
+        guard let center else { return }
+        let camera = MapCamera(centerCoordinate: center, distance: lastCamera?.distance ?? Self.distance,
+                               heading: 0, pitch: 0)
+        withAnimation { position = .camera(camera) }
+    }
+
     /// Part of the way from one camera to another. The zoom changes evenly in steps you can see,
     /// and the heading turns the short way round.
     private static func blend(_ a: MapCamera, _ b: MapCamera, _ k: Double) -> MapCamera {
@@ -504,12 +516,17 @@ struct RouteMap: View {
                 flight = nil
                 withAnimation { position = wholeRoute }
             }
-            // One thing only, so it is easy while running: follow you, turned to where you go.
-            // Lit while it follows; tap again after a swipe to come back to you.
+            // Two states, easy while running. Lit: follows you in 3D, turned to where you go.
+            // Tap to look around freely in 2D, north up, from where you are. Tap again to follow.
             mapButton(followingYou ? "location.north.line.fill" : "location.north.line",
                       label: "Volg mij", active: followingYou) {
-                mode = .following
-                fly()
+                if followingYou {
+                    lookAround()
+                } else {
+                    mode = .following
+                    tilted = true
+                    fly()
+                }
             }
         }
         .padding(.trailing, 16)
