@@ -9,44 +9,6 @@ struct TrainingSchedule: Codable, Equatable {
     var workouts: [PlannedWorkout]
     /// Race day as "yyyy-MM-dd", optional.
     var raceDate: String? = nil
-    /// How long the event itself is, in km, when you set it. See eventKm for a guess when you did not.
-    var km: Double? = nil
-}
-
-extension TrainingSchedule {
-    /// How long the event is: as you set it, or else from the race-day workout, a distance in the name
-    /// ("Trailrun 15 km", "10k"), or a half or whole marathon.
-    var eventKm: Double? {
-        if let km, km > 0 { return km }
-        if let raceDate, let race = workouts.first(where: { $0.date == raceDate }), let km = race.distanceKm {
-            return km
-        }
-        let l = name.lowercased().replacingOccurrences(of: ",", with: ".")
-        if let re = try? NSRegularExpression(pattern: #"(\d+(?:\.\d+)?)\s*k(?:m|ilomet)?\b"#),
-           let m = re.firstMatch(in: l, range: NSRange(l.startIndex..., in: l)),
-           let r = Range(m.range(at: 1), in: l), let km = Double(l[r]), km > 0 {
-            return km
-        }
-        if l.contains("halve") || l.contains("half") { return 21.1 }
-        if l.contains("marathon") { return 42.2 }
-        return nil
-    }
-}
-
-extension PlannedWorkout {
-    /// All the distance in the workout together, or nil when no part has a distance.
-    var distanceKm: Double? {
-        var total = 0.0
-        for step in [warmup, cooldown].compactMap({ $0 }) where step.goal.type == .distance {
-            total += step.goal.value ?? 0
-        }
-        for block in blocks ?? [] {
-            for step in block.steps where step.goal.type == .distance {
-                total += (step.goal.value ?? 0) * Double(block.iterations)
-            }
-        }
-        return total > 0 ? total : nil
-    }
 }
 
 struct PlannedWorkout: Codable, Equatable, Identifiable {

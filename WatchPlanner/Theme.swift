@@ -207,11 +207,6 @@ enum Format {
         }
     }
 
-    /// "22" or "21,1": a distance in km, without a needless ",0".
-    static func km(_ km: Double) -> String {
-        km.formatted(.number.precision(.fractionLength(0...1)).locale(locale))
-    }
-
     /// "26 november"
     static func dayMonth(_ date: Date) -> String {
         dayMonth.string(from: date)
