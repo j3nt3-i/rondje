@@ -518,7 +518,8 @@ struct RouteMap: View {
             }
             // Two states, easy while running. Lit: follows you in 3D, turned to where you go.
             // Tap to look around freely in 2D, north up, from where you are. Tap again to follow.
-            mapButton(followingYou ? "location.north.line.fill" : "location.north.line",
+            // Like Apple Maps: a plain outline arrow while free, the arrow with a line while following.
+            mapButton(followingYou ? "location.north.line.fill" : "location",
                       label: "Volg mij", active: followingYou) {
                 if followingYou {
                     lookAround()
