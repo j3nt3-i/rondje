@@ -237,9 +237,9 @@ struct GoalHero: View {
     var body: some View {
         let style = GoalStyle(event)
         VStack(spacing: 0) {
-            VStack(spacing: 10) {
+            VStack(spacing: 14) {
                 Text(verbatim: event.name)
-                    .font(.system(size: 40, weight: .black).italic())
+                    .font(.system(size: 46, weight: .black).italic())
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
                     .minimumScaleFactor(0.6)
@@ -251,9 +251,9 @@ struct GoalHero: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-            .padding(.bottom, 30)
+            .padding(.horizontal, 8)
+            .padding(.top, 48)
+            .padding(.bottom, 52)
 
             if progress.total > 0 {
                 VStack(alignment: .leading, spacing: 14) {
@@ -274,8 +274,8 @@ struct GoalHero: View {
                     }
                     GoalBar(share: progress.share)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 18)
+                // No side padding: the label, number and bar line up with the workouts below.
+                .padding(.vertical, 22)
                 // Wider than the header, so the band runs from edge to edge of the screen.
                 .background { Color.black.opacity(0.15).padding(.horizontal, -Self.bleed) }
                 .accessibilityElement(children: .ignore)
