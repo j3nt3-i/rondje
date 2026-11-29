@@ -1454,16 +1454,6 @@
         }
       }
     },
-    "Draait mee": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turns with you"
-          }
-        }
-      }
-    },
     "Duurloop": {
       "comment": "Example workout title",
       "localizations": {
@@ -2836,16 +2826,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Any wishes for your plan? For example a long run at the weekend, hills, or never on Wednesday."
-          }
-        }
-      }
-    },
-    "Noorden boven": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "North up"
           }
         }
       }

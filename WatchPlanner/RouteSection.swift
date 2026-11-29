@@ -148,12 +148,13 @@ struct RouteMap: View {
 
     /// Following you, the whole route, or free: where you swiped, zoomed or turned it to.
     enum Mode { case following, whole, free }
-    /// Which way the map points while following: north up, or turned to where you go.
-    enum Heading { case north, turning }
 
-    /// It opens on the whole trail; the location button starts following you.
+    /// It opens on the whole trail; the location button starts following you, turned to where you go.
     @State private var mode: Mode = .whole
-    @State private var heading: Heading = .turning
+    /// Leaving the app and coming back makes MapKit move the map by itself. Such a move is not
+    /// yours, so for a moment after coming back it does not stop following.
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var activeSince = Date.now
     /// 3D: tilted like a sat nav, with you below the middle so you see what comes. 2D: from above.
     @State private var tilted = true
     @State private var position: MapCameraPosition = .automatic
@@ -257,6 +258,10 @@ struct RouteMap: View {
             // Like Google Maps: any swipe, zoom or turn of your own stops following,
             // until you tap the follow button. The moves Rondje makes itself do not count.
             if position.positionedByUser {
+                guard scenePhase == .active, Date.now.timeIntervalSince(activeSince) > 1.5 else {
+                    if mode == .following { fly() }
+                    return
+                }
                 mode = .free
                 flight = nil
                 // A two-finger tilt is a 3D choice too: following keeps it.
@@ -277,6 +282,12 @@ struct RouteMap: View {
             }
         }
         .onChange(of: you?.revision) { newFix() }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            activeSince = .now
+            // Back in the app: carry on following from where the map is.
+            if mode == .following { fly() }
+        }
         .overlay(alignment: .bottomTrailing) {
             if interactive { buttons }
         }
@@ -347,7 +358,7 @@ struct RouteMap: View {
     /// heading; otherwise (your fingers, a fly-in) it uses what the map reports.
     private var arrowFrame: Double {
         guard driving, flight == nil, let marker else { return mapHeading }
-        return heading == .turning ? marker.heading : 0
+        return marker.heading
     }
 
     // MARK: Moving
@@ -419,9 +430,9 @@ struct RouteMap: View {
         withTransaction(quiet) { position = .camera(camera) }
     }
 
-    /// The camera for following you: north up or turned with you, in 2D or 3D.
+    /// The camera for following you: turned to where you go, in 2D or 3D.
     private func camera(for m: Marker) -> MapCamera {
-        let look = heading == .turning ? m.heading : 0
+        let look = m.heading
         let center = tilted ? Self.point(from: m.coordinate, heading: look, metres: Self.lookAhead) : m.coordinate
         return MapCamera(centerCoordinate: center, distance: Self.distance, heading: look,
                          pitch: tilted ? Self.tilt : 0)
@@ -468,13 +479,6 @@ struct RouteMap: View {
 
     // MARK: Buttons
 
-    /// Like Apple Maps: an outline arrow when the map is free, a filled arrow while it follows you
-    /// north up, and the arrow with a line while it also turns with you.
-    private var locationIcon: String {
-        guard followingYou else { return "location" }
-        return heading == .turning ? "location.north.line.fill" : "location.fill"
-    }
-
     // Big and within thumb reach while running. Lit means: this is what the map shows now.
     private var buttons: some View {
         VStack(spacing: 12) {
@@ -500,15 +504,11 @@ struct RouteMap: View {
                 flight = nil
                 withAnimation { position = wholeRoute }
             }
-            // Free: follow you, north up. Following: also turn with you. Turning: back to north up.
-            mapButton(locationIcon, label: "Volg mij", active: followingYou,
-                      value: followingYou ? (heading == .turning ? "Draait mee" : "Noorden boven") : nil) {
-                if !followingYou {
-                    mode = .following
-                    heading = .north
-                } else {
-                    heading = heading == .north ? .turning : .north
-                }
+            // One thing only, so it is easy while running: follow you, turned to where you go.
+            // Lit while it follows; tap again after a swipe to come back to you.
+            mapButton(followingYou ? "location.north.line.fill" : "location.north.line",
+                      label: "Volg mij", active: followingYou) {
+                mode = .following
                 fly()
             }
         }
