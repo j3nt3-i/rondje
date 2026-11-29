@@ -321,21 +321,18 @@ enum GoalStyle {
         }
     }
 
-    /// The bright colour, for text, numbers and the bar. Rondje is dark, so the colour is in the text,
-    /// like Apple Fitness, and the background is a deep version of it.
+    /// The bright colour, for the numbers, the ring and the name on top. Like Apple Fitness:
+    /// the cards stay dark grey and the colour is in what you read.
     var color: Color { Color(red: rgb.0, green: rgb.1, blue: rgb.2) }
-
-    /// A deep version of the colour, for the background of the hero and the cards.
-    var background: Color { Color(red: rgb.0 * 0.24, green: rgb.1 * 0.24, blue: rgb.2 * 0.24) }
 
     private var rgb: (Double, Double, Double) {
         switch self {
-        case .trail: (0.42, 0.90, 0.46)
-        case .short: (0.38, 0.70, 1.00)
-        case .half: (1.00, 0.62, 0.22)
-        case .marathon: (1.00, 0.40, 0.52)
-        case .start: (0.68, 0.60, 1.00)
-        case .fit: (0.24, 0.88, 0.90)
+        case .trail: (0.20, 1.00, 0.45)
+        case .short: (0.10, 0.75, 1.00)
+        case .half: (1.00, 0.60, 0.00)
+        case .marathon: (0.98, 0.07, 0.31) // Fitness pink-red
+        case .start: (0.78, 0.45, 1.00)
+        case .fit: (0.00, 0.95, 0.90)
         case .race: (0.66, 1.00, 0.00) // Rondje's lime
         }
     }
@@ -387,4 +384,32 @@ struct GoalBar: View {
         .frame(height: 6)
         .accessibilityHidden(true)
     }
+}
+
+/// A ring that fills up in the goal's colour, like an Activity ring.
+struct GoalRing: View {
+    let share: Double
+    let color: Color
+    var size: CGFloat = 64
+    var width: CGFloat = 11
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(color.opacity(0.22), lineWidth: width)
+            Circle()
+                .trim(from: 0, to: max(share, 0.001))
+                .stroke(color, style: StrokeStyle(lineWidth: width, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .opacity(share > 0 ? 1 : 0)
+        }
+        .frame(width: size, height: size)
+        .padding(width / 2)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A big number with a small word after it, like "916/550KCAL" in Apple Fitness.
+func bigNumber(_ number: String, _ unit: String, size: CGFloat = 34) -> Text {
+    Text(verbatim: number).font(.system(size: size, weight: .semibold, design: .rounded))
+        + Text(verbatim: unit.uppercased()).font(.system(size: size * 0.55, weight: .semibold, design: .rounded))
 }

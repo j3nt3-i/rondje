@@ -239,7 +239,7 @@ struct GoalHero: View {
         VStack(spacing: 0) {
             VStack(spacing: 14) {
                 Text(verbatim: event.name)
-                    .font(.system(size: 46, weight: .black).italic())
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
                     .foregroundStyle(style.color)
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
@@ -269,8 +269,8 @@ struct GoalHero: View {
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text(verbatim: "\(progress.count) / \(progress.total)")
-                            .font(.system(size: 30, weight: .heavy, design: .rounded))
+                        Text(verbatim: "\(progress.count)/\(progress.total)")
+                            .font(.system(size: 32, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(style.color)
                     }
@@ -290,7 +290,7 @@ struct GoalHero: View {
         .foregroundStyle(.white)
         // The colour runs from edge to edge and up under the status bar, also when you pull the list down.
         .background(alignment: .bottom) {
-            style.background.padding(.horizontal, -Self.bleed).padding(.top, -1200)
+            Theme.card.padding(.horizontal, -Self.bleed).padding(.top, -1200)
         }
     }
 

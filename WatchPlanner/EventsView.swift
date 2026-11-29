@@ -47,12 +47,14 @@ struct EventsView: View {
                 }
 
                 if let (event, workout) = nextWorkout {
-                    Section("Volgende training") {
+                    Section {
                         NavigationLink {
                             WorkoutDetailView(workout: workout, event: event)
                         } label: {
                             nextCard(workout, event: event)
                         }
+                    } header: {
+                        bigHeader("Volgende training")
                     }
                 }
 
@@ -64,14 +66,14 @@ struct EventsView: View {
                         } label: {
                             eventCard(event)
                         }
-                        .listRowBackground(GoalStyle(event).background)
+                        .listRowBackground(Theme.card)
                         .swipeActions(allowsFullSwipe: false) {
                             // Asks first: a whole goal with all its workouts is a lot to lose by accident.
                             Button("Verwijder", systemImage: "trash") { toDelete = event }
                                 .tint(.red)
                         }
                     } header: {
-                        if i == 0 { Text("Doelen") }
+                        if i == 0 { bigHeader("Doelen") }
                     }
                     .listSectionSpacing(.compact)
                 }
@@ -156,55 +158,70 @@ struct EventsView: View {
         .padding(.vertical, 6)
     }
 
+    /// A big white section title, like "Activity Rings" in Apple Fitness.
+    private func bigHeader(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .font(.title2.bold())
+            .foregroundStyle(.white)
+            .textCase(nil)
+            .padding(.leading, -4)
+    }
+
+    /// A goal like a friend in Apple Fitness: its name, big bright numbers and a ring.
     private func eventCard(_ e: TrainingSchedule) -> some View {
         let style = GoalStyle(e)
         let progress = GoalProgress(e, done: health.done, healthConnected: health.asked)
-        let onWatch = e.workouts.filter { planner.onWatchIDs.contains($0.id) }.count
         let race = e.raceDate.flatMap(ScheduleDates.day)
+        let days = race.map { ScheduleDates.calendar.dateComponents([.day], from: ScheduleDates.calendar.startOfDay(for: .now), to: $0).day ?? 0 }
 
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 12) {
-                Image(systemName: style.icon)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(style.color)
-                    .frame(width: 38, height: 38)
-                    .background(style.color.opacity(0.18), in: Circle())
-                Text(verbatim: e.name)
-                    .font(.system(.title3, design: .rounded).weight(.semibold))
-                    .lineLimit(2)
-            }
-            .padding(.bottom, 4)
-            if progress.total > 0 {
-                Text(verbatim: "\(progress.count) / \(progress.total)")
-                    .font(.system(size: 52, weight: .black).italic())
-                    .foregroundStyle(style.color)
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                Text([
-                    progress.fromHealth
-                        ? String(localized: "trainingen gedaan")
-                        : String(localized: "trainingen geweest"),
-                    race.map { "\(Format.shortDay($0)) · \(Format.countdown(to: $0))" },
-                    onWatch > 0 ? String(localized: "\(onWatch) op Watch", comment: "Number of workouts on the Apple Watch") : nil,
-                ].compactMap { $0 }.joined(separator: " · "))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                GoalBar(share: progress.share, color: style.color)
-                    .padding(.top, 8)
-            } else {
-                Text("Nog geen trainingen")
-                    .font(.system(size: 30, weight: .black).italic())
-                    .foregroundStyle(style.color)
-                if let race {
-                    Text("\(Format.shortDay(race)) · \(Format.countdown(to: race))")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+        return HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    Image(systemName: style.icon)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(style.color)
+                        .frame(width: 34, height: 34)
+                        .background(style.color.opacity(0.18), in: Circle())
+                    Text(verbatim: e.name)
+                        .font(.title3)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                VStack(alignment: .leading, spacing: 0) {
+                    if progress.total > 0 {
+                        bigNumber("\(progress.count)/\(progress.total)",
+                                  progress.fromHealth ? String(localized: "trainingen gedaan") : String(localized: "trainingen geweest"))
+                    } else {
+                        Text("Nog geen trainingen").font(.system(size: 24, weight: .semibold, design: .rounded))
+                    }
+                    if let days, days >= 0 {
+                        switch days {
+                        case 0: bigNumber(String(localized: "Vandaag!", comment: "Big on a goal card on race day"), "")
+                        case 1: bigNumber("1", String(localized: "dag te gaan", comment: "After a big 1, like 1 DAY TO GO"))
+                        default: bigNumber("\(days)", String(localized: "dagen te gaan", comment: "After a big number, like 21 DAYS TO GO"))
+                        }
+                    }
+                }
+                .foregroundStyle(style.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            }
+            Spacer(minLength: 0)
+            if progress.total > 0 {
+                GoalRing(share: progress.share, color: style.color)
             }
         }
-        .foregroundStyle(.white)
         .padding(.vertical, 10)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: e.name))
+        .accessibilityValue(Text(verbatim: [
+            progress.total > 0
+                ? (progress.fromHealth
+                    ? String(localized: "\(progress.count) van \(progress.total) trainingen gedaan", comment: "Hero progress, for VoiceOver")
+                    : String(localized: "\(progress.count) van \(progress.total) trainingen geweest", comment: "Hero progress, for VoiceOver"))
+                : String(localized: "Nog geen trainingen"),
+            race.map { "\(Format.day(e.raceDate ?? "")), \(Format.countdown(to: $0))" },
+        ].compactMap { $0 }.joined(separator: ", ")))
     }
 
     private func relativeDay(_ day: String) -> String {
