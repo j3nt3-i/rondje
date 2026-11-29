@@ -1,24 +1,27 @@
 import SwiftUI
 import UIKit
 
-// One event: its workouts grouped by week.
+// Your goal: the next workout, and all workouts grouped by week. It is the app's home screen.
 
 struct EventView: View {
     @State private var eventName: String
+    /// Starts a new goal, which replaces this one once it is made.
+    var onNewGoal: (() -> Void)?
 
-    init(eventName: String) {
+    init(eventName: String, onNewGoal: (() -> Void)? = nil) {
         _eventName = State(initialValue: eventName)
+        self.onNewGoal = onNewGoal
     }
 
     @Environment(ScheduleStore.self) private var store
     @Environment(Planner.self) private var planner
     @Environment(HealthLog.self) private var health
-    @Environment(\.dismiss) private var dismiss
 
     @State private var showAdd = false
     @State private var showEdit = false
     @State private var showEditSchedule = false
     @State private var confirmDelete = false
+    @State private var confirmNew = false
     @State private var message: Message?
     /// True while the hero is under the buttons: they take the goal's colour then.
     @State private var heroOnTop = true
@@ -31,11 +34,19 @@ struct EventView: View {
                 ContentUnavailableView("Doel bestaat niet meer", systemImage: "flag.slash")
             }
         }
-        // The name stands big in the hero; the bar stays empty but the back button still says it.
+        // The name stands big in the hero, so the middle of the bar stays empty. The title still
+        // names the back button on a workout.
         .navigationTitle(eventName)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { Text(verbatim: "") }
+            // A title, not a button: on iOS 26 without the glass that buttons get.
+            if #available(iOS 26, *) {
+                ToolbarItem(placement: .topBarLeading) { yourGoal }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarLeading) { yourGoal }
+            }
         }
         .alert(item: $message) { m in Alert(title: Text(m.title), message: Text(m.text)) }
     }
@@ -49,6 +60,18 @@ struct EventView: View {
                     .textCase(nil)
                     .listRowInsets(EdgeInsets())
                     .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 110 } action: { heroOnTop = $0 }
+            }
+            if let workout = nextWorkout(event) {
+                Section("Volgende training") {
+                    NavigationLink {
+                        WorkoutDetailView(workout: workout, event: event)
+                    } label: {
+                        nextCard(workout, event: event)
+                    }
+                }
+            }
+            if health.canAsk {
+                healthCard
             }
             if event.workouts.isEmpty {
                 VStack(spacing: 14) {
@@ -121,6 +144,9 @@ struct EventView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
+                    if onNewGoal != nil {
+                        Button("Nieuw doel", systemImage: "flag") { confirmNew = true }
+                    }
                     Button("Zet alles op Watch", systemImage: "applewatch") {
                         Task { await planner.put(event.workouts, time: event.defaultTime, title: String(localized: "\(event.name) toegevoegd", comment: "Alert title, the goal name"), events: store.events) }
                     }
@@ -169,6 +195,87 @@ struct EventView: View {
         } message: {
             Text("Alle trainingen van dit doel gaan weg, ook van je Watch.")
         }
+        .alert("Nieuw doel beginnen?", isPresented: $confirmNew) {
+            Button("Begin") { onNewGoal?() }
+            Button("Annuleer", role: .cancel) {}
+        } message: {
+            Text("Rondje traint voor één doel tegelijk. Maak je het nieuwe doel, dan gaat \(event.name) weg, met al zijn trainingen, ook van je Watch.", comment: "The current goal's name")
+        }
+    }
+
+    private var yourGoal: some View {
+        Text("Je doel")
+            .font(.title3.bold())
+            .foregroundStyle(.white)
+            .fixedSize()
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: - Next workout
+
+    /// The first workout that is not behind you and that you did not run yet.
+    private func nextWorkout(_ event: TrainingSchedule) -> PlannedWorkout? {
+        event.workouts
+            .filter { !ScheduleDates.isPast($0.date) && health.done[$0.id] == nil }
+            .min { $0.date < $1.date }
+    }
+
+    private func nextCard(_ w: PlannedWorkout, event: TrainingSchedule) -> some View {
+        let kind = WorkoutKind(w, scheduleName: event.name, raceDate: event.raceDate)
+        return HStack(spacing: 14) {
+            KindIcon(kind: kind, size: 56)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(relativeDay(w.date))
+                    .font(.subheadline.bold())
+                    .foregroundStyle(kind.color)
+                Text(w.name)
+                    .font(.system(size: 22, weight: .bold))
+                Text(WorkoutText.text(for: w, zones: false, separator: " · "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func relativeDay(_ day: String) -> String {
+        guard let date = ScheduleDates.day(day) else { return day }
+        let cal = ScheduleDates.calendar
+        if cal.isDateInToday(date) { return String(localized: "Vandaag") }
+        if cal.isDateInTomorrow(date) { return String(localized: "Morgen") }
+        return Format.shortDay(date)
+    }
+
+    /// Asks once to link Apple Health, so workouts tick themselves off.
+    private var healthCard: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Vink je trainingen vanzelf af", systemImage: "checkmark.circle.fill")
+                    .font(.headline)
+                Text("Rondje kijkt in Apple Health welke loopjes je hebt gedaan. Rondje leest alleen en slaat niets op.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                HStack(spacing: 16) {
+                    Button {
+                        Task { await health.connect() }
+                    } label: {
+                        Text("Koppel Apple Health")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .background(Theme.accent, in: Capsule())
+                    }
+                    .buttonStyle(.borderless)
+                    Button("Niet nu") { withAnimation { health.declined = true } }
+                        .font(.subheadline)
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, 6)
+        }
     }
 
     // MARK: - Week header
@@ -202,8 +309,8 @@ struct EventView: View {
     private func deleteEvent(_ event: TrainingSchedule) {
         do {
             try store.deleteEvent(named: event.name)
+            // The home screen then shows the welcome screen, to start a new goal.
             Task { await planner.remove(event.workouts, time: event.defaultTime, events: store.events) }
-            dismiss()
         } catch {
             message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
         }

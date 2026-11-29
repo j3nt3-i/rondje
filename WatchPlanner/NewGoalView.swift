@@ -1920,11 +1920,23 @@ struct NewGoalView: View {
         if method != .later, case .success(let e) = result { workouts = e.workouts }
         let goal = TrainingSchedule(name: goalName, defaultTime: "07:00", workouts: workouts,
                                     raceDate: hasDate ? dayString(bigDay) : nil)
+        // One goal at a time: the new one replaces what was there, also on the Watch.
+        let old = store.events
         do {
             try store.upsert(goal)
+            for e in old where e.name != goal.name { try store.deleteEvent(named: e.name) }
         } catch {
             saveError = error.localizedDescription
             return
+        }
+        let newIDs = Set(workouts.map(\.id))
+        let gone = old.flatMap { e in e.workouts.filter { !newIDs.contains($0.id) }.map { (e.defaultTime, $0) } }
+        if !gone.isEmpty {
+            Task {
+                for (time, ws) in Dictionary(grouping: gone, by: \.0) {
+                    await planner.remove(ws.map(\.1), time: time, events: store.events)
+                }
+            }
         }
         // New workouts always go to the Watch right away.
         if !workouts.isEmpty {

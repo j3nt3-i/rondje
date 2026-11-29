@@ -1415,16 +1415,6 @@
         }
       }
     },
-    "Doel": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Goal"
-          }
-        }
-      }
-    },
     "Doel bestaat niet meer": {
       "localizations": {
         "en": {
@@ -1441,16 +1431,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edit goal"
-          }
-        }
-      }
-    },
-    "Doelen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Goals"
           }
         }
       }
@@ -4281,17 +4261,6 @@
         }
       }
     },
-    "%lld op Watch": {
-      "comment": "Number of workouts on the Apple Watch",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld on Watch"
-          }
-        }
-      }
-    },
     "Trainingen gedaan: %lld van %lld": {
       "comment": "Small above the progress bar",
       "localizations": {
@@ -4452,6 +4421,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rename"
+          }
+        }
+      }
+    },
+    "Begin": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "Je doel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your goal"
+          }
+        }
+      }
+    },
+    "Nieuw doel beginnen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a new goal?"
+          }
+        }
+      }
+    },
+    "Rondje traint voor één doel tegelijk. Maak je het nieuwe doel, dan gaat %@ weg, met al zijn trainingen, ook van je Watch.": {
+      "comment": "The current goal's name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje trains for one goal at a time. Once you make the new goal, %@ goes, with all its workouts, also from your Watch."
           }
         }
       }
