@@ -179,30 +179,26 @@ struct EventsView: View {
         ].compactMap { $0 }.joined(separator: " · ")
 
         return VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: style.icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(style.color)
-                .frame(width: 34, height: 34)
-                .background(style.color.opacity(0.18), in: Circle())
-                .padding(.bottom, 4)
-            if let km = e.eventKm {
-                // Like a race bib: the name, and how far big in the goal's colour.
+            HStack(spacing: 12) {
+                Image(systemName: style.icon)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(style.color)
+                    .frame(width: 34, height: 34)
+                    .background(style.color.opacity(0.18), in: Circle())
                 Text(verbatim: e.name)
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(size: 20, weight: .bold))
+                    // Without a distance, the name is the big thing, so it takes the colour.
+                    .foregroundStyle(e.eventKm == nil ? style.color : .primary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                (Text(verbatim: Format.km(km)).font(.system(size: 56, weight: .bold))
-                    + Text(verbatim: " km").font(.system(size: 28, weight: .bold)))
+            }
+            if let km = e.eventKm {
+                // Like a race bib: how far, big in the goal's colour.
+                (Text(verbatim: Format.km(km)).font(.system(size: 72, weight: .bold))
+                    + Text(verbatim: " km").font(.system(size: 32, weight: .bold)))
                     .foregroundStyle(style.color)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-            } else {
-                Text(verbatim: e.name)
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundStyle(style.color)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             if !line.isEmpty {
                 Text(verbatim: line)
