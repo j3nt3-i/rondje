@@ -63,6 +63,16 @@ Install:
 xcrun devicectl device install app --device PHONE_ID build/Build/Products/Debug-iphoneos/WatchPlanner.app
 ```
 
+## Rondje on the Watch
+
+The iPhone app carries a small Watch app (target `RondjeWatch`, sources in `WatchApp/`). It only shows a route: the route of your next workout that has one, on a map with you as a white arrow. It follows you and turns with your running direction; the crown zooms, a drag lets you look around, and the two buttons show the whole route or follow you again. You run in Apple's Workout app as usual and open Rondje on the Watch to see the way. The iPhone sends the route over by itself whenever your plan changes; the Watch keeps the last one, so it also works without the iPhone nearby. Your location is only shown, never stored.
+
+To install it on a real Watch once:
+
+1. In Xcode: Settings > Accounts, sign in with your Apple ID. The command line cannot make the Watch app's signing profile without it.
+2. Keep the Watch paired, unlocked and near the Mac and iPhone. In Xcode, Window > Devices and Simulators should list it. Turn on Developer Mode on the Watch (Settings > Privacy & Security > Developer Mode); it restarts.
+3. Build and install the iPhone app as above. The Watch app comes with it; if it does not show up, install it in the Watch app on the iPhone, under Rondje.
+
 ## First install on the phone
 
 1. Instellingen > Privacy en beveiliging > Ontwikkelaarsmodus aan (phone restarts).

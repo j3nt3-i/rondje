@@ -4435,16 +4435,6 @@
         }
       }
     },
-    "Je doel": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your goal"
-          }
-        }
-      }
-    },
     "Nieuw doel beginnen?": {
       "localizations": {
         "en": {
@@ -4462,6 +4452,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rondje trains for one goal at a time. Once you make the new goal, %@ goes, with all its workouts, also from your Watch."
+          }
+        }
+      }
+    },
+    "Je plan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan"
           }
         }
       }

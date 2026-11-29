@@ -1,0 +1,151 @@
+import CoreLocation
+import MapKit
+import SwiftUI
+
+/// The route on a map, with you on it. It follows you and turns to where you run; one button shows
+/// the whole route. Turn the crown to zoom, also while it follows you; drag to look around.
+struct RouteWatchView: View {
+    @Environment(RouteReceiver.self) private var receiver
+    @State private var position: MapCameraPosition = .automatic
+    @State private var you = WatchLocation()
+    @State private var following = true
+    /// How far away the camera is while following; the crown changes it.
+    @State private var distance: Double = 700
+    /// Which way the map points while following: where you run, kept while you stand still.
+    @State private var heading: Double = 0
+    /// Which way the map points now, as MapKit reports it, to turn your arrow right.
+    @State private var mapHeading: Double = 0
+
+    var body: some View {
+        NavigationStack {
+            if let route = receiver.route {
+                map(route)
+                    .navigationTitle(Text(verbatim: route.title))
+                    .navigationBarTitleDisplayMode(.inline)
+            } else {
+                ScrollView {
+                    VStack(spacing: 8) {
+                        Image(systemName: "map")
+                            .font(.title2)
+                            .foregroundStyle(WatchTheme.lime)
+                        Text("Geen route")
+                            .font(.headline)
+                        Text("Voeg op je iPhone een GPX-route toe aan een training. De route van je volgende training staat dan hier.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .navigationTitle("Rondje")
+            }
+        }
+        // Shown only, never stored: your location is used on this screen and nowhere else.
+        .onAppear { you.start() }
+        .onDisappear { you.stop() }
+    }
+
+    private func map(_ route: RouteReceiver.Route) -> some View {
+        Map(position: $position) {
+            MapPolyline(coordinates: route.coordinates)
+                .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
+            MapPolyline(coordinates: route.coordinates)
+                .stroke(WatchTheme.lime, style: StrokeStyle(lineWidth: 4.5, lineCap: .round, lineJoin: .round))
+            if let start = route.coordinates.first {
+                Annotation("Start", coordinate: start) {
+                    Circle()
+                        .fill(.white)
+                        .frame(width: 10, height: 10)
+                        .overlay(Circle().stroke(.black, lineWidth: 2.5))
+                }
+                .annotationTitles(.hidden)
+            }
+            // You: a white arrow, clear on the lime route, pointing where you run.
+            if let here = you.location {
+                Annotation("", coordinate: here.coordinate, anchor: .center) {
+                    Image(systemName: "location.north.fill")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black, radius: 0, x: 1, y: 1)
+                        .shadow(color: .black, radius: 0, x: -1, y: -1)
+                        .shadow(color: .black, radius: 0, x: 1, y: -1)
+                        .shadow(color: .black, radius: 0, x: -1, y: 1)
+                        .rotationEffect(.degrees(heading - mapHeading))
+                        .accessibilityLabel(Text("Jij"))
+                }
+                .annotationTitles(.hidden)
+            }
+        }
+        .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
+        .mapControls {}
+        .onAppear { follow(route) }
+        .onChange(of: route) { _, new in follow(new) }
+        .onChange(of: you.location) {
+            if let here = you.location, here.course >= 0, here.speed > 1 { heading = here.course }
+            if following { moveToYou(animated: true) }
+        }
+        .onMapCameraChange(frequency: .continuous) { context in mapHeading = context.camera.heading }
+        .onMapCameraChange(frequency: .onEnd) { context in
+            guard position.positionedByUser, following else { return }
+            // The crown only zooms: keep following at the new distance. A drag away from you stops it.
+            if let here = you.location,
+               CLLocation(latitude: context.camera.centerCoordinate.latitude,
+                          longitude: context.camera.centerCoordinate.longitude).distance(from: here) < 60 {
+                distance = context.camera.distance
+                moveToYou(animated: false)
+            } else {
+                following = false
+            }
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .bottomBar) {
+                Button {
+                    following = false
+                    withAnimation { position = .rect(Self.rect(route.coordinates)) }
+                } label: {
+                    Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                        .foregroundStyle(.black)
+                }
+                .accessibilityLabel(Text("Hele route"))
+                Spacer()
+                Button {
+                    follow(route)
+                } label: {
+                    Image(systemName: following ? "location.north.line.fill" : "location")
+                        .foregroundStyle(.black)
+                }
+                .accessibilityLabel(Text("Volg mij"))
+                .accessibilityAddTraits(following ? .isSelected : [])
+            }
+        }
+    }
+
+    /// Follows you, turned to where you run. Until your location is known, it shows the whole route.
+    private func follow(_ route: RouteReceiver.Route) {
+        following = true
+        if you.location == nil {
+            withAnimation { position = .rect(Self.rect(route.coordinates)) }
+        } else {
+            moveToYou(animated: true)
+        }
+    }
+
+    private func moveToYou(animated: Bool) {
+        guard let here = you.location else { return }
+        let camera = MapCamera(centerCoordinate: here.coordinate, distance: distance, heading: heading, pitch: 0)
+        if animated {
+            withAnimation(.linear(duration: 0.8)) { position = .camera(camera) }
+        } else {
+            position = .camera(camera)
+        }
+    }
+
+    /// The route with some room around it.
+    static func rect(_ coords: [CLLocationCoordinate2D]) -> MKMapRect {
+        let points = coords.map(MKMapPoint.init)
+        guard let first = points.first else { return .world }
+        var r = MKMapRect(origin: first, size: MKMapSize(width: 0, height: 0))
+        for p in points.dropFirst() { r = r.union(MKMapRect(origin: p, size: MKMapSize(width: 0, height: 0))) }
+        let pad = max(r.size.width, r.size.height) * 0.12 + 100
+        return r.insetBy(dx: -pad, dy: -pad)
+    }
+}

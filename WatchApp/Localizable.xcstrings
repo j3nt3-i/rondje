@@ -1,0 +1,66 @@
+{
+  "sourceLanguage": "nl",
+  "strings": {
+    "Geen route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No route"
+          }
+        }
+      }
+    },
+    "Hele route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole route"
+          }
+        }
+      }
+    },
+    "Jij": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        }
+      }
+    },
+    "Rondje": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje"
+          }
+        }
+      }
+    },
+    "Voeg op je iPhone een GPX-route toe aan een training. De route van je volgende training staat dan hier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a GPX route to a workout on your iPhone. The route of your next workout then shows here."
+          }
+        }
+      }
+    },
+    "Volg mij": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow me"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

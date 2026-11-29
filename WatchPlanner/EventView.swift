@@ -42,10 +42,10 @@ struct EventView: View {
             ToolbarItem(placement: .principal) { Text(verbatim: "") }
             // A title, not a button: on iOS 26 without the glass that buttons get.
             if #available(iOS 26, *) {
-                ToolbarItem(placement: .topBarLeading) { yourGoal }
+                ToolbarItem(placement: .topBarLeading) { yourPlan }
                     .sharedBackgroundVisibility(.hidden)
             } else {
-                ToolbarItem(placement: .topBarLeading) { yourGoal }
+                ToolbarItem(placement: .topBarLeading) { yourPlan }
             }
         }
         .alert(item: $message) { m in Alert(title: Text(m.title), message: Text(m.text)) }
@@ -203,8 +203,8 @@ struct EventView: View {
         }
     }
 
-    private var yourGoal: some View {
-        Text("Je doel")
+    private var yourPlan: some View {
+        Text("Je plan")
             .font(.title3.bold())
             .foregroundStyle(.white)
             .fixedSize()
