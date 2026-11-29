@@ -65,7 +65,7 @@ xcrun devicectl device install app --device PHONE_ID build/Build/Products/Debug-
 
 ## Rondje on the Watch
 
-The iPhone app carries a small Watch app (target `RondjeWatch`, sources in `WatchApp/`). It only shows a route: the route of your next workout that has one, on a map with you as a white arrow. It follows you and turns with your running direction; the crown zooms, a drag lets you look around, and the two buttons show the whole route or follow you again. You run in Apple's Workout app as usual and open Rondje on the Watch to see the way. The iPhone sends the route over by itself whenever your plan changes; the Watch keeps the last one, so it also works without the iPhone nearby. Your location is only shown, never stored.
+The iPhone app carries a small Watch app (target `RondjeWatch`, sources in `WatchApp/`). It only shows a route: the route of your next workout that has one, on a map with you as a white arrow. It follows you, looking ahead at a slant like 3D on the iPhone and turned to your running direction; the whole route is flat from above. The crown zooms, a drag lets you look around, and the two buttons show the whole route or follow you again. You run in Apple's Workout app as usual and open Rondje on the Watch to see the way. Which route: the first workout from today on that has a GPX route and that Apple Health does not show as done yet. The iPhone sends it over by itself whenever your plan or your runs change; the Watch keeps the last one, so it also works without the iPhone nearby. Your location is only shown, never stored.
 
 To install it on a real Watch once:
 

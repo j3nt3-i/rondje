@@ -2,8 +2,9 @@ import CoreLocation
 import MapKit
 import SwiftUI
 
-/// The route on a map, with you on it. It follows you and turns to where you run; one button shows
-/// the whole route. Turn the crown to zoom, also while it follows you; drag to look around.
+/// The route on a map, with you on it. While it follows you it looks ahead at a slant, like 3D on the
+/// iPhone, turned to where you run; the whole route is flat from above. Turn the crown to zoom, also
+/// while it follows you; drag to look around.
 struct RouteWatchView: View {
     @Environment(RouteReceiver.self) private var receiver
     @State private var position: MapCameraPosition = .automatic
@@ -87,14 +88,18 @@ struct RouteWatchView: View {
         .onMapCameraChange(frequency: .onEnd) { context in
             guard position.positionedByUser, following else { return }
             // The crown only zooms: keep following at the new distance. A drag away from you stops it.
-            if let here = you.location,
-               CLLocation(latitude: context.camera.centerCoordinate.latitude,
-                          longitude: context.camera.centerCoordinate.longitude).distance(from: here) < 60 {
-                distance = context.camera.distance
-                moveToYou(animated: false)
-            } else {
-                following = false
+            let center = CLLocation(latitude: context.camera.centerCoordinate.latitude,
+                                    longitude: context.camera.centerCoordinate.longitude)
+            if let here = you.location {
+                let expected = Self.ahead(of: here.coordinate, heading: heading, metres: lookAhead)
+                if center.distance(from: CLLocation(latitude: expected.latitude, longitude: expected.longitude))
+                    < max(60, distance * 0.2) {
+                    distance = context.camera.distance
+                    moveToYou(animated: false)
+                    return
+                }
             }
+            following = false
         }
         .toolbar {
             ToolbarItemGroup(placement: .bottomBar) {
@@ -129,14 +134,27 @@ struct RouteWatchView: View {
         }
     }
 
+    /// Tilt while following, in degrees from straight down.
+    private static let tilt: Double = 50
+    /// How far ahead of you the middle of the screen is while tilted, so you see what comes.
+    private var lookAhead: Double { distance * 0.12 }
+
     private func moveToYou(animated: Bool) {
         guard let here = you.location else { return }
-        let camera = MapCamera(centerCoordinate: here.coordinate, distance: distance, heading: heading, pitch: 0)
+        let center = Self.ahead(of: here.coordinate, heading: heading, metres: lookAhead)
+        let camera = MapCamera(centerCoordinate: center, distance: distance, heading: heading, pitch: Self.tilt)
         if animated {
             withAnimation(.linear(duration: 0.8)) { position = .camera(camera) }
         } else {
             position = .camera(camera)
         }
+    }
+
+    /// The point some metres away in a direction. Fine for the short distances on a run.
+    static func ahead(of c: CLLocationCoordinate2D, heading: Double, metres: Double) -> CLLocationCoordinate2D {
+        let rad = heading * .pi / 180
+        return CLLocationCoordinate2D(latitude: c.latitude + cos(rad) * metres / 111_320,
+                                      longitude: c.longitude + sin(rad) * metres / (111_320 * cos(c.latitude * .pi / 180)))
     }
 
     /// The route with some room around it.
