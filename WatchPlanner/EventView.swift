@@ -237,28 +237,42 @@ struct GoalHero: View {
     var body: some View {
         let style = GoalStyle(event)
         VStack(spacing: 0) {
-            VStack(spacing: 14) {
-                Text(verbatim: event.name)
-                    .font(.system(size: 42, weight: .bold))
-                    .foregroundStyle(style.color)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.6)
-                    .accessibilityAddTraits(.isHeader)
+            // The same as the goal's card on the home screen: icon and name, the distance big below.
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    Image(systemName: style.icon)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(style.color)
+                        .frame(width: 40, height: 40)
+                        .background(style.color.opacity(0.18), in: Circle())
+                        .accessibilityHidden(true)
+                    Text(verbatim: event.name)
+                        .font(.system(size: event.eventKm == nil ? 30 : 24, weight: .bold))
+                        // Without a distance, the name is the big thing, so it takes the colour.
+                        .foregroundStyle(event.eventKm == nil ? style.color : .white)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.7)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 if let km = event.eventKm {
-                    (Text(verbatim: Format.km(km)).font(.system(size: 34, weight: .bold))
-                        + Text(verbatim: " km").font(.system(size: 20, weight: .bold)))
+                    (Text(verbatim: Format.km(km)).font(.system(size: 88, weight: .bold))
+                        + Text(verbatim: " km").font(.system(size: 38, weight: .bold)))
+                        .foregroundStyle(style.color)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
                 if let raceDay = event.raceDate.flatMap(ScheduleDates.day) {
                     Label("\(Format.shortDay(raceDay)) · \(Format.countdown(to: raceDay))", systemImage: "flag.checkered")
                         .font(.subheadline.bold())
+                        .foregroundStyle(.secondary)
                         .accessibilityLabel(Text("De grote dag: \(Format.day(event.raceDate ?? "")), \(Format.countdown(to: raceDay))", comment: "Hero, for VoiceOver: the race date and the countdown"))
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 8)
-            .padding(.top, 48)
-            .padding(.bottom, 52)
+            // No side padding: it lines up with the bar and the workouts below.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 36)
+            .padding(.bottom, 36)
 
             if progress.total > 0 {
                 VStack(alignment: .leading, spacing: 8) {
