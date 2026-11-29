@@ -61,11 +61,18 @@ struct EventsView: View {
                 // One card per goal, in the goal's colour, like the top of the goal itself.
                 ForEach(Array(store.events.enumerated()), id: \.element.name) { i, event in
                     Section {
-                        NavigationLink {
-                            EventView(eventName: event.name)
-                        } label: {
+                        // The card fills the whole row, so its bottom strip reaches the edges. The link
+                        // sits invisible behind it: a tap anywhere on the row opens the goal.
+                        ZStack {
+                            NavigationLink {
+                                EventView(eventName: event.name)
+                            } label: {
+                                EmptyView()
+                            }
+                            .opacity(0)
                             eventCard(event)
                         }
+                        .listRowInsets(EdgeInsets())
                         .listRowBackground(Theme.card)
                         .swipeActions(allowsFullSwipe: false) {
                             // Asks first: a whole goal with all its workouts is a lot to lose by accident.
@@ -179,38 +186,55 @@ struct EventsView: View {
             onWatch > 0 ? String(localized: "\(onWatch) op Watch", comment: "Number of workouts on the Apple Watch") : nil,
         ].compactMap { $0 }.joined(separator: " · ")
 
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 12) {
-                Image(systemName: style.icon)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(style.color)
-                    .frame(width: 34, height: 34)
-                    .background(style.color.opacity(0.18), in: Circle())
-                Text(verbatim: e.name)
-                    .font(.system(size: 22, weight: .bold))
-                    .foregroundStyle(style.color)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
+        return VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 12) {
+                    Image(systemName: style.icon)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(style.color)
+                        .frame(width: 34, height: 34)
+                        .background(style.color.opacity(0.18), in: Circle())
+                    Text(verbatim: e.name)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(style.color)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                if !line.isEmpty {
+                    Text(verbatim: line)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                if progress.total == 0 {
+                    Text("Nog geen trainingen")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 4)
+                }
             }
-            if !line.isEmpty {
-                Text(verbatim: line)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+
+            // How far along you are, in a darker strip at the bottom, like at the top of the goal.
             if progress.total > 0 {
-                VStack(spacing: 6) {
+                VStack(spacing: 8) {
                     progress.counts
                     GoalBar(share: progress.share, color: style.color)
                 }
-                .padding(.top, 10)
-            } else {
-                Text("Nog geen trainingen")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 10)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                .background(.black.opacity(0.3))
             }
         }
-        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 
     private func relativeDay(_ day: String) -> String {
