@@ -233,6 +233,13 @@ struct EventView: View {
 struct GoalHero: View {
     let event: TrainingSchedule
     let progress: GoalProgress
+    /// How far the header sits from the screen edges, so the colour can run exactly to them
+    /// and its rounded bottom corners land on screen.
+    @State private var margin: CGFloat = 20
+
+    private var bottom: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32, style: .continuous)
+    }
 
     var body: some View {
         let style = GoalStyle(event)
@@ -270,7 +277,7 @@ struct GoalHero: View {
                 // No side padding: the counts and bar line up with the workouts below.
                 .padding(.vertical, 20)
                 // Wider than the header, so the band runs from edge to edge of the screen.
-                .background { Color.black.opacity(0.3).padding(.horizontal, -Self.bleed) }
+                .background { bottom.fill(.black.opacity(0.3)).padding(.horizontal, -margin) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Je voortgang"))
                 .accessibilityValue(progress.fromHealth
@@ -281,10 +288,8 @@ struct GoalHero: View {
         .foregroundStyle(.white)
         // The colour runs from edge to edge and up under the status bar, also when you pull the list down.
         .background(alignment: .bottom) {
-            Theme.card.padding(.horizontal, -Self.bleed).padding(.top, -1200)
+            bottom.fill(Theme.card).padding(.horizontal, -margin).padding(.top, -1200)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { margin = max(0, $0) }
     }
-
-    /// How far the colour reaches past the header on each side, to the screen edges.
-    private static let bleed: CGFloat = 60
 }
