@@ -20,6 +20,8 @@ struct EventView: View {
     @State private var showEditSchedule = false
     @State private var confirmDelete = false
     @State private var message: Message?
+    /// True while the hero is under the buttons: they turn white then, to stand out on its colour.
+    @State private var heroOnTop = true
 
     var body: some View {
         Group {
@@ -40,10 +42,14 @@ struct EventView: View {
 
     private func content(_ event: TrainingSchedule) -> some View {
         List {
-            GoalHero(event: event, done: event.workouts.filter { health.done[$0.id] != nil }.count,
-                     healthConnected: health.asked)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+            // A header, not a row: rows get rounded corners, a header can run to the screen edges.
+            Section {
+            } header: {
+                GoalHero(event: event, progress: GoalProgress(event, done: health.done, healthConnected: health.asked))
+                    .textCase(nil)
+                    .listRowInsets(EdgeInsets())
+                    .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 110 } action: { heroOnTop = $0 }
+            }
             if event.workouts.isEmpty {
                 VStack(spacing: 14) {
                     Image(systemName: "list.bullet.rectangle")
@@ -140,6 +146,9 @@ struct EventView: View {
                 Button("Training toevoegen", systemImage: "plus") { showAdd = true }
             }
         }
+        // White on the goal's colour while the hero is behind the bar; lime on black once it scrolled away.
+        .tint(heroOnTop ? .white : Theme.accent)
+
         .sheet(isPresented: $showEditSchedule) {
             EditScheduleView(event: event)
         }
@@ -220,21 +229,13 @@ struct EventView: View {
 
 // MARK: - Hero
 
-/// The top of a goal: its name big, the big day, and how far along you are.
+/// The top of a goal, in its own colour: its name big, the big day, and how far along you are.
 struct GoalHero: View {
     let event: TrainingSchedule
-    /// Workouts Apple Health saw you do.
-    let done: Int
-    let healthConnected: Bool
-
-    private var total: Int { event.workouts.count }
-    /// With Health: what you did. Without: what is behind you, so the bar still moves.
-    private var count: Int {
-        healthConnected ? done : event.workouts.filter { ScheduleDates.isPast($0.date) }.count
-    }
-    private var share: Double { total == 0 ? 0 : min(1, Double(count) / Double(total)) }
+    let progress: GoalProgress
 
     var body: some View {
+        let style = GoalStyle(event)
         VStack(spacing: 0) {
             VStack(spacing: 10) {
                 Text(verbatim: event.name)
@@ -251,49 +252,46 @@ struct GoalHero: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 20)
-            .padding(.top, 36)
+            .padding(.top, 20)
             .padding(.bottom, 30)
 
-            if total > 0 {
+            if progress.total > 0 {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .firstTextBaseline) {
+                    HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Je voortgang")
                                 .font(.caption.bold())
                                 .textCase(.uppercase)
                                 .tracking(0.6)
-                            (healthConnected ? Text("trainingen gedaan") : Text("trainingen geweest"))
+                            progress.label
                                 .font(.caption)
-                                .opacity(0.65)
+                                .opacity(0.75)
                         }
                         Spacer()
-                        Text(verbatim: "\(count) / \(total)")
+                        Text(verbatim: "\(progress.count) / \(progress.total)")
                             .font(.system(size: 30, weight: .heavy, design: .rounded))
                             .monospacedDigit()
                     }
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(.black.opacity(0.18))
-                            Capsule().fill(.black)
-                                .frame(width: max(share > 0 ? 6 : 0, geo.size.width * share))
-                        }
-                    }
-                    .frame(height: 6)
-                    .accessibilityHidden(true)
+                    GoalBar(share: progress.share)
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 18)
-                .background(.black.opacity(0.1))
+                // Wider than the header, so the band runs from edge to edge of the screen.
+                .background { Color.black.opacity(0.15).padding(.horizontal, -Self.bleed) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Je voortgang"))
-                .accessibilityValue(healthConnected
-                    ? Text("\(count) van \(total) trainingen gedaan", comment: "Hero progress, for VoiceOver")
-                    : Text("\(count) van \(total) trainingen geweest", comment: "Hero progress, for VoiceOver"))
+                .accessibilityValue(progress.fromHealth
+                    ? Text("\(progress.count) van \(progress.total) trainingen gedaan", comment: "Hero progress, for VoiceOver")
+                    : Text("\(progress.count) van \(progress.total) trainingen geweest", comment: "Hero progress, for VoiceOver"))
             }
         }
-        .foregroundStyle(.black)
-        .background(Theme.accent)
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .padding(.vertical, 4)
+        .foregroundStyle(.white)
+        // The colour runs from edge to edge and up under the status bar, also when you pull the list down.
+        .background(alignment: .bottom) {
+            style.color.padding(.horizontal, -Self.bleed).padding(.top, -1200)
+        }
     }
+
+    /// How far the colour reaches past the header on each side, to the screen edges.
+    private static let bleed: CGFloat = 60
 }

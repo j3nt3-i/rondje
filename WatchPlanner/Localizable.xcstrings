@@ -479,17 +479,6 @@
         }
       }
     },
-    "%lld gedaan": {
-      "comment": "Number of workouts you ran",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld done"
-          }
-        }
-      }
-    },
     "%lld gelezen met Apple Intelligence. Check even of ze kloppen.": {
       "localizations": {
         "en": {

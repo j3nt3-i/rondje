@@ -293,3 +293,91 @@ extension PlannedWorkout {
         return rest.prefix(1).uppercased() + rest.dropFirst()
     }
 }
+
+// MARK: - Goal style
+
+/// The kind of goal, read from its name, for its colour and icon. Rondje does not store it,
+/// so a goal you rename gets the colour of its new name.
+enum GoalStyle {
+    case trail, short, half, marathon, start, fit, race
+
+    init(_ event: TrainingSchedule) {
+        let n = event.name.lowercased()
+        func has(_ words: String...) -> Bool { words.contains { n.contains($0) } }
+        if has("trail") {
+            self = .trail
+        } else if has("halve", "half", "21") {
+            self = .half
+        } else if has("marathon", "42") {
+            self = .marathon
+        } else if has("begin", "start") {
+            self = .start
+        } else if has("fit") {
+            self = .fit
+        } else if has("5 km", "5k", "10 km", "10k", "5 k", "10 k") {
+            self = .short
+        } else {
+            self = .race
+        }
+    }
+
+    /// Deep enough for white text, and for the white clock when it runs under the status bar.
+    var color: Color {
+        switch self {
+        case .trail: Color(red: 0.16, green: 0.55, blue: 0.30)
+        case .short: Color(red: 0.20, green: 0.45, blue: 0.92)
+        case .half: Color(red: 0.90, green: 0.40, blue: 0.10)
+        case .marathon: Color(red: 0.84, green: 0.18, blue: 0.33)
+        case .start: Color(red: 0.45, green: 0.36, blue: 0.90)
+        case .fit: Color(red: 0.05, green: 0.55, blue: 0.60)
+        case .race: Color(red: 0.36, green: 0.40, blue: 0.48)
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .trail: "mountain.2.fill"
+        case .short: "figure.run"
+        case .half: "medal.fill"
+        case .marathon: "trophy.fill"
+        case .start: "sparkles"
+        case .fit: "heart.fill"
+        case .race: "flag.checkered"
+        }
+    }
+}
+
+/// How far along a goal is: with Apple Health what you did, without it what is behind you.
+struct GoalProgress {
+    let count: Int
+    let total: Int
+    let fromHealth: Bool
+
+    init(_ event: TrainingSchedule, done: [String: DoneRun], healthConnected: Bool) {
+        total = event.workouts.count
+        fromHealth = healthConnected
+        count = healthConnected
+            ? event.workouts.filter { done[$0.id] != nil }.count
+            : event.workouts.filter { ScheduleDates.isPast($0.date) }.count
+    }
+
+    var share: Double { total == 0 ? 0 : min(1, Double(count) / Double(total)) }
+    var label: Text { fromHealth ? Text("trainingen gedaan") : Text("trainingen geweest") }
+}
+
+/// A thin bar that fills up, white on a coloured card.
+struct GoalBar: View {
+    let share: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.25))
+                Capsule().fill(.white)
+                    .frame(width: max(share > 0 ? 6 : 0, geo.size.width * share))
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
+    }
+}
