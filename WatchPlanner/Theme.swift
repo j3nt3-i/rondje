@@ -365,19 +365,18 @@ struct GoalProgress {
 
     var share: Double { total == 0 ? 0 : min(1, Double(count) / Double(total)) }
 
-    /// Small, above the bar: "3 gedaan" on the left and "12 totaal" on the right.
+    /// Small, above the bar: "Trainingen gedaan: 2 van 8".
     var counts: some View {
-        HStack {
+        Group {
             if fromHealth {
-                Text("\(count) gedaan", comment: "Small above the progress bar: workouts done")
+                Text("Trainingen gedaan: \(count) van \(total)", comment: "Small above the progress bar")
             } else {
-                Text("\(count) geweest", comment: "Small above the progress bar: workouts behind you, without Apple Health")
+                Text("Trainingen geweest: \(count) van \(total)", comment: "Small above the progress bar, without Apple Health: workouts behind you")
             }
-            Spacer()
-            Text("\(total) totaal", comment: "Small above the progress bar: workouts in the goal")
         }
         .font(.footnote.weight(.semibold))
         .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

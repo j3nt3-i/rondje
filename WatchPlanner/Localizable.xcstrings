@@ -4301,28 +4301,6 @@
         }
       }
     },
-    "%lld gedaan": {
-      "comment": "Small above the progress bar: workouts done",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld done"
-          }
-        }
-      }
-    },
-    "%lld geweest": {
-      "comment": "Small above the progress bar: workouts behind you, without Apple Health",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld behind you"
-          }
-        }
-      }
-    },
     "%lld op Watch": {
       "comment": "Number of workouts on the Apple Watch",
       "localizations": {
@@ -4334,13 +4312,24 @@
         }
       }
     },
-    "%lld totaal": {
-      "comment": "Small above the progress bar: workouts in the goal",
+    "Trainingen gedaan: %lld van %lld": {
+      "comment": "Small above the progress bar",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld total"
+            "value": "Workouts completed: %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Trainingen geweest: %lld van %lld": {
+      "comment": "Small above the progress bar, without Apple Health: workouts behind you",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workouts behind you: %1$lld of %2$lld"
           }
         }
       }
