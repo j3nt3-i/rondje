@@ -377,7 +377,7 @@ struct GoalHero: View {
             .padding(.bottom, 40)
 
             if progress.total > 0 {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 14) {
                     progress.counts
                     GoalBar(share: progress.share, color: style.color)
                 }

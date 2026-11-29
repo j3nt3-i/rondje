@@ -390,10 +390,10 @@ struct GoalBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(color.opacity(0.22))
                 Capsule().fill(color)
-                    .frame(width: max(share > 0 ? 6 : 0, geo.size.width * share))
+                    .frame(width: max(share > 0 ? 12 : 0, geo.size.width * share))
             }
         }
-        .frame(height: 6)
+        .frame(height: 12)
         .accessibilityHidden(true)
     }
 }
