@@ -687,6 +687,28 @@
         }
       }
     },
+    "%lld van %lld trainingen gedaan": {
+      "comment": "Hero progress, for VoiceOver",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld workouts done"
+          }
+        }
+      }
+    },
+    "%lld van %lld trainingen geweest": {
+      "comment": "Hero progress, for VoiceOver",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld workouts behind you"
+          }
+        }
+      }
+    },
     "%lld weg": {
       "comment": "Number of removed workouts",
       "localizations": {
@@ -1251,6 +1273,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "The big day: %@"
+          }
+        }
+      }
+    },
+    "De grote dag: %@, %@": {
+      "comment": "Hero, for VoiceOver: the race date and the countdown",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The big day: %1$@, %2$@"
           }
         }
       }
@@ -2378,6 +2411,16 @@
         }
       }
     },
+    "Je voortgang": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your progress"
+          }
+        }
+      }
+    },
     "Je ziet de route hier, niet op je Watch. Apple laat apps geen route naar Workout sturen.": {
       "localizations": {
         "en": {
@@ -3335,6 +3378,7 @@
       }
     },
     "Start": {
+      "extractionState": "stale",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -4264,6 +4308,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "raceDate must be yyyy-mm-dd."
+          }
+        }
+      }
+    },
+    "trainingen gedaan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "workouts done"
+          }
+        }
+      }
+    },
+    "trainingen geweest": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "workouts behind you"
           }
         }
       }

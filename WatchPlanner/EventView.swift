@@ -29,26 +29,21 @@ struct EventView: View {
                 ContentUnavailableView("Doel bestaat niet meer", systemImage: "flag.slash")
             }
         }
+        // The name stands big in the hero; the bar stays empty but the back button still says it.
         .navigationTitle(eventName)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) { Text(verbatim: "") }
+        }
         .alert(item: $message) { m in Alert(title: Text(m.title), message: Text(m.text)) }
     }
 
     private func content(_ event: TrainingSchedule) -> some View {
         List {
-            if let raceDay = event.raceDate.flatMap(ScheduleDates.day) {
-                HStack(spacing: 12) {
-                    KindIcon(kind: .race)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("De grote dag").font(.caption).foregroundStyle(.secondary)
-                        Text(Format.day(event.raceDate ?? "")).font(.headline)
-                    }
-                    Spacer()
-                    Text(Format.countdown(to: raceDay))
-                        .font(.system(.subheadline, design: .rounded).bold())
-                        .foregroundStyle(Theme.accent)
-                }
-            }
+            GoalHero(event: event, done: event.workouts.filter { health.done[$0.id] != nil }.count,
+                     healthConnected: health.asked)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             if event.workouts.isEmpty {
                 VStack(spacing: 14) {
                     Image(systemName: "list.bullet.rectangle")
@@ -220,5 +215,85 @@ struct EventView: View {
             return cal.dateInterval(of: .weekOfYear, for: day)?.start ?? day
         }
         return grouped.keys.sorted().map { Week(start: $0, workouts: grouped[$0] ?? []) }
+    }
+}
+
+// MARK: - Hero
+
+/// The top of a goal: its name big, the big day, and how far along you are.
+struct GoalHero: View {
+    let event: TrainingSchedule
+    /// Workouts Apple Health saw you do.
+    let done: Int
+    let healthConnected: Bool
+
+    private var total: Int { event.workouts.count }
+    /// With Health: what you did. Without: what is behind you, so the bar still moves.
+    private var count: Int {
+        healthConnected ? done : event.workouts.filter { ScheduleDates.isPast($0.date) }.count
+    }
+    private var share: Double { total == 0 ? 0 : min(1, Double(count) / Double(total)) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 10) {
+                Text(verbatim: event.name)
+                    .font(.system(size: 40, weight: .black).italic())
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
+                if let raceDay = event.raceDate.flatMap(ScheduleDates.day) {
+                    Label("\(Format.shortDay(raceDay)) · \(Format.countdown(to: raceDay))", systemImage: "flag.checkered")
+                        .font(.system(.subheadline, design: .rounded).bold())
+                        .accessibilityLabel(Text("De grote dag: \(Format.day(event.raceDate ?? "")), \(Format.countdown(to: raceDay))", comment: "Hero, for VoiceOver: the race date and the countdown"))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 20)
+            .padding(.top, 36)
+            .padding(.bottom, 30)
+
+            if total > 0 {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Je voortgang")
+                                .font(.caption.bold())
+                                .textCase(.uppercase)
+                                .tracking(0.6)
+                            (healthConnected ? Text("trainingen gedaan") : Text("trainingen geweest"))
+                                .font(.caption)
+                                .opacity(0.65)
+                        }
+                        Spacer()
+                        Text(verbatim: "\(count) / \(total)")
+                            .font(.system(size: 30, weight: .heavy, design: .rounded))
+                            .monospacedDigit()
+                    }
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(.black.opacity(0.18))
+                            Capsule().fill(.black)
+                                .frame(width: max(share > 0 ? 6 : 0, geo.size.width * share))
+                        }
+                    }
+                    .frame(height: 6)
+                    .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 18)
+                .background(.black.opacity(0.1))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Je voortgang"))
+                .accessibilityValue(healthConnected
+                    ? Text("\(count) van \(total) trainingen gedaan", comment: "Hero progress, for VoiceOver")
+                    : Text("\(count) van \(total) trainingen geweest", comment: "Hero progress, for VoiceOver"))
+            }
+        }
+        .foregroundStyle(.black)
+        .background(Theme.accent)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .padding(.vertical, 4)
     }
 }
