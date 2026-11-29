@@ -16,6 +16,8 @@ struct RouteSection: View {
     @Environment(Planner.self) private var planner
     @Environment(HealthLog.self) private var health
     @State private var route: GPXRoute?
+    /// The route's name, yours or the one in the file.
+    @State private var routeTitle: String?
     /// Where you really ran, from Apple Health, once you did this workout. Shown only.
     @State private var ran: [CLLocationCoordinate2D] = []
     /// Opens the list of your routes or Files. Those are shown by the workout screen, outside the list:
@@ -80,12 +82,19 @@ struct RouteSection: View {
                 routeButton("Voeg een route toe", icon: "map")
             }
         } header: {
-            Text("Route")
+            if route != nil, let routeTitle {
+                Text(verbatim: "\(String(localized: "Route")) · \(routeTitle)")
+            } else {
+                Text("Route")
+            }
         } footer: {
             Text("Je ziet de route hier, niet op je Watch. Apple laat apps geen route naar Workout sturen.")
         }
-        .task(id: workout.route) {
-            route = workout.route.flatMap(RouteFiles.load)
+        // Again when the list of routes closes: you may have renamed this one.
+        .task(id: "\(workout.route ?? "")|\(picker.list)") {
+            let stored = workout.route.flatMap { RouteFiles.stored($0) }
+            route = stored?.route
+            routeTitle = stored?.title
         }
         .task(id: RanKey(run: health.done[workout.id], canAsk: health.canAskRoutes)) {
             guard let run = health.done[workout.id] else { ran = []; return }
@@ -188,6 +197,8 @@ struct RoutePicker: View {
     @Environment(\.dismiss) private var dismiss
     @State private var routes: [StoredRoute] = []
     @State private var toForget: StoredRoute?
+    @State private var toRename: StoredRoute?
+    @State private var newName = ""
 
     var body: some View {
         NavigationStack {
@@ -213,6 +224,14 @@ struct RoutePicker: View {
                             .swipeActions {
                                 Button("Verwijder", systemImage: "trash", role: .destructive) { toForget = r }
                             }
+                            .swipeActions(edge: .leading) {
+                                Button("Wijzig naam", systemImage: "pencil") { rename(r) }
+                                    .tint(Theme.accent)
+                            }
+                            .contextMenu {
+                                Button("Wijzig naam", systemImage: "pencil") { rename(r) }
+                                Button("Verwijder", systemImage: "trash", role: .destructive) { toForget = r }
+                            }
                         }
                     }
                 }
@@ -225,6 +244,18 @@ struct RoutePicker: View {
                 }
             }
             .task { routes = RouteFiles.all() }
+            .alert("Naam van de route", isPresented: Binding(
+                get: { toRename != nil }, set: { if !$0 { toRename = nil } })) {
+                TextField(toRename?.route.name ?? String(localized: "Naam"), text: $newName)
+                Button("Bewaar") {
+                    guard let r = toRename else { return }
+                    RouteFiles.rename(r.file, to: newName)
+                    routes = RouteFiles.all()
+                }
+                Button("Annuleer", role: .cancel) {}
+            } message: {
+                Text("Leeg laten geeft de naam uit het bestand.")
+            }
             .confirmationDialog("Route verwijderen?", isPresented: Binding(
                 get: { toForget != nil }, set: { if !$0 { toForget = nil } }), titleVisibility: .visible) {
                 Button("Verwijder", role: .destructive) {
@@ -238,6 +269,11 @@ struct RoutePicker: View {
                 }
             }
         }
+    }
+
+    private func rename(_ r: StoredRoute) {
+        newName = r.ownName ?? r.route.name ?? ""
+        toRename = r
     }
 
     private func row(_ r: StoredRoute) -> some View {

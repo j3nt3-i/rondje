@@ -118,11 +118,13 @@ struct StoredRoute: Identifiable {
     let file: String
     let route: GPXRoute
     let added: Date
+    /// The name you gave it in Rondje, if you did.
+    var ownName: String? = nil
     var id: String { file }
 
-    /// The name in the GPX file, or when you added it.
+    /// Your own name, else the name in the GPX file, else when you added it.
     var title: String {
-        route.name ?? String(localized: "Route van \(Format.dayMonth(added))", comment: "A GPX route without a name, by the day it was added, like Route van 26 november")
+        ownName ?? route.name ?? String(localized: "Route van \(Format.dayMonth(added))", comment: "A GPX route without a name, by the day it was added, like Route van 26 november")
     }
 }
 
@@ -151,13 +153,33 @@ enum RouteFiles {
     /// All your routes, the newest first.
     static func all() -> [StoredRoute] {
         let files = (try? FileManager.default.contentsOfDirectory(atPath: folder.path())) ?? []
-        return files.filter { $0.hasSuffix(".gpx") }.compactMap { file -> StoredRoute? in
-            let url = folder.appending(path: file)
-            guard let route = load(file) else { return nil }
-            let added = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
-            return StoredRoute(file: file, route: route, added: added)
-        }
-        .sorted { $0.added > $1.added }
+        let names = ownNames()
+        return files.filter { $0.hasSuffix(".gpx") }.compactMap { stored($0, names: names) }
+            .sorted { $0.added > $1.added }
+    }
+
+    /// One of your routes, with its name.
+    static func stored(_ file: String, names: [String: String]? = nil) -> StoredRoute? {
+        guard let route = load(file) else { return nil }
+        let url = folder.appending(path: file)
+        let added = (try? url.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast
+        return StoredRoute(file: file, route: route, added: added, ownName: (names ?? ownNames())[file])
+    }
+
+    // Your own names for routes, kept beside the GPX files, which stay as they came.
+    private static var namesURL: URL { folder.appending(path: "names.json") }
+
+    private static func ownNames() -> [String: String] {
+        guard let data = try? Data(contentsOf: namesURL) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }
+
+    /// Gives a route your own name. Empty goes back to the name in the file.
+    static func rename(_ file: String, to name: String) {
+        var names = ownNames()
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        names[file] = trimmed.isEmpty ? nil : trimmed
+        try? JSONEncoder().encode(names).write(to: namesURL, options: .atomic)
     }
 
     static func load(_ name: String) -> GPXRoute? {
@@ -167,5 +189,6 @@ enum RouteFiles {
 
     static func remove(_ name: String) {
         try? FileManager.default.removeItem(at: folder.appending(path: name))
+        rename(name, to: "")
     }
 }

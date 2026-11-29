@@ -4425,6 +4425,36 @@
           }
         }
       }
+    },
+    "Leeg laten geeft de naam uit het bestand.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave it empty for the name in the file."
+          }
+        }
+      }
+    },
+    "Naam van de route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route name"
+          }
+        }
+      }
+    },
+    "Wijzig naam": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
