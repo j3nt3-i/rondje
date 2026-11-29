@@ -64,7 +64,7 @@ struct EventsView: View {
                         } label: {
                             eventCard(event)
                         }
-                        .listRowBackground(GoalStyle(event).color)
+                        .listRowBackground(GoalStyle(event).background)
                         .swipeActions(allowsFullSwipe: false) {
                             // Asks first: a whole goal with all its workouts is a lot to lose by accident.
                             Button("Verwijder", systemImage: "trash") { toDelete = event }
@@ -166,8 +166,9 @@ struct EventsView: View {
             HStack(spacing: 12) {
                 Image(systemName: style.icon)
                     .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(style.color)
                     .frame(width: 38, height: 38)
-                    .background(.white.opacity(0.22), in: Circle())
+                    .background(style.color.opacity(0.18), in: Circle())
                 Text(verbatim: e.name)
                     .font(.system(.title3, design: .rounded).weight(.semibold))
                     .lineLimit(2)
@@ -176,6 +177,7 @@ struct EventsView: View {
             if progress.total > 0 {
                 Text(verbatim: "\(progress.count) / \(progress.total)")
                     .font(.system(size: 52, weight: .black).italic())
+                    .foregroundStyle(style.color)
                     .monospacedDigit()
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
@@ -187,16 +189,17 @@ struct EventsView: View {
                     onWatch > 0 ? String(localized: "\(onWatch) op Watch", comment: "Number of workouts on the Apple Watch") : nil,
                 ].compactMap { $0 }.joined(separator: " · "))
                 .font(.subheadline)
-                .opacity(0.8)
-                GoalBar(share: progress.share)
+                .foregroundStyle(.secondary)
+                GoalBar(share: progress.share, color: style.color)
                     .padding(.top, 8)
             } else {
                 Text("Nog geen trainingen")
                     .font(.system(size: 30, weight: .black).italic())
+                    .foregroundStyle(style.color)
                 if let race {
                     Text("\(Format.shortDay(race)) · \(Format.countdown(to: race))")
                         .font(.subheadline)
-                        .opacity(0.8)
+                        .foregroundStyle(.secondary)
                 }
             }
         }

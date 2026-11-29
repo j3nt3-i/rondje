@@ -20,7 +20,7 @@ struct EventView: View {
     @State private var showEditSchedule = false
     @State private var confirmDelete = false
     @State private var message: Message?
-    /// True while the hero is under the buttons: they turn white then, to stand out on its colour.
+    /// True while the hero is under the buttons: they take the goal's colour then.
     @State private var heroOnTop = true
 
     var body: some View {
@@ -146,8 +146,8 @@ struct EventView: View {
                 Button("Training toevoegen", systemImage: "plus") { showAdd = true }
             }
         }
-        // White on the goal's colour while the hero is behind the bar; lime on black once it scrolled away.
-        .tint(heroOnTop ? .white : Theme.accent)
+        // The goal's own colour while the hero is behind the buttons; lime once it scrolled away.
+        .tint(heroOnTop ? GoalStyle(event).color : Theme.accent)
 
         .sheet(isPresented: $showEditSchedule) {
             EditScheduleView(event: event)
@@ -240,6 +240,7 @@ struct GoalHero: View {
             VStack(spacing: 14) {
                 Text(verbatim: event.name)
                     .font(.system(size: 46, weight: .black).italic())
+                    .foregroundStyle(style.color)
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
                     .minimumScaleFactor(0.6)
@@ -265,19 +266,20 @@ struct GoalHero: View {
                                 .tracking(0.6)
                             progress.label
                                 .font(.caption)
-                                .opacity(0.75)
+                                .foregroundStyle(.secondary)
                         }
                         Spacer()
                         Text(verbatim: "\(progress.count) / \(progress.total)")
                             .font(.system(size: 30, weight: .heavy, design: .rounded))
                             .monospacedDigit()
+                            .foregroundStyle(style.color)
                     }
-                    GoalBar(share: progress.share)
+                    GoalBar(share: progress.share, color: style.color)
                 }
                 // No side padding: the label, number and bar line up with the workouts below.
                 .padding(.vertical, 22)
                 // Wider than the header, so the band runs from edge to edge of the screen.
-                .background { Color.black.opacity(0.15).padding(.horizontal, -Self.bleed) }
+                .background { Color.black.opacity(0.3).padding(.horizontal, -Self.bleed) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Je voortgang"))
                 .accessibilityValue(progress.fromHealth
@@ -288,7 +290,7 @@ struct GoalHero: View {
         .foregroundStyle(.white)
         // The colour runs from edge to edge and up under the status bar, also when you pull the list down.
         .background(alignment: .bottom) {
-            style.color.padding(.horizontal, -Self.bleed).padding(.top, -1200)
+            style.background.padding(.horizontal, -Self.bleed).padding(.top, -1200)
         }
     }
 

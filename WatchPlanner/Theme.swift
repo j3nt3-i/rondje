@@ -321,16 +321,22 @@ enum GoalStyle {
         }
     }
 
-    /// Deep enough for white text, and for the white clock when it runs under the status bar.
-    var color: Color {
+    /// The bright colour, for text, numbers and the bar. Rondje is dark, so the colour is in the text,
+    /// like Apple Fitness, and the background is a deep version of it.
+    var color: Color { Color(red: rgb.0, green: rgb.1, blue: rgb.2) }
+
+    /// A deep version of the colour, for the background of the hero and the cards.
+    var background: Color { Color(red: rgb.0 * 0.24, green: rgb.1 * 0.24, blue: rgb.2 * 0.24) }
+
+    private var rgb: (Double, Double, Double) {
         switch self {
-        case .trail: Color(red: 0.16, green: 0.55, blue: 0.30)
-        case .short: Color(red: 0.20, green: 0.45, blue: 0.92)
-        case .half: Color(red: 0.90, green: 0.40, blue: 0.10)
-        case .marathon: Color(red: 0.84, green: 0.18, blue: 0.33)
-        case .start: Color(red: 0.45, green: 0.36, blue: 0.90)
-        case .fit: Color(red: 0.05, green: 0.55, blue: 0.60)
-        case .race: Color(red: 0.36, green: 0.40, blue: 0.48)
+        case .trail: (0.42, 0.90, 0.46)
+        case .short: (0.38, 0.70, 1.00)
+        case .half: (1.00, 0.62, 0.22)
+        case .marathon: (1.00, 0.40, 0.52)
+        case .start: (0.68, 0.60, 1.00)
+        case .fit: (0.24, 0.88, 0.90)
+        case .race: (0.66, 1.00, 0.00) // Rondje's lime
         }
     }
 
@@ -365,15 +371,16 @@ struct GoalProgress {
     var label: Text { fromHealth ? Text("trainingen gedaan") : Text("trainingen geweest") }
 }
 
-/// A thin bar that fills up, white on a coloured card.
+/// A thin bar that fills up in the goal's colour.
 struct GoalBar: View {
     let share: Double
+    let color: Color
 
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.25))
-                Capsule().fill(.white)
+                Capsule().fill(color.opacity(0.22))
+                Capsule().fill(color)
                     .frame(width: max(share > 0 ? 6 : 0, geo.size.width * share))
             }
         }
