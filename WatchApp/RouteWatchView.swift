@@ -21,17 +21,15 @@ struct RouteWatchView: View {
     var body: some View {
         NavigationStack {
             if let route = receiver.route {
-                // No title: the workout's name sits on the map. The time stays, the Watch always shows it.
+                // Only the map: no title. The time stays, the Watch always shows it.
                 map(route)
                     .toolbar {
-                        // Another coming workout's route, when the next one is not the one you want.
-                        if receiver.routes.count > 1 {
-                            ToolbarItem(placement: .topBarLeading) {
-                                Button { showList = true } label: {
-                                    Image(systemName: "list.bullet")
-                                }
-                                .accessibilityLabel(Text("Andere training"))
+                        // Your coming workouts with a route, to look at another one.
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button { showList = true } label: {
+                                Image(systemName: "list.bullet")
                             }
+                            .accessibilityLabel(Text("Andere training"))
                         }
                     }
                     .sheet(isPresented: $showList) { workoutList }
@@ -164,37 +162,23 @@ struct RouteWatchView: View {
             following = false
         }
         .toolbar {
+            // Only once you look around on your own, like re-centring in Apple Maps. While the map
+            // follows you, nothing covers it.
             ToolbarItemGroup(placement: .bottomBar) {
-                Button {
-                    following = false
-                    withAnimation { position = .rect(Self.rect(route.coordinates)) }
-                } label: {
-                    Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                }
-                .accessibilityLabel(Text("Hele route"))
-                Spacer()
-                // Which workout this is, small between the buttons, clear of your arrow.
-                Text(verbatim: route.workout)
-                    .font(.footnote.weight(.semibold))
-                    .lineLimit(1)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(.black.opacity(0.6), in: Capsule())
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                // Like re-centring in Apple Maps: only there once you look around on your own.
                 if !following {
+                    Button {
+                        withAnimation { position = .rect(Self.rect(route.coordinates)) }
+                    } label: {
+                        Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
+                    }
+                    .accessibilityLabel(Text("Hele route"))
+                    Spacer()
                     Button {
                         follow(route)
                     } label: {
                         Image(systemName: "location")
                     }
                     .accessibilityLabel(Text("Volg mij"))
-                } else {
-                    // Holds the button's place, so the name stays in the middle.
-                    Color.clear
-                        .frame(width: 44, height: 44)
-                        .accessibilityHidden(true)
                 }
             }
         }
