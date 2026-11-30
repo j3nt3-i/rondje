@@ -221,7 +221,7 @@ struct RouteWatchView: View {
             DragGesture(minimumDistance: 4)
                 .onChanged { _ in
                     if following {
-                        following = false
+                        setFollowing(false)
                         flight = nil
                     }
                 }
@@ -236,13 +236,14 @@ struct RouteWatchView: View {
                         Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
                     }
                     .accessibilityLabel(Text("Hele route"))
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
                 Spacer()
                 // Follow me: always there, lime while it follows you, like on the iPhone. Tapping it while
                 // it follows lets go: the map stays where it is, to look around.
                 Button {
                     if following {
-                        following = false
+                        setFollowing(false)
                         flight = nil
                     } else {
                         followYou()
@@ -260,13 +261,20 @@ struct RouteWatchView: View {
 
     // MARK: Moving
 
+    /// Switches following on or off with a short animation, so the buttons fade and grow in and out
+    /// instead of popping. The map itself is moved frame by frame, untouched by this animation.
+    private func setFollowing(_ on: Bool) {
+        guard following != on else { return }
+        withAnimation(.smooth(duration: 0.3)) { following = on }
+    }
+
     private func followYou() {
-        following = true
+        setFollowing(true)
         startFlight()
     }
 
     private func showWhole(_ route: RouteReceiver.Route) {
-        following = false
+        setFollowing(false)
         flight = nil
         withAnimation(.easeInOut(duration: 0.5)) { position = .rect(Self.rect(route.coordinates)) }
     }
