@@ -3,25 +3,35 @@ import Foundation
 import Observation
 import WatchConnectivity
 
-/// Receives the route of your next workout from Rondje on the iPhone, and keeps the last one,
-/// so the map also opens without the iPhone nearby.
+/// Receives your coming workouts that have a route from Rondje on the iPhone, and keeps the last ones,
+/// so the map also opens without the iPhone nearby. The next one shows unless you pick another.
 @MainActor
 @Observable
 final class RouteReceiver: NSObject {
-    struct Route: Equatable {
+    struct Route: Identifiable, Equatable {
+        /// The workout's id on the iPhone: its date and name.
+        var id: String
         var workout: String
         var date: Date?
         var title: String
         var coordinates: [CLLocationCoordinate2D]
 
         static func == (a: Route, b: Route) -> Bool {
-            a.workout == b.workout && a.date == b.date && a.title == b.title && a.coordinates.count == b.coordinates.count
+            a.id == b.id && a.title == b.title && a.coordinates.count == b.coordinates.count
                 && a.coordinates.first?.latitude == b.coordinates.first?.latitude
         }
     }
 
-    private(set) var route: Route?
-    private static let savedKey = "lastRoute"
+    /// Coming workouts with a route, the next first.
+    private(set) var routes: [Route] = []
+    /// The workout you picked in the list. Nil: the next one.
+    private(set) var pickedID: String? = UserDefaults.standard.string(forKey: RouteReceiver.pickedKey)
+
+    /// What the map shows: your pick while it is still coming, otherwise the next workout.
+    var route: Route? { routes.first { $0.id == pickedID } ?? routes.first }
+
+    private static let savedKey = "lastRoutes"
+    private static let pickedKey = "pickedWorkout"
 
     override init() {
         super.init()
@@ -31,23 +41,31 @@ final class RouteReceiver: NSObject {
         WCSession.default.activate()
     }
 
-    /// The iPhone sends: workout, date ("yyyy-MM-dd"), title, and coords as pairs of Doubles.
+    func pick(_ id: String?) {
+        pickedID = id
+        UserDefaults.standard.set(id, forKey: Self.pickedKey)
+    }
+
+    /// The iPhone sends "workouts" (id, workout, date "yyyy-MM-dd", route, title) and "routes":
+    /// per route file its line, as pairs of 32-bit floats.
     private func apply(_ context: [String: Any], save: Bool) {
-        if context["none"] as? Bool == true {
-            route = nil
-        } else if let data = context["coords"] as? Data, let workout = context["workout"] as? String {
-            let values = data.withUnsafeBytes { Array($0.bindMemory(to: Double.self)) }
-            let coords = stride(from: 0, to: values.count - 1, by: 2).map {
-                CLLocationCoordinate2D(latitude: values[$0], longitude: values[$0 + 1])
+        guard let items = context["workouts"] as? [[String: Any]],
+              let lines = context["routes"] as? [String: Data] else { return }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        var coords: [String: [CLLocationCoordinate2D]] = [:]
+        for (file, data) in lines {
+            let values = data.withUnsafeBytes { Array($0.bindMemory(to: Float32.self)) }
+            coords[file] = stride(from: 0, to: values.count - 1, by: 2).map {
+                CLLocationCoordinate2D(latitude: Double(values[$0]), longitude: Double(values[$0 + 1]))
             }
-            guard coords.count >= 2 else { return }
-            let f = DateFormatter()
-            f.locale = Locale(identifier: "en_US_POSIX")
-            f.dateFormat = "yyyy-MM-dd"
-            route = Route(workout: workout, date: (context["date"] as? String).flatMap(f.date),
-                          title: context["title"] as? String ?? workout, coordinates: coords)
-        } else {
-            return
+        }
+        routes = items.compactMap { item in
+            guard let id = item["id"] as? String, let workout = item["workout"] as? String,
+                  let file = item["route"] as? String, let line = coords[file], line.count >= 2 else { return nil }
+            return Route(id: id, workout: workout, date: (item["date"] as? String).flatMap(f.date),
+                         title: item["title"] as? String ?? workout, coordinates: line)
         }
         if save { UserDefaults.standard.set(context, forKey: Self.savedKey) }
     }

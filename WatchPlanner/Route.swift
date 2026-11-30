@@ -180,6 +180,8 @@ enum RouteFiles {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         names[file] = trimmed.isEmpty ? nil : trimmed
         try? JSONEncoder().encode(names).write(to: namesURL, options: .atomic)
+        // The Watch shows route names too.
+        Task { @MainActor in WatchSync.shared.resend() }
     }
 
     static func load(_ name: String) -> GPXRoute? {

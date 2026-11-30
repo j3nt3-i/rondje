@@ -16,13 +16,27 @@ struct RouteWatchView: View {
     @State private var heading: Double = 0
     /// Which way the map points now, as MapKit reports it, to turn your arrow right.
     @State private var mapHeading: Double = 0
+    @State private var showList = false
 
     var body: some View {
         NavigationStack {
             if let route = receiver.route {
                 map(route)
-                    .navigationTitle(Text(verbatim: route.title))
+                    .navigationTitle(Text(verbatim: route.workout))
                     .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        // Another coming workout's route, when the next one is not the one you want.
+                        if receiver.routes.count > 1 {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Button { showList = true } label: {
+                                    Image(systemName: "list.bullet")
+                                        .foregroundStyle(.black)
+                                }
+                                .accessibilityLabel(Text("Andere training"))
+                            }
+                        }
+                    }
+                    .sheet(isPresented: $showList) { workoutList }
             } else {
                 ScrollView {
                     VStack(spacing: 8) {
@@ -31,7 +45,7 @@ struct RouteWatchView: View {
                             .foregroundStyle(WatchTheme.lime)
                         Text("Geen route")
                             .font(.headline)
-                        Text("Voeg op je iPhone een GPX-route toe aan een training. De route van je volgende training staat dan hier.")
+                        Text("Voeg op je iPhone een GPX-route toe aan een training. De routes van je komende trainingen staan dan hier.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -43,6 +57,35 @@ struct RouteWatchView: View {
         // Shown only, never stored: your location is used on this screen and nowhere else.
         .onAppear { you.start() }
         .onDisappear { you.stop() }
+    }
+
+    /// Your coming workouts with a route. The map shows the one you tap.
+    private var workoutList: some View {
+        List(receiver.routes) { r in
+            Button {
+                // The next one is the default: picking it again goes back to following the plan.
+                receiver.pick(r.id == receiver.routes.first?.id ? nil : r.id)
+                showList = false
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: r.workout)
+                            .font(.headline)
+                        Text(verbatim: [r.date.map { $0.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)) }, r.title]
+                            .compactMap { $0 }.joined(separator: " · "))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    if r.id == receiver.route?.id {
+                        Image(systemName: "checkmark")
+                            .foregroundStyle(WatchTheme.lime)
+                            .accessibilityLabel(Text("Gekozen"))
+                    }
+                }
+            }
+        }
+        .navigationTitle("Trainingen")
     }
 
     private func map(_ route: RouteReceiver.Route) -> some View {

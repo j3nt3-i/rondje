@@ -1,12 +1,32 @@
 {
   "sourceLanguage": "nl",
   "strings": {
+    "Andere training": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other workout"
+          }
+        }
+      }
+    },
     "Geen route": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "No route"
+          }
+        }
+      }
+    },
+    "Gekozen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chosen"
           }
         }
       }
@@ -41,12 +61,22 @@
         }
       }
     },
-    "Voeg op je iPhone een GPX-route toe aan een training. De route van je volgende training staat dan hier.": {
+    "Trainingen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add a GPX route to a workout on your iPhone. The route of your next workout then shows here."
+            "value": "Workouts"
+          }
+        }
+      }
+    },
+    "Voeg op je iPhone een GPX-route toe aan een training. De routes van je komende trainingen staan dan hier.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a GPX route to a workout on your iPhone. The routes of your coming workouts then show here."
           }
         }
       }
