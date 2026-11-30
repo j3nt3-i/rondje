@@ -3,7 +3,8 @@ import MapKit
 import SwiftUI
 
 /// The route on a map, with you on it. While it follows you it looks ahead at a slant, like 3D on the
-/// iPhone, turned to where you run; looking around on your own, and the whole route, are flat from above. Turn the crown to zoom, also
+/// iPhone, turned to where you run. Looking around on your own lays it flat, still pointing the same way;
+/// the whole route is flat and north up. Turn the crown to zoom, also
 /// while it follows you; drag to look around.
 struct RouteWatchView: View {
     @Environment(RouteReceiver.self) private var receiver
@@ -152,8 +153,9 @@ struct RouteWatchView: View {
             mapHeading = context.camera.heading
             lastCamera = context.camera
         }
-        // A drag, however small, is you looking around: stop following, and lay the map flat and north
-        // up, like on the iPhone. Caught here, as MapKit reports no end while it follows you.
+        // A drag, however small, is you looking around: stop following, and lay the map flat. It keeps
+        // the direction it had, so you do not lose your bearings. Caught here, as MapKit reports no end
+        // while it follows you.
         .simultaneousGesture(
             DragGesture(minimumDistance: 6)
                 .onChanged { _ in following = false }
@@ -219,10 +221,10 @@ struct RouteWatchView: View {
         }
     }
 
-    /// Flat and north up where the map is now.
+    /// Flat where the map is now, still pointing the same way.
     private func flatten() {
         guard let cam = lastCamera else { return }
-        let flat = MapCamera(centerCoordinate: cam.centerCoordinate, distance: cam.distance, heading: 0, pitch: 0)
+        let flat = MapCamera(centerCoordinate: cam.centerCoordinate, distance: cam.distance, heading: cam.heading, pitch: 0)
         withAnimation(.easeInOut(duration: 0.4)) { position = .camera(flat) }
     }
 
