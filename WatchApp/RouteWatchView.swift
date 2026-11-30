@@ -157,7 +157,7 @@ struct RouteWatchView: View {
         // the direction it had, so you do not lose your bearings. Caught here, as MapKit reports no end
         // while it follows you.
         .simultaneousGesture(
-            DragGesture(minimumDistance: 6)
+            DragGesture(minimumDistance: 4)
                 .onChanged { _ in following = false }
                 .onEnded { _ in flatten() }
         )
@@ -215,7 +215,9 @@ struct RouteWatchView: View {
         let center = Self.ahead(of: here.coordinate, heading: heading, metres: lookAhead)
         let camera = MapCamera(centerCoordinate: center, distance: distance, heading: heading, pitch: Self.tilt)
         if animated {
-            withAnimation(.linear(duration: 0.8)) { position = .camera(camera) }
+            // Short, so the map stands still most of the second between fixes: a drag then takes the
+            // map at once, instead of first only stopping a move that is still going.
+            withAnimation(.easeOut(duration: 0.3)) { position = .camera(camera) }
         } else {
             position = .camera(camera)
         }
