@@ -14,6 +14,17 @@ struct RouteWatchView: View {
     @State private var you = WatchLocation()
     @State private var following = true
     @State private var showList = false
+    /// True once Rondje has looked for your location for a few seconds without finding it.
+    @State private var searchingLong = false
+
+    /// The simulator often has no location at all; the search message would only be in the way there.
+    private static let saysWhenSearching: Bool = {
+        #if targetEnvironment(simulator)
+        return false
+        #else
+        return true
+        #endif
+    }()
 
     /// How far away the camera is while following; the crown changes it.
     @State private var distance: Double = 700
@@ -168,18 +179,28 @@ struct RouteWatchView: View {
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .mapControls {}
         // Following without a location: say why, instead of a map that seems to ignore the button.
-        .overlay {
-            if following && marker == nil {
+        // Not allowed: right away. Still searching: only after a few seconds, small at the bottom,
+        // as GPS usually finds you before that.
+        .overlay(alignment: .bottom) {
+            if following && marker == nil && (you.denied || (searchingLong && Self.saysWhenSearching)) {
                 Text(you.denied
                      ? "Rondje mag je locatie niet zien. Zet het aan in Instellingen op je Watch, bij Privacy."
                      : "Je locatie zoeken…")
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.vertical, 5)
+                    .background(.black.opacity(0.75), in: Capsule())
                     .padding(.horizontal, 8)
+                    .padding(.bottom, 6)
+                    .transition(.opacity)
             }
+        }
+        .task(id: marker == nil) {
+            searchingLong = false
+            guard marker == nil else { return }
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { withAnimation { searchingLong = true } }
         }
         // It opens on the whole route and flies to you once your location is known.
         .onAppear { position = .rect(Self.rect(route.coordinates)) }
@@ -217,9 +238,15 @@ struct RouteWatchView: View {
                     .accessibilityLabel(Text("Hele route"))
                 }
                 Spacer()
-                // Follow me: always there, lime while it follows you, like on the iPhone.
+                // Follow me: always there, lime while it follows you, like on the iPhone. Tapping it while
+                // it follows lets go: the map stays where it is, to look around.
                 Button {
-                    followYou()
+                    if following {
+                        following = false
+                        flight = nil
+                    } else {
+                        followYou()
+                    }
                 } label: {
                     Image(systemName: following ? "location.north.line.fill" : "location")
                         .foregroundStyle(following ? .black : .white)
