@@ -12,7 +12,7 @@ struct RouteWatchView: View {
     @State private var following = true
     /// How far away the camera is while following; the crown changes it.
     @State private var distance: Double = 700
-    /// Which way the map points while following: where you run, kept while you stand still.
+    /// Which way the map points while following: where you run, or where your Watch points while you stand.
     @State private var heading: Double = 0
     /// Which way the map points now, as MapKit reports it, to turn your arrow right.
     @State private var mapHeading: Double = 0
@@ -141,6 +141,12 @@ struct RouteWatchView: View {
             if let here = you.location, here.course >= 0, here.speed > 1 { heading = here.course }
             if following { moveToYou(animated: true) }
         }
+        // Standing still, the compass turns the map: running, the direction you run decides.
+        .onChange(of: you.compass) {
+            guard let compass = you.compass, !moving else { return }
+            heading = compass
+            if following { moveToYou(animated: true) }
+        }
         .onMapCameraChange(frequency: .continuous) { context in mapHeading = context.camera.heading }
         .onMapCameraChange(frequency: .onEnd) { context in
             guard position.positionedByUser, following else { return }
@@ -189,6 +195,12 @@ struct RouteWatchView: View {
         } else {
             moveToYou(animated: true)
         }
+    }
+
+    /// Running or walking fast enough for GPS to know your direction.
+    private var moving: Bool {
+        guard let here = you.location else { return false }
+        return here.course >= 0 && here.speed > 1
     }
 
     /// Tilt while following, in degrees from straight down.
