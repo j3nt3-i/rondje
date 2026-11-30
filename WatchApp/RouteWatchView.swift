@@ -21,9 +21,8 @@ struct RouteWatchView: View {
     var body: some View {
         NavigationStack {
             if let route = receiver.route {
+                // No title: the workout's name sits on the map. The time stays, the Watch always shows it.
                 map(route)
-                    .navigationTitle(Text(verbatim: route.workout))
-                    .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         // Another coming workout's route, when the next one is not the one you want.
                         if receiver.routes.count > 1 {
@@ -121,7 +120,7 @@ struct RouteWatchView: View {
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .mapControls {}
         // Following without a location: say why, instead of a map that seems to ignore the button.
-        .overlay(alignment: .top) {
+        .overlay {
             if following && you.location == nil {
                 Text(you.denied
                      ? "Rondje mag je locatie niet zien. Zet het aan in Instellingen op je Watch, bij Privacy."
@@ -131,10 +130,10 @@ struct RouteWatchView: View {
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
-                    .padding(.top, 34)
                     .padding(.horizontal, 8)
             }
         }
+
         .onAppear { follow(route) }
         .onChange(of: route) { _, new in follow(new) }
         .onChange(of: you.location) {
@@ -174,15 +173,29 @@ struct RouteWatchView: View {
                 }
                 .accessibilityLabel(Text("Hele route"))
                 Spacer()
-                Button {
-                    follow(route)
-                } label: {
-                    Image(systemName: following ? "location.north.line.fill" : "location")
-                        .foregroundStyle(following ? .black : .white)
+                // Which workout this is, small between the buttons, clear of your arrow.
+                Text(verbatim: route.workout)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(.black.opacity(0.6), in: Capsule())
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                // Like re-centring in Apple Maps: only there once you look around on your own.
+                if !following {
+                    Button {
+                        follow(route)
+                    } label: {
+                        Image(systemName: "location")
+                    }
+                    .accessibilityLabel(Text("Volg mij"))
+                } else {
+                    // Holds the button's place, so the name stays in the middle.
+                    Color.clear
+                        .frame(width: 44, height: 44)
+                        .accessibilityHidden(true)
                 }
-                .tint(following ? WatchTheme.lime : nil)
-                .accessibilityLabel(Text("Volg mij"))
-                .accessibilityAddTraits(following ? .isSelected : [])
             }
         }
     }
