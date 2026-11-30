@@ -3,7 +3,7 @@ import MapKit
 import SwiftUI
 
 /// The route on a map, with you on it. While it follows you it looks ahead at a slant, like 3D on the
-/// iPhone, turned to where you run; the whole route is flat from above. Turn the crown to zoom, also
+/// iPhone, turned to where you run; looking around on your own, and the whole route, are flat from above. Turn the crown to zoom, also
 /// while it follows you; drag to look around.
 struct RouteWatchView: View {
     @Environment(RouteReceiver.self) private var receiver
@@ -17,6 +17,10 @@ struct RouteWatchView: View {
     /// Which way the map points now, as MapKit reports it, to turn your arrow right.
     @State private var mapHeading: Double = 0
     @State private var showList = false
+    /// What the map shows now, as MapKit reports it.
+    @State private var lastCamera: MapCamera?
+    /// Until then the map is still flying to you, so its zoom is not yet yours.
+    @State private var settledAt = Date.distantPast
 
     var body: some View {
         NavigationStack {
@@ -144,23 +148,17 @@ struct RouteWatchView: View {
             heading = compass
             if following { moveToYou(animated: true) }
         }
-        .onMapCameraChange(frequency: .continuous) { context in mapHeading = context.camera.heading }
-        .onMapCameraChange(frequency: .onEnd) { context in
-            guard position.positionedByUser, following else { return }
-            // The crown only zooms: keep following at the new distance. A drag away from you stops it.
-            let center = CLLocation(latitude: context.camera.centerCoordinate.latitude,
-                                    longitude: context.camera.centerCoordinate.longitude)
-            if let here = you.location {
-                let expected = Self.ahead(of: here.coordinate, heading: heading, metres: lookAhead)
-                if center.distance(from: CLLocation(latitude: expected.latitude, longitude: expected.longitude))
-                    < max(60, distance * 0.2) {
-                    distance = context.camera.distance
-                    moveToYou(animated: false)
-                    return
-                }
-            }
-            following = false
+        .onMapCameraChange(frequency: .continuous) { context in
+            mapHeading = context.camera.heading
+            lastCamera = context.camera
         }
+        // A drag, however small, is you looking around: stop following, and lay the map flat and north
+        // up, like on the iPhone. Caught here, as MapKit reports no end while it follows you.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 6)
+                .onChanged { _ in following = false }
+                .onEnded { _ in flatten() }
+        )
         .toolbar {
             // Only once you look around on your own, like re-centring in Apple Maps. While the map
             // follows you, nothing covers it.
@@ -187,6 +185,7 @@ struct RouteWatchView: View {
     /// Follows you, turned to where you run. Until your location is known, it shows the whole route.
     private func follow(_ route: RouteReceiver.Route) {
         following = true
+        settledAt = .now.addingTimeInterval(1.5)
         if you.location == nil {
             withAnimation { position = .rect(Self.rect(route.coordinates)) }
         } else {
@@ -207,6 +206,10 @@ struct RouteWatchView: View {
 
     private func moveToYou(animated: Bool) {
         guard let here = you.location else { return }
+        // The crown zooms while following: take over the zoom it set, once the fly-in is over.
+        if let cam = lastCamera, Date.now > settledAt, abs(cam.distance - distance) / distance > 0.03 {
+            distance = min(max(cam.distance, 150), 5000)
+        }
         let center = Self.ahead(of: here.coordinate, heading: heading, metres: lookAhead)
         let camera = MapCamera(centerCoordinate: center, distance: distance, heading: heading, pitch: Self.tilt)
         if animated {
@@ -214,6 +217,13 @@ struct RouteWatchView: View {
         } else {
             position = .camera(camera)
         }
+    }
+
+    /// Flat and north up where the map is now.
+    private func flatten() {
+        guard let cam = lastCamera else { return }
+        let flat = MapCamera(centerCoordinate: cam.centerCoordinate, distance: cam.distance, heading: 0, pitch: 0)
+        withAnimation(.easeInOut(duration: 0.4)) { position = .camera(flat) }
     }
 
     /// The point some metres away in a direction. Fine for the short distances on a run.
