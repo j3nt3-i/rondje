@@ -9,9 +9,9 @@ struct RondjeWatchApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // No app-wide lime: like on the iPhone, only the follow button lights up while it follows you.
             RouteWatchView()
                 .environment(receiver)
-                .tint(WatchTheme.lime)
         }
     }
 }

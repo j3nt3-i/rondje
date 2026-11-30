@@ -41,6 +41,16 @@
         }
       }
     },
+    "Je locatie zoeken…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finding your location…"
+          }
+        }
+      }
+    },
     "Jij": {
       "localizations": {
         "en": {
@@ -57,6 +67,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rondje"
+          }
+        }
+      }
+    },
+    "Rondje mag je locatie niet zien. Zet het aan in Instellingen op je Watch, bij Privacy.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje may not see your location. Turn it on in Settings on your Watch, under Privacy."
           }
         }
       }

@@ -30,7 +30,6 @@ struct RouteWatchView: View {
                             ToolbarItem(placement: .topBarLeading) {
                                 Button { showList = true } label: {
                                     Image(systemName: "list.bullet")
-                                        .foregroundStyle(.black)
                                 }
                                 .accessibilityLabel(Text("Andere training"))
                             }
@@ -121,6 +120,21 @@ struct RouteWatchView: View {
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .mapControls {}
+        // Following without a location: say why, instead of a map that seems to ignore the button.
+        .overlay(alignment: .top) {
+            if following && you.location == nil {
+                Text(you.denied
+                     ? "Rondje mag je locatie niet zien. Zet het aan in Instellingen op je Watch, bij Privacy."
+                     : "Je locatie zoeken…")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.top, 34)
+                    .padding(.horizontal, 8)
+            }
+        }
         .onAppear { follow(route) }
         .onChange(of: route) { _, new in follow(new) }
         .onChange(of: you.location) {
@@ -151,7 +165,6 @@ struct RouteWatchView: View {
                     withAnimation { position = .rect(Self.rect(route.coordinates)) }
                 } label: {
                     Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                        .foregroundStyle(.black)
                 }
                 .accessibilityLabel(Text("Hele route"))
                 Spacer()
@@ -159,8 +172,9 @@ struct RouteWatchView: View {
                     follow(route)
                 } label: {
                     Image(systemName: following ? "location.north.line.fill" : "location")
-                        .foregroundStyle(.black)
+                        .foregroundStyle(following ? .black : .white)
                 }
+                .tint(following ? WatchTheme.lime : nil)
                 .accessibilityLabel(Text("Volg mij"))
                 .accessibilityAddTraits(following ? .isSelected : [])
             }

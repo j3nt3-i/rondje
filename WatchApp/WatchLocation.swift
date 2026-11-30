@@ -6,6 +6,8 @@ import Observation
 @Observable
 final class WatchLocation: NSObject {
     private(set) var location: CLLocation?
+    /// True when you said no to sharing your location with Rondje.
+    private(set) var denied = false
     private let manager = CLLocationManager()
 
     func start() {
@@ -32,5 +34,7 @@ extension WatchLocation: CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
         if status == .authorizedWhenInUse || status == .authorizedAlways { manager.startUpdatingLocation() }
+        let denied = status == .denied || status == .restricted
+        Task { @MainActor in self.denied = denied }
     }
 }
