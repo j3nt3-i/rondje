@@ -27,10 +27,11 @@ final class WatchSync: NSObject {
     }
 
     /// Workouts with a route that are not behind you and that you did not run yet, the next first.
+    /// A goal you are only trying out stays off the Watch.
     func send(_ events: [TrainingSchedule], done: [String: DoneRun]) {
         lastEvents = events
         lastDone = done
-        let coming = events.flatMap(\.workouts)
+        let coming = events.filter { !$0.isTrial }.flatMap(\.workouts)
             .filter { $0.route != nil && !ScheduleDates.isPast($0.date) && done[$0.id] == nil }
             .sorted { $0.date < $1.date }
             .prefix(Self.maxWorkouts)

@@ -4445,23 +4445,104 @@
         }
       }
     },
-    "Rondje traint voor één doel tegelijk. Maak je het nieuwe doel, dan gaat %@ weg, met al zijn trainingen, ook van je Watch.": {
-      "comment": "The current goal's name",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rondje trains for one goal at a time. Once you make the new goal, %@ goes, with all its workouts, also from your Watch."
-          }
-        }
-      }
-    },
     "Je plan": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Your plan"
+          }
+        }
+      }
+    },
+    "Proefdoel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trial goal"
+          }
+        }
+      }
+    },
+    "Terug naar je plan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to your plan"
+          }
+        }
+      }
+    },
+    "Nieuwe proef": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New trial"
+          }
+        }
+      }
+    },
+    "Alleen uitproberen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just try it out"
+          }
+        }
+      }
+    },
+    "Een nieuwe proef vervangt dit proefdoel. Begin je een echt doel, dan gaat ook je eigen plan weg, met al zijn trainingen, ook van je Watch.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new trial replaces this trial goal. Start a real goal and your own plan goes too, with all its workouts, also from your Watch."
+          }
+        }
+      }
+    },
+    "Rondje traint voor één doel tegelijk. Maak je het nieuwe doel, dan gaat %@ weg, met al zijn trainingen, ook van je Watch. Wil je alleen iets uitproberen? Dan blijft je plan gewoon staan.": {
+      "comment": "The current goal's name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje trains for one goal at a time. Once you make the new goal, %@ goes, with all its workouts, also from your Watch. Only want to try something out? Then your plan simply stays."
+          }
+        }
+      }
+    },
+    "Proefdoel weggooien?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Throw away the trial goal?"
+          }
+        }
+      }
+    },
+    "Gooi weg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Throw away"
+          }
+        }
+      }
+    },
+    "%@ gaat weg en je ziet weer je eigen plan, precies zoals het was.": {
+      "comment": "The trial goal's name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ goes, and you see your own plan again, exactly as it was."
           }
         }
       }

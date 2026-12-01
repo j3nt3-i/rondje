@@ -9,6 +9,11 @@ struct TrainingSchedule: Codable, Equatable {
     var workouts: [PlannedWorkout]
     /// Race day as "yyyy-MM-dd", optional.
     var raceDate: String? = nil
+    /// A goal made to try something out: it stands in for your real goal until you throw it away,
+    /// and nothing of it goes to the Watch.
+    var trial: Bool? = nil
+
+    var isTrial: Bool { trial == true }
 }
 
 struct PlannedWorkout: Codable, Equatable, Identifiable {
@@ -250,6 +255,16 @@ final class ScheduleStore {
 
     func event(named name: String) -> TrainingSchedule? {
         events.first { $0.name == name }
+    }
+
+    /// The goal the app shows: a goal you are trying out, otherwise your goal.
+    var current: TrainingSchedule? {
+        events.first(where: \.isTrial) ?? events.last
+    }
+
+    /// Throws away the goals you were trying out, which brings your own goal back.
+    func endTrial() throws {
+        try save(events.filter { !$0.isTrial })
     }
 
     /// Adds an event, or replaces the one with the same name.

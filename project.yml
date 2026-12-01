@@ -15,6 +15,8 @@ targets:
     type: application
     platform: iOS
     sources: [WatchPlanner]
+    # A shared scheme, so xcodebuild -scheme WatchPlanner always works.
+    scheme: {}
     # The Watch app goes inside the iPhone app and installs with it.
     dependencies:
       - target: RondjeWatch

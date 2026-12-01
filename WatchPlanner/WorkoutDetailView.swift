@@ -53,7 +53,7 @@ struct WorkoutDetailView: View {
                             .font(.subheadline.bold())
                             .foregroundStyle(Theme.accent)
                     }
-                    if planner.onWatchIDs.contains(workout.id) {
+                    if planner.onWatch(workout.id, in: event) {
                         Label(ScheduleDates.watchVisibleFrom(workout.date).map {
                                   String(localized: "Toegevoegd, verschijnt \(Format.shortDay($0).lowercased()) op je Watch", comment: "The day, like do 26 nov")
                               } ?? String(localized: "Staat op je Watch"),
@@ -156,10 +156,11 @@ struct WorkoutDetailView: View {
         .sheet(isPresented: $showEdit) {
             AddWorkoutView(
                 existingIDs: Set(event.workouts.map(\.id)).subtracting([workout.id]),
-                busyDays: Dictionary(grouping: store.events.flatMap(\.workouts).filter { $0.id != workout.id }, by: \.date)
+                busyDays: Dictionary(grouping: event.workouts.filter { $0.id != workout.id }, by: \.date)
                     .mapValues { $0.map(\.name) },
                 editing: workout,
-                planNowDefault: planner.onWatchIDs.contains(workout.id)
+                planNowDefault: planner.onWatch(workout.id, in: event),
+                canPlan: !event.isTrial
             ) { new, planNow in
                 save(new, planNow: planNow)
             }
@@ -188,7 +189,7 @@ struct WorkoutDetailView: View {
         step.goal = GoalSpec(type: .distance, value: km, unit: "km")
         block.steps[0] = step
         new.blocks = [block]
-        let onWatch = planner.onWatchIDs.contains(old.id)
+        let onWatch = planner.onWatch(old.id, in: event)
         do {
             try store.replace(old, with: new, in: event.name)
         } catch {
@@ -197,8 +198,8 @@ struct WorkoutDetailView: View {
         }
         if onWatch {
             Task {
-                await planner.remove([old], time: event.defaultTime, events: store.events)
-                await planner.put([new], time: event.defaultTime, title: String(localized: "Gewijzigd"), events: store.events)
+                await planner.remove([old], in: event, events: store.events)
+                await planner.put([new], in: event, title: String(localized: "Gewijzigd"), events: store.events)
             }
         }
     }
@@ -207,7 +208,7 @@ struct WorkoutDetailView: View {
         var new = new
         let old = current
         if new.route == nil { new.route = old.route }
-        let wasOnWatch = planner.onWatchIDs.contains(old.id)
+        let wasOnWatch = planner.onWatch(old.id, in: event)
         let wasCustom = planner.customIDs.contains(old.id)
         do {
             try store.replace(old, with: new, in: event.name)
@@ -216,8 +217,8 @@ struct WorkoutDetailView: View {
             return
         }
         Task {
-            if wasOnWatch { await planner.remove([old], time: event.defaultTime, events: store.events) }
-            if planNow { await planner.put([new], time: event.defaultTime, title: String(localized: "Gewijzigd"), events: store.events) }
+            if wasOnWatch { await planner.remove([old], in: event, events: store.events) }
+            if planNow { await planner.put([new], in: event, title: String(localized: "Gewijzigd"), events: store.events) }
             if wasCustom {
                 planner.setCustom(old.id, false)
                 planner.message = Message(title: String(localized: "Gewijzigd"),

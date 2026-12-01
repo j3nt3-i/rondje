@@ -7,6 +7,8 @@ struct AddWorkoutView: View {
     /// Set to change an existing workout instead of adding one.
     var editing: PlannedWorkout? = nil
     var planNowDefault = true
+    /// False for a goal you are only trying out: then nothing goes to the Watch.
+    var canPlan = true
     let onAdd: (PlannedWorkout, _ planNow: Bool) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -134,9 +136,11 @@ struct AddWorkoutView: View {
                     Text("Wat je gaat doen en waarom, bijvoorbeeld wat voor heuvel je zoekt. Staat bovenaan bij de training.")
                 }
 
-                Section {
-                    Toggle("Meteen op Watch zetten", isOn: $planNow)
-                        .tint(Theme.accent)
+                if canPlan {
+                    Section {
+                        Toggle("Meteen op Watch zetten", isOn: $planNow)
+                            .tint(Theme.accent)
+                    }
                 }
             }
             .navigationTitle(editing == nil ? Text("Nieuwe training") : Text("Training wijzigen"))
@@ -174,7 +178,7 @@ struct AddWorkoutView: View {
     private func fill() {
         guard !filled else { return }
         filled = true
-        planNow = planNowDefault
+        planNow = canPlan && planNowDefault
         guard let w = editing else { return }
         date = ScheduleDates.day(w.date) ?? date
         name = w.name

@@ -193,7 +193,7 @@ struct EditScheduleView: View {
     }
 
     private var wasOnWatch: Bool {
-        event.workouts.contains { planner.onWatchIDs.contains($0.id) }
+        event.workouts.contains { planner.onWatch($0.id, in: event) }
     }
 
     /// Reads the text after typing pauses, then lets Apple Intelligence try what the rules doubted.
@@ -241,9 +241,9 @@ struct EditScheduleView: View {
         let touchWatch = wasOnWatch && updateWatch
         Task {
             if touchWatch {
-                await planner.remove(outdated, time: event.defaultTime, events: store.events)
+                await planner.remove(outdated, in: event, events: store.events)
                 if !toPut.isEmpty {
-                    await planner.put(toPut, time: event.defaultTime, title: String(localized: "Schema bijgewerkt"), events: store.events)
+                    await planner.put(toPut, in: event, title: String(localized: "Schema bijgewerkt"), events: store.events)
                 }
             }
             saving = false

@@ -13,6 +13,12 @@ final class Planner {
 
     var onWatchIDs: Set<String> { Set(watchItems.compactMap(\.workoutID)) }
 
+    /// A goal you are trying out never has anything on the Watch, also when a workout of your own
+    /// goal on the Watch has the same name and day.
+    func onWatch(_ id: String, in event: TrainingSchedule) -> Bool {
+        !event.isTrial && onWatchIDs.contains(id)
+    }
+
     /// Workouts added without a date through Apple's preview. The app cannot see the
     /// Watch's own workouts, so this is what the user told us.
     private(set) var customIDs: Set<String> = Set(UserDefaults.standard.stringArray(forKey: "customWorkouts") ?? [])
@@ -26,9 +32,11 @@ final class Planner {
         watchItems = await service.watchItems(events: events)
     }
 
-    /// Puts these workouts on the Watch, next to what is already there.
-    func put(_ workouts: [PlannedWorkout], time: String, title: String, events: [TrainingSchedule]) async {
-        guard !isBusy else { return }
+    /// Puts these workouts of this goal on the Watch, next to what is already there.
+    /// Not for a goal you are trying out.
+    func put(_ workouts: [PlannedWorkout], in event: TrainingSchedule, title: String, events: [TrainingSchedule]) async {
+        guard !isBusy, !event.isTrial else { return }
+        let time = event.defaultTime
         isBusy = true
         defer { isBusy = false }
         do {
@@ -42,8 +50,11 @@ final class Planner {
         }
     }
 
-    func remove(_ workouts: [PlannedWorkout], time: String, events: [TrainingSchedule]) async {
-        for w in workouts where onWatchIDs.contains(w.id) {
+    /// Takes these workouts of this goal off the Watch. A goal you are trying out has nothing there,
+    /// so this leaves the Watch alone, also for workouts with the same name and day as yours.
+    func remove(_ workouts: [PlannedWorkout], in event: TrainingSchedule, events: [TrainingSchedule]) async {
+        let time = event.defaultTime
+        for w in workouts where onWatch(w.id, in: event) {
             await service.remove(w, time: time)
         }
         await refresh(events)

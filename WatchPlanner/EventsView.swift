@@ -5,22 +5,29 @@ import SwiftUI
 struct EventsView: View {
     @Environment(ScheduleStore.self) private var store
 
-    @State private var showNewEvent = false
+    /// The new goal being made. One value, not a flag next to a Bool: a sheet built from
+    /// isPresented can read a flag set in the same tap before it changed.
+    @State private var newGoal: NewGoal?
+
+    private enum NewGoal: Identifiable {
+        case real, trial
+        var id: Self { self }
+    }
 
     var body: some View {
         NavigationStack {
-            if let goal = store.events.last {
-                EventView(eventName: goal.name, onNewGoal: { showNewEvent = true })
+            if let goal = store.current {
+                EventView(eventName: goal.name, onNewGoal: { newGoal = $0 ? .trial : .real })
                     .id(goal.name)
             } else if let loadError = store.loadError {
                 ContentUnavailableView("Lukt niet", systemImage: "exclamationmark.triangle.fill",
                                        description: Text(verbatim: loadError))
             } else {
-                EmptyHome { showNewEvent = true }
+                EmptyHome { newGoal = .real }
                     .navigationTitle("Rondje")
             }
         }
-        .sheet(isPresented: $showNewEvent) { NewGoalFlow() }
+        .sheet(item: $newGoal) { NewGoalFlow(trial: $0 == .trial) }
     }
 }
 

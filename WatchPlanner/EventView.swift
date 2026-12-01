@@ -5,10 +5,10 @@ import UIKit
 
 struct EventView: View {
     @State private var eventName: String
-    /// Starts a new goal, which replaces this one once it is made.
-    var onNewGoal: (() -> Void)?
+    /// Starts a new goal, which replaces this one once it is made. True: only trying one out.
+    var onNewGoal: ((Bool) -> Void)?
 
-    init(eventName: String, onNewGoal: (() -> Void)? = nil) {
+    init(eventName: String, onNewGoal: ((Bool) -> Void)? = nil) {
         _eventName = State(initialValue: eventName)
         self.onNewGoal = onNewGoal
     }
@@ -22,6 +22,7 @@ struct EventView: View {
     @State private var showEditSchedule = false
     @State private var confirmDelete = false
     @State private var confirmNew = false
+    @State private var confirmEndTrial = false
     @State private var message: Message?
     /// True while the hero is under the buttons: they take the goal's colour then.
     @State private var heroOnTop = true
@@ -42,10 +43,10 @@ struct EventView: View {
             ToolbarItem(placement: .principal) { Text(verbatim: "") }
             // A title, not a button: on iOS 26 without the glass that buttons get.
             if #available(iOS 26, *) {
-                ToolbarItem(placement: .topBarLeading) { yourPlan }
+                ToolbarItem(placement: .topBarLeading) { yourPlan(trial: isTrial) }
                     .sharedBackgroundVisibility(.hidden)
             } else {
-                ToolbarItem(placement: .topBarLeading) { yourPlan }
+                ToolbarItem(placement: .topBarLeading) { yourPlan(trial: isTrial) }
             }
         }
         .alert(item: $message) { m in Alert(title: Text(m.title), message: Text(m.text)) }
@@ -114,7 +115,7 @@ struct EventView: View {
                                 workout: w,
                                 kind: WorkoutKind(w, scheduleName: event.name, raceDate: event.raceDate),
                                 isPast: ScheduleDates.isPast(w.date),
-                                onWatch: planner.onWatchIDs.contains(w.id),
+                                onWatch: planner.onWatch(w.id, in: event),
                                 custom: planner.customIDs.contains(w.id),
                                 done: health.done[w.id]
                             )
@@ -123,14 +124,16 @@ struct EventView: View {
                             Button("Verwijder", systemImage: "trash", role: .destructive) {
                                 delete(w, from: event)
                             }
-                            if planner.onWatchIDs.contains(w.id) {
+                            if event.isTrial {
+                                // A goal you try out stays off the Watch.
+                            } else if planner.onWatch(w.id, in: event) {
                                 Button("Van Watch", systemImage: "applewatch.slash") {
-                                    Task { await planner.remove([w], time: event.defaultTime, events: store.events) }
+                                    Task { await planner.remove([w], in: event, events: store.events) }
                                 }
                                 .tint(.gray)
                             } else if !ScheduleDates.isPast(w.date) {
                                 Button("Op Watch", systemImage: "applewatch") {
-                                    Task { await planner.put([w], time: event.defaultTime, title: String(localized: "Toegevoegd", comment: "Alert title: added to the Watch"), events: store.events) }
+                                    Task { await planner.put([w], in: event, title: String(localized: "Toegevoegd", comment: "Alert title: added to the Watch"), events: store.events) }
                                 }
                                 .tint(Theme.accent)
                             }
@@ -144,13 +147,18 @@ struct EventView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
+                    if event.isTrial {
+                        Button("Terug naar je plan", systemImage: "arrow.uturn.backward") { confirmEndTrial = true }
+                    }
                     if onNewGoal != nil {
                         Button("Nieuw doel", systemImage: "flag") { confirmNew = true }
                     }
-                    Button("Zet alles op Watch", systemImage: "applewatch") {
-                        Task { await planner.put(event.workouts, time: event.defaultTime, title: String(localized: "\(event.name) toegevoegd", comment: "Alert title, the goal name"), events: store.events) }
+                    if !event.isTrial {
+                        Button("Zet alles op Watch", systemImage: "applewatch") {
+                            Task { await planner.put(event.workouts, in: event, title: String(localized: "\(event.name) toegevoegd", comment: "Alert title, the goal name"), events: store.events) }
+                        }
+                        .disabled(event.workouts.allSatisfy { ScheduleDates.isPast($0.date) || planner.onWatch($0.id, in: event) })
                     }
-                    .disabled(event.workouts.allSatisfy { ScheduleDates.isPast($0.date) || planner.onWatchIDs.contains($0.id) })
                     Button("Wijzig schema", systemImage: "list.bullet.rectangle") { showEditSchedule = true }
                     Button("Wijzig naam en datum", systemImage: "pencil") { showEdit = true }
                     Button("Kopieer als tekst", systemImage: "doc.on.doc") {
@@ -181,10 +189,15 @@ struct EventView: View {
         .sheet(isPresented: $showEdit) {
             EditEventView(original: event) { newName in eventName = newName }
         }
+        // While trying out a goal: always in sight, with the way back to your own plan.
+        .safeAreaInset(edge: .bottom) {
+            if event.isTrial { trialBar }
+        }
         .sheet(isPresented: $showAdd) {
             AddWorkoutView(
                 existingIDs: Set(event.workouts.map(\.id)),
-                busyDays: Dictionary(grouping: store.events.flatMap(\.workouts), by: \.date).mapValues { $0.map(\.name) }
+                busyDays: Dictionary(grouping: event.workouts, by: \.date).mapValues { $0.map(\.name) },
+                canPlan: !event.isTrial
             ) { workout, planNow in
                 add(workout, to: event, planNow: planNow)
             }
@@ -196,15 +209,63 @@ struct EventView: View {
             Text("Alle trainingen van dit doel gaan weg, ook van je Watch.")
         }
         .alert("Nieuw doel beginnen?", isPresented: $confirmNew) {
-            Button("Begin") { onNewGoal?() }
+            Button("Begin") { onNewGoal?(false) }
+            Button { onNewGoal?(true) } label: { event.isTrial ? Text("Nieuwe proef") : Text("Alleen uitproberen") }
             Button("Annuleer", role: .cancel) {}
         } message: {
-            Text("Rondje traint voor één doel tegelijk. Maak je het nieuwe doel, dan gaat \(event.name) weg, met al zijn trainingen, ook van je Watch.", comment: "The current goal's name")
+            if event.isTrial {
+                Text("Een nieuwe proef vervangt dit proefdoel. Begin je een echt doel, dan gaat ook je eigen plan weg, met al zijn trainingen, ook van je Watch.")
+            } else {
+                Text("Rondje traint voor één doel tegelijk. Maak je het nieuwe doel, dan gaat \(event.name) weg, met al zijn trainingen, ook van je Watch. Wil je alleen iets uitproberen? Dan blijft je plan gewoon staan.", comment: "The current goal's name")
+            }
+        }
+        .alert("Proefdoel weggooien?", isPresented: $confirmEndTrial) {
+            Button("Gooi weg", role: .destructive) { endTrial() }
+            Button("Annuleer", role: .cancel) {}
+        } message: {
+            Text("\(event.name) gaat weg en je ziet weer je eigen plan, precies zoals het was.", comment: "The trial goal's name")
         }
     }
 
-    private var yourPlan: some View {
-        Text("Je plan")
+    private var isTrial: Bool { store.event(named: eventName)?.isTrial == true }
+
+    private var trialBar: some View {
+        HStack(spacing: 12) {
+            Label("Proefdoel", systemImage: "flask")
+                .font(.subheadline.bold())
+            Spacer(minLength: 0)
+            Button {
+                confirmEndTrial = true
+            } label: {
+                Text("Terug naar je plan")
+                    .font(.subheadline.bold())
+                    .lineLimit(1)
+                    .fixedSize()
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(Theme.accent, in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .background(.regularMaterial, in: Capsule())
+        .padding(.horizontal, 16)
+        .padding(.bottom, 4)
+    }
+
+    private func endTrial() {
+        do {
+            try store.endTrial()
+        } catch {
+            message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
+        }
+    }
+
+    private func yourPlan(trial: Bool) -> some View {
+        (trial ? Text("Proefdoel") : Text("Je plan"))
             .font(.title3.bold())
             .foregroundStyle(.white)
             .fixedSize()
@@ -290,7 +351,7 @@ struct EventView: View {
         do {
             try store.add(workout, to: event.name)
             if planNow {
-                Task { await planner.put([workout], time: event.defaultTime, title: String(localized: "Op je Watch gezet"), events: store.events) }
+                Task { await planner.put([workout], in: event, title: String(localized: "Op je Watch gezet"), events: store.events) }
             }
         } catch {
             message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
@@ -300,7 +361,7 @@ struct EventView: View {
     private func delete(_ workout: PlannedWorkout, from event: TrainingSchedule) {
         do {
             try store.delete(workout, from: event.name)
-            Task { await planner.remove([workout], time: event.defaultTime, events: store.events) }
+            Task { await planner.remove([workout], in: event, events: store.events) }
         } catch {
             message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
         }
@@ -310,7 +371,7 @@ struct EventView: View {
         do {
             try store.deleteEvent(named: event.name)
             // The home screen then shows the welcome screen, to start a new goal.
-            Task { await planner.remove(event.workouts, time: event.defaultTime, events: store.events) }
+            Task { await planner.remove(event.workouts, in: event, events: store.events) }
         } catch {
             message = Message(title: String(localized: "Lukt niet"), text: error.localizedDescription)
         }

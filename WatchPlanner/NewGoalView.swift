@@ -9,6 +9,13 @@ import UIKit
 //   later:   review
 
 struct NewGoalView: View {
+    /// Only trying out: your own goal stays, and nothing goes to the Watch.
+    let trial: Bool
+
+    init(trial: Bool = false) {
+        self.trial = trial
+    }
+
     @Environment(ScheduleStore.self) private var store
     @Environment(Planner.self) private var planner
     @Environment(HealthLog.self) private var health
@@ -183,7 +190,7 @@ struct NewGoalView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .navigationTitle("Nieuw doel")
+            .navigationTitle(trial ? Text("Proefdoel") : Text("Nieuw doel"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -1919,9 +1926,10 @@ struct NewGoalView: View {
         var workouts: [PlannedWorkout] = []
         if method != .later, case .success(let e) = result { workouts = e.workouts }
         let goal = TrainingSchedule(name: goalName, defaultTime: "07:00", workouts: workouts,
-                                    raceDate: hasDate ? dayString(bigDay) : nil)
+                                    raceDate: hasDate ? dayString(bigDay) : nil, trial: trial ? true : nil)
         // One goal at a time: the new one replaces what was there, also on the Watch.
-        let old = store.events
+        // A goal you try out only replaces the one you tried before it, and stays off the Watch.
+        let old = trial ? store.events.filter(\.isTrial) : store.events
         do {
             try store.upsert(goal)
             for e in old where e.name != goal.name { try store.deleteEvent(named: e.name) }
@@ -1929,18 +1937,17 @@ struct NewGoalView: View {
             saveError = error.localizedDescription
             return
         }
-        let newIDs = Set(workouts.map(\.id))
-        let gone = old.flatMap { e in e.workouts.filter { !newIDs.contains($0.id) }.map { (e.defaultTime, $0) } }
-        if !gone.isEmpty {
+        if !trial {
+            let newIDs = Set(workouts.map(\.id))
             Task {
-                for (time, ws) in Dictionary(grouping: gone, by: \.0) {
-                    await planner.remove(ws.map(\.1), time: time, events: store.events)
+                for e in old where e.name != goal.name {
+                    await planner.remove(e.workouts.filter { !newIDs.contains($0.id) }, in: e, events: store.events)
+                }
+                // New workouts always go to the Watch right away.
+                if !workouts.isEmpty {
+                    await planner.put(workouts, in: goal, title: String(localized: "\(goal.name) toegevoegd", comment: "Goal name"), events: store.events)
                 }
             }
-        }
-        // New workouts always go to the Watch right away.
-        if !workouts.isEmpty {
-            Task { await planner.put(workouts, time: goal.defaultTime, title: String(localized: "\(goal.name) toegevoegd", comment: "Goal name"), events: store.events) }
         }
         dismiss()
     }

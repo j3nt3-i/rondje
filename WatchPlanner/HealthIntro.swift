@@ -5,6 +5,8 @@ import SwiftUI
 
 /// A new goal, with the Apple Health question first when it has not been asked yet.
 struct NewGoalFlow: View {
+    /// Only trying out a goal, next to your own.
+    var trial = false
     @Environment(HealthLog.self) private var health
     /// Decided once, when the sheet opens, so the screen does not swap under you.
     @State private var intro: Bool?
@@ -14,7 +16,7 @@ struct NewGoalFlow: View {
             if intro ?? (health.canAskLevel && !health.declined) {
                 HealthIntro { intro = false }
             } else {
-                NewGoalView()
+                NewGoalView(trial: trial)
             }
         }
         .onAppear { if intro == nil { intro = health.canAskLevel && !health.declined } }
