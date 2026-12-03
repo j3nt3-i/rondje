@@ -63,6 +63,12 @@ Install:
 xcrun devicectl device install app --device PHONE_ID build/Build/Products/Debug-iphoneos/WatchPlanner.app
 ```
 
+## Reminders and the lock screen
+
+Under the menu, Herinneringen turns on a reminder on the morning of each run of your goal (07:30 unless you pick another time), and one the evening before the race. Each kind of run has its own set of lines, and the day picks one, so you rarely see the same one twice in a row. A run with a route gets a Bekijk de route button. The goal screen offers reminders once with a card. A goal you are only trying out reminds you of nothing.
+
+On a run day, opening Rondje or tapping the reminder puts the run on the lock screen and in the Dynamic Island as a Live Activity (target `RondjeLive`, sources in `LiveActivity/` and `Shared/`). A tap opens the route's map on the whole screen, or the workout when it has no route. It goes once Apple Health shows the run as done, or the next day. Everything is local: no server, no push.
+
 ## Rondje on the Watch
 
 The iPhone app carries a small Watch app (target `RondjeWatch`, sources in `WatchApp/`). It only shows routes: the route of your next workout that has one, on a map with you as a white arrow. It follows you from above, turned to your running direction (standing still, to where the Watch's compass points), with you a little below the middle so you see what comes. Your arrow and the map glide evenly between GPS fixes. A drag lets go of following at once and keeps the map as it is; the whole route button then appears bottom left, and follow me bottom right is lime while it follows you; tapping it then lets go too. Without a location after a few seconds, a small note says Rondje is still looking (never in the simulator, which often has none). The crown zooms, also while following. The time stays, as the Watch always shows it. You run in Apple's Workout app as usual and open Rondje on the Watch to see the way. Which route: it opens on the first workout from today on that has a GPX route and that Apple Health does not show as done yet. The list button top left, always there, shows your coming workouts with a route (up to 8) with day and route name, to look at another one; tapping the next one again goes back to following the plan. The iPhone sends them over by itself whenever your plan, your runs or a route name change; the Watch keeps the last one, so it also works without the iPhone nearby. Your location is only shown, never stored.

@@ -4,6 +4,8 @@ import WorkoutKit
 struct WorkoutDetailView: View {
     let workout: PlannedWorkout
     let event: TrainingSchedule
+    /// Opens the route's map at once, from the lock screen or a reminder.
+    var openMap = false
 
     @Environment(Planner.self) private var planner
     @Environment(ScheduleStore.self) private var store
@@ -108,7 +110,7 @@ struct WorkoutDetailView: View {
 
             RouteSection(workout: current, eventName: event.name,
                          useDistance: isOnePlainRun ? { useDistance($0) } : nil,
-                         picker: $routePicker)
+                         picker: $routePicker, openMap: openMap)
 
             Section {
                 Button {

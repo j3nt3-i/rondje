@@ -23,6 +23,8 @@ struct EventView: View {
     @State private var confirmDelete = false
     @State private var confirmNew = false
     @State private var confirmEndTrial = false
+    @State private var showReminders = false
+    @Environment(Reminders.self) private var reminders
     @State private var message: Message?
     /// True while the hero is under the buttons: they take the goal's colour then.
     @State private var heroOnTop = true
@@ -73,6 +75,9 @@ struct EventView: View {
             }
             if health.canAsk {
                 healthCard
+            } else if reminders.canAsk, !event.isTrial, !event.workouts.isEmpty {
+                // One card at a time: Apple Health first, then reminders.
+                RemindersCard()
             }
             if event.workouts.isEmpty {
                 VStack(spacing: 14) {
@@ -159,6 +164,7 @@ struct EventView: View {
                         }
                         .disabled(event.workouts.allSatisfy { ScheduleDates.isPast($0.date) || planner.onWatch($0.id, in: event) })
                     }
+                    Button("Herinneringen", systemImage: "bell") { showReminders = true }
                     Button("Wijzig schema", systemImage: "list.bullet.rectangle") { showEditSchedule = true }
                     Button("Wijzig naam en datum", systemImage: "pencil") { showEdit = true }
                     Button("Kopieer als tekst", systemImage: "doc.on.doc") {
@@ -183,6 +189,7 @@ struct EventView: View {
         // The goal's own colour while the hero is behind the buttons; lime once it scrolled away.
         .tint(heroOnTop ? GoalStyle(event).color : Theme.accent)
 
+        .sheet(isPresented: $showReminders) { RemindersView() }
         .sheet(isPresented: $showEditSchedule) {
             EditScheduleView(event: event)
         }

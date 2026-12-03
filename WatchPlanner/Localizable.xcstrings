@@ -4546,6 +4546,506 @@
           }
         }
       }
+    },
+    "Bekijk de route": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See the route"
+          }
+        }
+      }
+    },
+    "Morgen is %@. Leg je spullen klaar en ga op tijd naar bed.": {
+      "comment": "Reminder the evening before the race; the goal name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow is %@. Lay out your gear and get to bed on time."
+          }
+        }
+      }
+    },
+    "Je route staat klaar.": {
+      "comment": "End of a reminder for a run with a GPX route",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your route is ready."
+          }
+        }
+      }
+    },
+    "Zo ziet je herinnering eruit op de dag van een training.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is how your reminder looks on the day of a run."
+          }
+        }
+      }
+    },
+    "Vandaag lekker rustig. Praten moet kunnen.": {
+      "comment": "Reminder title for an easy run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nice and easy today. You should be able to chat."
+          }
+        }
+      }
+    },
+    "Je benen hebben zin in een rondje.": {
+      "comment": "Reminder title for an easy run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your legs fancy a run."
+          }
+        }
+      }
+    },
+    "Geen haast vandaag. Gewoon lekker lopen.": {
+      "comment": "Reminder title for an easy run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No rush today. Just enjoy the run."
+          }
+        }
+      }
+    },
+    "Tijd voor kilometers met een glimlach.": {
+      "comment": "Reminder title for an easy run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time for some smiley kilometres."
+          }
+        }
+      }
+    },
+    "Zone 2 belt. Neem je op?": {
+      "comment": "Reminder title for an easy run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone 2 is calling. Picking up?"
+          }
+        }
+      }
+    },
+    "Rustig rondje, grote winst.": {
+      "comment": "Reminder title for an easy run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy run, big gains."
+          }
+        }
+      }
+    },
+    "Vandaag wint de schildpad.": {
+      "comment": "Reminder title for an easy run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today the tortoise wins."
+          }
+        }
+      }
+    },
+    "Schoenen aan, tempo uit.": {
+      "comment": "Reminder title for an easy run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoes on, pace off."
+          }
+        }
+      }
+    },
+    "Intervaldag! Je stopwatch heeft er zin in.": {
+      "comment": "Reminder title for an interval run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interval day! Your stopwatch is ready for it."
+          }
+        }
+      }
+    },
+    "Vandaag mag het even pijn doen. Een beetje.": {
+      "comment": "Reminder title for an interval run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today it may hurt a bit. Just a bit."
+          }
+        }
+      }
+    },
+    "Hard, rustig, hard, rustig. Je kent het riedeltje.": {
+      "comment": "Reminder title for an interval run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fast, easy, fast, easy. You know the tune."
+          }
+        }
+      }
+    },
+    "Vandaag train je je snelle benen.": {
+      "comment": "Reminder title for an interval run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today you train your fast legs."
+          }
+        }
+      }
+    },
+    "Even diep gaan. Daarna mag je trots zijn.": {
+      "comment": "Reminder title for an interval run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dig deep for a bit. Then be proud."
+          }
+        }
+      }
+    },
+    "De herhalingen staan klaar. Jij ook?": {
+      "comment": "Reminder title for an interval run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reps are ready. Are you?"
+          }
+        }
+      }
+    },
+    "Snel worden oefen je. Vandaag dus.": {
+      "comment": "Reminder title for an interval run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting fast takes practice. So, today."
+          }
+        }
+      }
+    },
+    "Heuvels vandaag. Omhoog is ook vooruit.": {
+      "comment": "Reminder title for a hill run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hills today. Up is forward too."
+          }
+        }
+      }
+    },
+    "Bergop trainen, bergaf genieten.": {
+      "comment": "Reminder title for a hill run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train uphill, enjoy downhill."
+          }
+        }
+      }
+    },
+    "Vandaag maak je vrienden met een helling.": {
+      "comment": "Reminder title for a hill run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today you make friends with a slope."
+          }
+        }
+      }
+    },
+    "Kuiten, maak je klaar.": {
+      "comment": "Reminder title for a hill run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calves, get ready."
+          }
+        }
+      }
+    },
+    "Elke heuvel van vandaag scheelt straks op de route.": {
+      "comment": "Reminder title for a hill run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every hill today pays off on race day."
+          }
+        }
+      }
+    },
+    "Klimmen maakt sterk. En een beetje moe.": {
+      "comment": "Reminder title for a hill run",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Climbing makes you strong. And a bit tired."
+          }
+        }
+      }
+    },
+    "Het is zover. Vandaag is de grote dag!": {
+      "comment": "Reminder title on race day",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is it. Today is the big day!"
+          }
+        }
+      }
+    },
+    "Racedag! Alles wat je trainde komt nu samen.": {
+      "comment": "Reminder title on race day",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Race day! Everything you trained for comes together now."
+          }
+        }
+      }
+    },
+    "Startnummer op, schoenen aan. Zet hem op!": {
+      "comment": "Reminder title on race day",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bib on, shoes on. Go get it!"
+          }
+        }
+      }
+    },
+    "Vandaag loop je je race. Geniet ervan.": {
+      "comment": "Reminder title on race day",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today you run your race. Enjoy it."
+          }
+        }
+      }
+    },
+    "Morgen is het zover!": {
+      "comment": "Reminder title the evening before the race",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow is the day!"
+          }
+        }
+      }
+    },
+    "Nog één nachtje slapen.": {
+      "comment": "Reminder title the evening before the race",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just one more sleep."
+          }
+        }
+      }
+    },
+    "Het werk is gedaan. Morgen is het feest.": {
+      "comment": "Reminder title the evening before the race",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The work is done. Tomorrow is the party."
+          }
+        }
+      }
+    },
+    "Herinner me op de dag zelf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me on the day"
+          }
+        }
+      }
+    },
+    "Hoe laat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What time"
+          }
+        }
+      }
+    },
+    "Meldingen van Rondje staan uit op je iPhone.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications from Rondje are off on your iPhone."
+          }
+        }
+      }
+    },
+    "Open Instellingen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "Elke keer een andere tekst, met wat je gaat doen. De avond voor je race krijg je er ook een.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A different line every time, with what you will do. You get one the evening before your race too."
+          }
+        }
+      }
+    },
+    "Live Activity op je lockscreen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live Activity on your Lock Screen"
+          }
+        }
+      }
+    },
+    "Op een trainingsdag staat je training op je lockscreen zodra je Rondje opent of op de herinnering tikt. Heeft hij een route, dan tik je erop en zie je meteen de kaart.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a run day, your run shows on your Lock Screen as soon as you open Rondje or tap the reminder. If it has a route, tap it to go straight to the map."
+          }
+        }
+      }
+    },
+    "Komt eraan…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On its way…"
+          }
+        }
+      }
+    },
+    "Stuur een voorbeeld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send an example"
+          }
+        }
+      }
+    },
+    "Over 5 seconden, zoals je hem krijgt voor je volgende training.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 seconds, as you will get it for your next run."
+          }
+        }
+      }
+    },
+    "Herinneringen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders"
+          }
+        }
+      }
+    },
+    "Klaar": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Een seintje op de ochtend van elke training, elke keer met een andere tekst. Op de dag zelf staat je training ook op je lockscreen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A nudge on the morning of every run, with a different line each time. On the day, your run is on your Lock Screen too."
+          }
+        }
+      }
+    },
+    "Zet aan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on"
+          }
+        }
+      }
+    },
+    "Training bestaat niet meer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This run no longer exists"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

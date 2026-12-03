@@ -4,6 +4,7 @@ import SwiftUI
 
 struct EventsView: View {
     @Environment(ScheduleStore.self) private var store
+    @Environment(Router.self) private var router
 
     /// The new goal being made. One value, not a flag next to a Bool: a sheet built from
     /// isPresented can read a flag set in the same tap before it changed.
@@ -15,7 +16,9 @@ struct EventsView: View {
     }
 
     var body: some View {
+        @Bindable var router = router
         NavigationStack {
+            Group {
             if let goal = store.current {
                 EventView(eventName: goal.name, onNewGoal: { newGoal = $0 ? .trial : .real })
                     .id(goal.name)
@@ -26,8 +29,25 @@ struct EventsView: View {
                 EmptyHome { newGoal = .real }
                     .navigationTitle("Rondje")
             }
+            }
+            // From a reminder or the lock screen: the run, or straight its map.
+            .navigationDestination(item: $router.target) { target in
+                if let (event, workout) = find(target.workoutID) {
+                    WorkoutDetailView(workout: workout, event: event, openMap: target.map)
+                } else {
+                    ContentUnavailableView("Training bestaat niet meer", systemImage: "figure.run")
+                }
+            }
         }
         .sheet(item: $newGoal) { NewGoalFlow(trial: $0 == .trial) }
+    }
+
+    /// A run of your own goal first: reminders and the lock screen only know those.
+    private func find(_ id: String) -> (TrainingSchedule, PlannedWorkout)? {
+        for e in store.events.filter({ !$0.isTrial }) + store.events.filter(\.isTrial) {
+            if let w = e.workouts.first(where: { $0.id == id }) { return (e, w) }
+        }
+        return nil
     }
 }
 

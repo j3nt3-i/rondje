@@ -23,7 +23,10 @@ struct RouteSection: View {
     /// Opens the list of your routes or Files. Those are shown by the workout screen, outside the list:
     /// a sheet in a list row stops working once its row is replaced, as happens when a route is picked.
     @Binding var picker: RoutePickerState
+    /// Opens the map on the whole screen as soon as the route is there.
+    var openMap = false
     @State private var fullMap = false
+    @State private var openedMap = false
 
     static let gpx = UTType(filenameExtension: "gpx", conformingTo: .xml) ?? .xml
 
@@ -95,6 +98,10 @@ struct RouteSection: View {
             let stored = workout.route.flatMap { RouteFiles.stored($0) }
             route = stored?.route
             routeTitle = stored?.title
+            if openMap, !openedMap, route != nil {
+                openedMap = true
+                fullMap = true
+            }
         }
         .task(id: RanKey(run: health.done[workout.id], canAsk: health.canAskRoutes)) {
             guard let run = health.done[workout.id] else { ran = []; return }
