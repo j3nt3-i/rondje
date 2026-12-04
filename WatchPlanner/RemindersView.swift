@@ -82,37 +82,93 @@ struct RemindersView: View {
     }
 }
 
-/// On the goal screen while reminders are off: asks once.
-struct RemindersCard: View {
+/// Before Apple's question: why Rondje would like to send you something. Shown once.
+struct RemindersIntro: View {
     @Environment(Reminders.self) private var reminders
+    @Environment(\.dismiss) private var dismiss
+    @State private var asking = false
 
     var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                Label("Herinner me op de dag zelf", systemImage: "bell.fill")
-                    .font(.headline)
-                Text("Een seintje op de ochtend van elke training, elke keer met een andere tekst. Op de dag zelf staat je training ook op je lockscreen.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                HStack(spacing: 16) {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Image(systemName: "bell.badge.fill")
+                            .font(.system(size: 30))
+                            .foregroundStyle(.black)
+                            .frame(width: 64, height: 64)
+                            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 16))
+                            .accessibilityHidden(true)
+                        Text("Mis geen training")
+                            .font(.system(size: 34, weight: .bold))
+                        Text("Mag Rondje je een seintje geven op de dagen dat je loopt?")
+                            .foregroundStyle(.secondary)
+                    }
+                    VStack(alignment: .leading, spacing: 22) {
+                        row("sun.max.fill", "Op de dag zelf",
+                            "Een seintje in de ochtend met wat je gaat doen. Elke keer een andere tekst, en hoe laat kies je zelf.")
+                        row("lock.iphone", "Je training op je lockscreen",
+                            "Tijdens het lopen zie je met één tik je route op de kaart.")
+                        row("flag.checkered", "De avond voor je race",
+                            "Nog één seintje: startnummer klaarleggen en op tijd naar bed.")
+                        row("moon.zzz.fill", "Verder niks",
+                            "Geen seintjes op rustdagen en geen reclame.")
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 14) {
                     Button {
-                        Task { await reminders.turnOn() }
+                        asking = true
+                        Task {
+                            await reminders.turnOn()
+                            if !reminders.on { reminders.declined = true }
+                            dismiss()
+                        }
                     } label: {
                         Text("Zet aan")
-                            .font(.subheadline.bold())
+                            .font(.headline)
                             .foregroundStyle(.black)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 9)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
                             .background(Theme.accent, in: Capsule())
                     }
-                    .buttonStyle(.borderless)
-                    Button("Niet nu") { withAnimation { reminders.declined = true } }
+                    .disabled(asking)
+                    Button("Niet nu") { dismiss() }
                         .font(.subheadline)
-                        .buttonStyle(.borderless)
                         .foregroundStyle(.secondary)
+                        .disabled(asking)
+                    Text("Hierna vraagt je iPhone of Rondje meldingen mag sturen. Later aanpassen kan bij Herinneringen in het menu.")
+                        .font(.footnote)
+                        .foregroundStyle(.tertiary)
+                        .multilineTextAlignment(.center)
                 }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(.background)
             }
-            .padding(.vertical, 6)
+            .navigationTitle("Herinneringen")
+            .navigationBarTitleDisplayMode(.inline)
         }
+        .interactiveDismissDisabled(asking)
+        // However you leave, it asks only once.
+        .onDisappear { if !reminders.on { reminders.declined = true } }
+    }
+
+    private func row(_ icon: String, _ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: icon)
+                .font(.title2)
+                .foregroundStyle(Theme.accent)
+                .frame(width: 32)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.headline)
+                Text(text).font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

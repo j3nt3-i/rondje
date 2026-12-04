@@ -5017,16 +5017,6 @@
         }
       }
     },
-    "Een seintje op de ochtend van elke training, elke keer met een andere tekst. Op de dag zelf staat je training ook op je lockscreen.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A nudge on the morning of every run, with a different line each time. On the day, your run is on your Lock Screen too."
-          }
-        }
-      }
-    },
     "Zet aan": {
       "localizations": {
         "en": {
@@ -5043,6 +5033,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "This run no longer exists"
+          }
+        }
+      }
+    },
+    "Mis geen training": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never miss a run"
+          }
+        }
+      }
+    },
+    "Mag Rondje je een seintje geven op de dagen dat je loopt?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can Rondje give you a nudge on the days you run?"
+          }
+        }
+      }
+    },
+    "Op de dag zelf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the day itself"
+          }
+        }
+      }
+    },
+    "Een seintje in de ochtend met wat je gaat doen. Elke keer een andere tekst, en hoe laat kies je zelf.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A nudge in the morning with what you'll do. A different line every time, at a time you choose."
+          }
+        }
+      }
+    },
+    "Je training op je lockscreen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your run on your lock screen"
+          }
+        }
+      }
+    },
+    "Tijdens het lopen zie je met één tik je route op de kaart.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you run, one tap shows your route on the map."
+          }
+        }
+      }
+    },
+    "De avond voor je race": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The night before your race"
+          }
+        }
+      }
+    },
+    "Nog één seintje: startnummer klaarleggen en op tijd naar bed.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One more nudge: lay out your bib and get to bed on time."
+          }
+        }
+      }
+    },
+    "Verder niks": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing else"
+          }
+        }
+      }
+    },
+    "Geen seintjes op rustdagen en geen reclame.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No nudges on rest days and no ads."
+          }
+        }
+      }
+    },
+    "Hierna vraagt je iPhone of Rondje meldingen mag sturen. Later aanpassen kan bij Herinneringen in het menu.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next, your iPhone asks if Rondje may send notifications. You can change this later under Reminders in the menu."
           }
         }
       }

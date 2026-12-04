@@ -24,6 +24,7 @@ struct EventView: View {
     @State private var confirmNew = false
     @State private var confirmEndTrial = false
     @State private var showReminders = false
+    @State private var showRemindersIntro = false
     @Environment(Reminders.self) private var reminders
     @State private var message: Message?
     /// True while the hero is under the buttons: they take the goal's colour then.
@@ -75,9 +76,6 @@ struct EventView: View {
             }
             if health.canAsk {
                 healthCard
-            } else if reminders.canAsk, !event.isTrial, !event.workouts.isEmpty {
-                // One card at a time: Apple Health first, then reminders.
-                RemindersCard()
             }
             if event.workouts.isEmpty {
                 VStack(spacing: 14) {
@@ -190,6 +188,16 @@ struct EventView: View {
         .tint(heroOnTop ? GoalStyle(event).color : Theme.accent)
 
         .sheet(isPresented: $showReminders) { RemindersView() }
+        .sheet(isPresented: $showRemindersIntro) { RemindersIntro() }
+        // Once, when there is a plan to be reminded of: why, and then Apple's own question.
+        .task(id: mayAskReminders(event)) {
+            guard mayAskReminders(event) else { return }
+            try? await Task.sleep(for: .seconds(1))
+            await reminders.refreshStatus()
+            guard mayAskReminders(event), reminders.status == .notDetermined,
+                  !showAdd, !showEdit, !showEditSchedule, !showReminders else { return }
+            showRemindersIntro = true
+        }
         .sheet(isPresented: $showEditSchedule) {
             EditScheduleView(event: event)
         }
@@ -316,6 +324,11 @@ struct EventView: View {
     }
 
     /// Asks once to link Apple Health, so workouts tick themselves off.
+    /// Apple Health first: one question at a time.
+    private func mayAskReminders(_ event: TrainingSchedule) -> Bool {
+        reminders.canAsk && !health.canAsk && !event.isTrial && !event.workouts.isEmpty
+    }
+
     private var healthCard: some View {
         Section {
             VStack(alignment: .leading, spacing: 10) {

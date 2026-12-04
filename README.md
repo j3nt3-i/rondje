@@ -65,7 +65,7 @@ xcrun devicectl device install app --device PHONE_ID build/Build/Products/Debug-
 
 ## Reminders and the lock screen
 
-Under the menu, Herinneringen turns on a reminder on the morning of each run of your goal (07:30 unless you pick another time), and one the evening before the race. Each kind of run has its own set of lines, and the day picks one, so you rarely see the same one twice in a row. A run with a route gets a Bekijk de route button. The goal screen offers reminders once with a card. A goal you are only trying out reminds you of nothing.
+Under the menu, Herinneringen turns on a reminder on the morning of each run of your goal (07:30 unless you pick another time), and one the evening before the race. Each kind of run has its own set of lines, and the day picks one, so you rarely see the same one twice in a row. A run with a route gets a Bekijk de route button. Once your goal has runs (and the Apple Health question is answered), a sheet explains once why Rondje would like to send reminders, before the iPhone's own question. Niet nu, or swiping it away, means it does not ask again. A goal you are only trying out reminds you of nothing.
 
 On a run day, opening Rondje or tapping the reminder puts the run on the lock screen and in the Dynamic Island as a Live Activity (target `RondjeLive`, sources in `LiveActivity/` and `Shared/`). A tap opens the route's map on the whole screen, or the workout when it has no route. It goes once Apple Health shows the run as done, or the next day. Everything is local: no server, no push.
 
