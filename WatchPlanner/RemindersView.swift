@@ -33,7 +33,7 @@ struct RemindersView: View {
                             .font(.footnote.bold())
                         }
                     } else {
-                        Text("Elke keer een andere tekst, met wat je gaat doen. De avond voor je race krijg je er ook een.")
+                        Text("Met wat je gaat doen. De avond voor je race krijg je er ook een.")
                     }
                 }
 
@@ -86,7 +86,11 @@ struct RemindersView: View {
 struct RemindersIntro: View {
     @Environment(Reminders.self) private var reminders
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var asking = false
+
+    /// You said no to the iPhone before.
+    private var denied: Bool { reminders.status == .denied }
 
     var body: some View {
         NavigationStack {
@@ -106,9 +110,7 @@ struct RemindersIntro: View {
                     }
                     VStack(alignment: .leading, spacing: 22) {
                         row("sun.max.fill", "Op de dag zelf",
-                            "Een seintje in de ochtend met wat je gaat doen. Elke keer een andere tekst, en hoe laat kies je zelf.")
-                        row("lock.iphone", "Je training op je lockscreen",
-                            "Tijdens het lopen zie je met één tik je route op de kaart.")
+                            "Een seintje in de ochtend met wat je gaat doen. Hoe laat kies je zelf.")
                         row("flag.checkered", "De avond voor je race",
                             "Nog één seintje: startnummer klaarleggen en op tijd naar bed.")
                         row("moon.zzz.fill", "Verder niks",
@@ -121,6 +123,13 @@ struct RemindersIntro: View {
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 14) {
                     Button {
+                        if denied {
+                            // The iPhone asks only once: from here on it is a switch in Settings.
+                            reminders.on = true
+                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                            dismiss()
+                            return
+                        }
                         asking = true
                         Task {
                             await reminders.turnOn()
@@ -128,7 +137,7 @@ struct RemindersIntro: View {
                             dismiss()
                         }
                     } label: {
-                        Text("Zet aan")
+                        (denied ? Text("Zet aan in Instellingen") : Text("Zet aan"))
                             .font(.headline)
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
@@ -140,7 +149,9 @@ struct RemindersIntro: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .disabled(asking)
-                    Text("Hierna vraagt je iPhone of Rondje meldingen mag sturen. Later aanpassen kan bij Herinneringen in het menu.")
+                    (denied
+                        ? Text("Meldingen van Rondje staan uit op je iPhone. Zet ze aan bij Meldingen en kom dan terug.")
+                        : Text("Hierna vraagt je iPhone of Rondje meldingen mag sturen. Later aanpassen kan bij Herinneringen in het menu."))
                         .font(.footnote)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)

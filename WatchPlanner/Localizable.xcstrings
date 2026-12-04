@@ -4937,16 +4937,6 @@
         }
       }
     },
-    "Elke keer een andere tekst, met wat je gaat doen. De avond voor je race krijg je er ook een.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A different line every time, with what you will do. You get one the evening before your race too."
-          }
-        }
-      }
-    },
     "Live Activity op je lockscreen": {
       "localizations": {
         "en": {
@@ -5067,36 +5057,6 @@
         }
       }
     },
-    "Een seintje in de ochtend met wat je gaat doen. Elke keer een andere tekst, en hoe laat kies je zelf.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A nudge in the morning with what you'll do. A different line every time, at a time you choose."
-          }
-        }
-      }
-    },
-    "Je training op je lockscreen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your run on your lock screen"
-          }
-        }
-      }
-    },
-    "Tijdens het lopen zie je met één tik je route op de kaart.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "While you run, one tap shows your route on the map."
-          }
-        }
-      }
-    },
     "De avond voor je race": {
       "localizations": {
         "en": {
@@ -5143,6 +5103,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Next, your iPhone asks if Rondje may send notifications. You can change this later under Reminders in the menu."
+          }
+        }
+      }
+    },
+    "Zet aan in Instellingen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on in Settings"
+          }
+        }
+      }
+    },
+    "Meldingen van Rondje staan uit op je iPhone. Zet ze aan bij Meldingen en kom dan terug.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications for Rondje are off on your iPhone. Turn them on under Notifications, then come back."
+          }
+        }
+      }
+    },
+    "Een seintje in de ochtend met wat je gaat doen. Hoe laat kies je zelf.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A nudge in the morning with what you'll do. You pick the time."
+          }
+        }
+      }
+    },
+    "Met wat je gaat doen. De avond voor je race krijg je er ook een.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With what you'll do. You get one the night before your race too."
           }
         }
       }

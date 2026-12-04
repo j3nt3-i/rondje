@@ -40,7 +40,7 @@ final class Reminders: NSObject {
     var minutes: Int { didSet { defaults.set(minutes, forKey: "reminderMinutes"); reschedule() } }
     /// Today's run on the lock screen.
     var liveActivity: Bool { didSet { defaults.set(liveActivity, forKey: "liveActivity"); liveActivityChanged() } }
-    /// "Niet nu" on the card that offers reminders.
+    /// "Niet nu" on the sheet that offers reminders.
     var declined: Bool { didSet { defaults.set(declined, forKey: "remindersDeclined") } }
     private(set) var status: UNAuthorizationStatus = .notDetermined
 
@@ -73,8 +73,9 @@ final class Reminders: NSObject {
         ])
     }
 
-    /// The card that offers reminders: not when they are on, after "Niet nu", or when the phone says no.
-    var canAsk: Bool { !on && !declined && status != .denied }
+    /// The sheet that offers reminders: not when they are on or after "Niet nu". Also when you said no
+    /// to the iPhone before: it then sends you to Settings, as the iPhone asks only once.
+    var canAsk: Bool { !on && !declined && (status == .notDetermined || status == .denied) }
 
     /// Asks the phone, then turns reminders on when it may.
     func turnOn() async {

@@ -194,7 +194,7 @@ struct EventView: View {
             guard mayAskReminders(event) else { return }
             try? await Task.sleep(for: .seconds(1))
             await reminders.refreshStatus()
-            guard mayAskReminders(event), reminders.status == .notDetermined,
+            guard mayAskReminders(event),
                   !showAdd, !showEdit, !showEditSchedule, !showReminders else { return }
             showRemindersIntro = true
         }
