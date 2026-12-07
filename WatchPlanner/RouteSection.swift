@@ -417,13 +417,18 @@ struct RouteMap: View {
     var startFollowing = false
     /// The small map runs up under the bar at the top: keeps the route below it.
     var topInset: CGFloat = 0
-    /// Room kept free at the bottom of the small map, where the page lies over it.
+    /// Behind a page: where on the screen the page begins, so the route stays above it.
     var bottomInset: CGFloat = 0
     /// The heights shown under the full map: the planned route's, or else the run's.
     var elevation: GPXRoute?
     /// The heights under the full map, open or folded to one line.
     @AppStorage("elevationOpen") private var elevationOpen = true
-    @State private var panelHeight: CGFloat = 0
+    /// Measured once shown. Until then a good guess, so the map does not shift a second time.
+    @State private var measuredPanel: CGFloat?
+    private var panelHeight: CGFloat {
+        guard elevation?.hasElevation == true else { return 0 }
+        return measuredPanel ?? (elevationOpen ? 162 : 54)
+    }
     /// Made once, not on every frame.
     private let coords: [CLLocationCoordinate2D]
     /// Lets the compass and scale sit where Rondje puts them, clear of the cross and the status bar.
@@ -487,6 +492,32 @@ struct RouteMap: View {
     private static let flightSeconds: Double = 0.7
 
     private var wholeRoute: MapCameraPosition { .rect(Self.rect(coords + ran)) }
+
+    /// The map behind a workout's page: as big as the screen, with the route in the open space
+    /// from topInset down to bottomInset, both measured from the top of the screen. Its margins are
+    /// those of the full map, so growing it only moves the camera; MapKit does not draw past
+    /// margins that change while they animate.
+    private var behind: Bool { topInset > 0 }
+    /// Where the map lies on the screen. MapKit draws to the screen's edges but fits routes in here.
+    @State private var mapFrame: CGRect = .zero
+
+    /// Where the map rests: the whole route, or behind a page, the route above the page.
+    private var restingPosition: MapCameraPosition {
+        guard behind, !interactive, mapFrame.height > 0 else { return wholeRoute }
+        let r = Self.rect(coords + ran)
+        // The part of the screen MapKit fits a rect into, with the full map's margins. A rect of
+        // exactly that shape fills it, so every point of it lands where this works out.
+        let viewTop = mapFrame.minY
+        let width = max(1, mapFrame.width - 36)
+        let height = max(1, mapFrame.maxY - (30 + panelHeight) - viewTop)
+        // The open space above the page, where the route should sit.
+        let top = topInset
+        let bottom = max(top + 1, bottomInset)
+        let scale = max(r.size.width / width, r.size.height / (bottom - top))
+        let middle = (top + bottom) / 2 - viewTop
+        let origin = MKMapPoint(x: r.midX - width / 2 * scale, y: r.midY - middle * scale)
+        return .rect(MKMapRect(origin: origin, size: MKMapSize(width: width * scale, height: height * scale)))
+    }
     private var followingYou: Bool { mode == .following && marker != nil }
 
     struct Marker: Equatable {
@@ -560,12 +591,15 @@ struct RouteMap: View {
         .mapControls {}
         // Keeps Apple's map credit clear of the rounded screen corner. Set on the map itself,
         // before it runs under the edges, so MapKit lays its credit out inside this margin.
-        .safeAreaPadding(.bottom, interactive ? 30 + panelHeight : bottomInset)
-        .safeAreaPadding(.top, interactive ? 0 : topInset)
-        .safeAreaPadding(.horizontal, interactive ? 18 : 0)
+        .safeAreaPadding(.bottom, interactive || behind ? 30 + panelHeight : 0)
+        .safeAreaPadding(.horizontal, interactive || behind ? 18 : 0)
         // Only the map runs under the status bar and home indicator; the buttons on top stay clear.
         // The map behind a workout runs up under the status bar too; its page keeps the rest.
-        .ignoresSafeArea(edges: interactive ? .all : (topInset > 0 ? .top : []))
+        .ignoresSafeArea(edges: interactive || behind ? .all : [])
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            mapFrame = frame
+            if !interactive, mode == .whole { position = restingPosition }
+        }
         .background {
             if interactive {
                 MapTouches { down in
@@ -599,7 +633,13 @@ struct RouteMap: View {
             }
         }
         .onAppear {
-            position = wholeRoute
+            position = restingPosition
+            if behind, you == nil {
+                // Ready before the map grows; it only listens once the map is big.
+                let follower = LocationFollower()
+                follower.prepare()
+                you = follower
+            }
             if interactive { opened() }
         }
         // The map behind a workout grows into the full map and shrinks back: the same map, so it glides.
@@ -614,11 +654,11 @@ struct RouteMap: View {
         // Closed with the cross: nothing to come back to.
         .onDisappear { if interactive, workoutID != nil { MapMemory.clear() } }
         // The run comes in from Health a moment later: make room for it too.
-        .onChange(of: ran.count) { if mode == .whole { position = wholeRoute } }
+        .onChange(of: ran.count) { if mode == .whole { position = restingPosition } }
         .task(id: interactive) {
             // Runs while the full map is open; SwiftUI stops it when the map closes or shrinks.
             guard interactive else { return }
-            let follower = LocationFollower()
+            let follower = you ?? LocationFollower()
             you = follower
             follower.start()
             defer { follower.stop() }
@@ -643,11 +683,18 @@ struct RouteMap: View {
             // Leaving the app: the three hours to come back start now.
             if phase == .background { remember() }
         }
+        // Behind a page the controls are already there, unseen: building them, the height chart
+        // most of all, while the map grows would make it stutter.
         .overlay(alignment: .top) {
-            if interactive { topBar }
+            if interactive || behind {
+                topBar
+                    .opacity(interactive ? 1 : 0)
+                    .allowsHitTesting(interactive)
+                    .accessibilityHidden(!interactive)
+            }
         }
         .overlay(alignment: .bottom) {
-            if interactive {
+            if interactive || behind {
                 VStack(spacing: 0) {
                     HStack(alignment: .bottom) {
                         // Bottom left, out of the way, just above Apple's map credit.
@@ -661,9 +708,12 @@ struct RouteMap: View {
                         ElevationPanel(route: elevation, open: $elevationOpen)
                             .padding(.horizontal, 12)
                             .padding(.bottom, 4)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height + 4 } action: { panelHeight = $0 }
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height + 4 } action: { measuredPanel = $0 }
                     }
                 }
+                .opacity(interactive ? 1 : 0)
+                .allowsHitTesting(interactive)
+                .accessibilityHidden(!interactive)
             }
         }
         .mapScope(mapScope)
@@ -825,6 +875,8 @@ struct RouteMap: View {
 
     /// Now the full map.
     private func opened() {
+        // Glide from the route above the page to the whole route in the middle.
+        if mode == .whole { withAnimation(.smooth(duration: 0.5)) { position = wholeRoute } }
         if startFollowing {
             // Back from leaving the app: follow again as soon as your location is in.
             mode = .following
@@ -839,7 +891,7 @@ struct RouteMap: View {
         mode = .whole
         flight = nil
         driving = false
-        position = wholeRoute
+        withAnimation(.smooth(duration: 0.5)) { position = restingPosition }
     }
 
     /// Notes that this map is open, and whether it follows you.
@@ -1039,18 +1091,29 @@ final class LocationFollower: NSObject, CLLocationManagerDelegate {
     private var compass: Double?
     /// Only between start() and stop(): a permission change must not start the GPS by itself.
     private var wanted = false
+    /// What the phone allows, as told to the delegate. Asking for it directly can hold up the
+    /// screen for a moment, which shows as a stutter when the map grows.
+    private var status: CLAuthorizationStatus?
+
+    /// Makes the location manager ahead of time, so starting later is instant. Starts nothing.
+    func prepare() {
+        guard manager == nil else { return }
+        let m = CLLocationManager()
+        m.delegate = self
+        m.desiredAccuracy = kCLLocationAccuracyBest
+        m.activityType = .fitness
+        m.headingFilter = 5
+        manager = m
+    }
 
     func start() {
         wanted = true
-        let m = manager ?? CLLocationManager()
-        if manager == nil {
-            m.delegate = self
-            m.desiredAccuracy = kCLLocationAccuracyBest
-            m.activityType = .fitness
-            m.headingFilter = 5
-            manager = m
-        }
-        switch m.authorizationStatus {
+        prepare()
+        guard let m = manager else { return }
+        switch status {
+        case nil:
+            // The delegate hears the permission in a moment and starts then.
+            break
         case .notDetermined:
             m.requestWhenInUseAuthorization()
         case .denied, .restricted:
@@ -1114,8 +1177,11 @@ final class LocationFollower: NSObject, CLLocationManagerDelegate {
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
         Task { @MainActor in
+            self.status = status
             self.denied = status == .denied || status == .restricted
-            guard self.wanted, status == .authorizedWhenInUse || status == .authorizedAlways else { return }
+            guard self.wanted else { return }
+            if status == .notDetermined { manager.requestWhenInUseAuthorization(); return }
+            guard status == .authorizedWhenInUse || status == .authorizedAlways else { return }
             manager.startUpdatingLocation()
             manager.startUpdatingHeading()
         }

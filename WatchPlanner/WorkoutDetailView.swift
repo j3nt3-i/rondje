@@ -126,17 +126,20 @@ struct WorkoutDetailView: View {
         .offset(y: expanded ? 600 : 0)
         .allowsHitTesting(!expanded)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(expanded ? .hidden : .visible, for: .navigationBar)
+        // The bar stays, so the screen's edges do not move while the map grows; only its buttons go.
+        .navigationBarBackButtonHidden(expanded)
         .scrollContentBackground(hasMap ? .hidden : .automatic)
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .background(alignment: .top) {
             if hasMap { mapBehind }
         }
         .toolbar {
-            if hasMap {
-                Button("Kaart", systemImage: "map") { expand() }
+            if !expanded {
+                if hasMap {
+                    Button("Kaart", systemImage: "map") { expand() }
+                }
+                Button("Wijzig") { showEdit = true }
             }
-            Button("Wijzig") { showEdit = true }
         }
         // From a reminder, or back after leaving the app: straight to the map once it is there.
         .onChange(of: hasMap, initial: true) {
@@ -207,31 +210,37 @@ struct WorkoutDetailView: View {
     /// Tapped: it grows into the full map.
     private var mapBehind: some View {
         let k = expanded ? 0 : min(1, scrolled / 260)
-        // Real heights at both ends, so the map grows evenly. The map itself runs on under the
-        // status bar and home indicator; its buttons stay clear of them.
+        // Always as big as the screen, also while it is behind the page: growing it then only
+        // slides the page and the fade away, and MapKit never has to resize while it animates.
         return GeometryReader { g in
             RouteMap(route: route, ran: ran, interactive: expanded, workoutID: workout.id,
-                        startFollowing: followMap && !followUsed, topInset: 90,
-                        bottomInset: Self.mapHeight - Self.mapPeek - 120,
-                        elevation: route?.hasElevation == true ? route : ranTrack,
-                        onClose: { shrink() })
-            .frame(height: expanded ? g.size.height : max(0, Self.mapHeight - g.safeAreaInsets.top))
-            .blur(radius: 18 * k)
-            .overlay {
-                Color.black.opacity(0.5 * k).ignoresSafeArea().allowsHitTesting(false)
-            }
-            .overlay(alignment: .bottom) {
-                // Fades into the page, so the name below the map stays easy to read.
-                LinearGradient(colors: [.clear, .black.opacity(0.7), .black],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: 260)
+                     // Behind the page the route sits in the open space above the name.
+                     startFollowing: followMap && !followUsed, topInset: 100,
+                     bottomInset: Self.mapPeek + 140,
+                     elevation: route?.hasElevation == true ? route : ranTrack,
+                     onClose: { shrink() })
+                .frame(height: g.size.height)
+                .blur(radius: 18 * k)
+                .overlay {
+                    Color.black.opacity(0.5 * k).ignoresSafeArea().allowsHitTesting(false)
+                }
+                .overlay(alignment: .top) {
+                    // Fades into the page, so the name below the map stays easy to read.
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black.opacity(0.7), .black],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 260)
+                        Color.black
+                    }
+                    .padding(.top, Self.mapHeight - 260)
+                    .ignoresSafeArea()
                     .opacity(expanded ? 0 : 1)
                     .allowsHitTesting(false)
-            }
+                }
         }
-            .allowsHitTesting(expanded)
-            .accessibilityHidden(!expanded)
-            .accessibilityAction(.escape) { shrink() }
+        .allowsHitTesting(expanded)
+        .accessibilityHidden(!expanded)
+        .accessibilityAction(.escape) { shrink() }
     }
 
     private func expand() {
