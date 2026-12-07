@@ -4,7 +4,7 @@ import WorkoutKit
 struct WorkoutDetailView: View {
     let workout: PlannedWorkout
     let event: TrainingSchedule
-    /// Opens the route's map at once, from the lock screen or a reminder.
+    /// Opens the route's map at once, from a reminder.
     var openMap = false
 
     @Environment(Planner.self) private var planner

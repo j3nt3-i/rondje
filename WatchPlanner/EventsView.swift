@@ -30,7 +30,7 @@ struct EventsView: View {
                     .navigationTitle("Rondje")
             }
             }
-            // From a reminder or the lock screen: the run, or straight its map.
+            // From a reminder: the run, or straight its map.
             .navigationDestination(item: $router.target) { target in
                 if let (event, workout) = find(target.workoutID) {
                     WorkoutDetailView(workout: workout, event: event, openMap: target.map)
@@ -42,7 +42,7 @@ struct EventsView: View {
         .sheet(item: $newGoal) { NewGoalFlow(trial: $0 == .trial) }
     }
 
-    /// A run of your own goal first: reminders and the lock screen only know those.
+    /// A run of your own goal first: reminders only know those.
     private func find(_ id: String) -> (TrainingSchedule, PlannedWorkout)? {
         for e in store.events.filter({ !$0.isTrial }) + store.events.filter(\.isTrial) {
             if let w = e.workouts.first(where: { $0.id == id }) { return (e, w) }

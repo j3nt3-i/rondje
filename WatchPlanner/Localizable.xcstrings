@@ -4937,26 +4937,6 @@
         }
       }
     },
-    "Live Activity op je lockscreen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live Activity on your Lock Screen"
-          }
-        }
-      }
-    },
-    "Op een trainingsdag staat je training op je lockscreen zodra je Rondje opent of op de herinnering tikt. Heeft hij een route, dan tik je erop en zie je meteen de kaart.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On a run day, your run shows on your Lock Screen as soon as you open Rondje or tap the reminder. If it has a route, tap it to go straight to the map."
-          }
-        }
-      }
-    },
     "Komt eraan…": {
       "localizations": {
         "en": {

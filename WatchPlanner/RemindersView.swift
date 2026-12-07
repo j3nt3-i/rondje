@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Reminders and the Live Activity: on or off, and when.
+// Reminders: on or off, and when.
 
 struct RemindersView: View {
     @Environment(Reminders.self) private var reminders
@@ -35,13 +35,6 @@ struct RemindersView: View {
                     } else {
                         Text("Met wat je gaat doen. De avond voor je race krijg je er ook een.")
                     }
-                }
-
-                Section {
-                    Toggle("Live Activity op je lockscreen", isOn: $reminders.liveActivity)
-                        .tint(Theme.accent)
-                } footer: {
-                    Text("Op een trainingsdag staat je training op je lockscreen zodra je Rondje opent of op de herinnering tikt. Heeft hij een route, dan tik je erop en zie je meteen de kaart.")
                 }
 
                 Section {

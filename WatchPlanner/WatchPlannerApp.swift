@@ -38,11 +38,9 @@ struct WatchPlannerApp: App {
                     WatchSync.shared.send(store.events, done: health.done)
                     reminders.update(store.events, done: health.done)
                 }
-                // A tap on today's run on the lock screen.
-                .onOpenURL { router.open($0) }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
-                        // Maybe a run day: then today's run goes on the lock screen.
+                        // Maybe you allowed reminders in Settings meanwhile.
                         reminders.becameActive()
                         Task { await planner.refresh(store.events) }
                         // You may just be back from a run.

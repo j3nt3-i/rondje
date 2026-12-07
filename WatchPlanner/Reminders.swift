@@ -1,11 +1,10 @@
-import ActivityKit
 import SwiftUI
 import UserNotifications
 
-// A reminder on the morning of each run, with a different line each time, and today's run on the
-// lock screen as a Live Activity. Everything stays on the phone: reminders are local notifications.
+// A reminder on the morning of each run, with a different line each time. Everything stays on the
+// phone: reminders are local notifications.
 
-/// Where a tap on a reminder or on the Live Activity takes you.
+/// Where a tap on a reminder takes you.
 @MainActor
 @Observable
 final class Router {
@@ -18,13 +17,6 @@ final class Router {
     }
 
     var target: Target?
-
-    func open(_ url: URL) {
-        guard url.scheme == "rondje", url.host == "workout",
-              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
-              let id = items.first(where: { $0.name == "id" })?.value else { return }
-        target = Target(workoutID: id, map: items.contains { $0.name == "map" })
-    }
 }
 
 @MainActor
@@ -38,8 +30,6 @@ final class Reminders: NSObject {
     var on: Bool { didSet { defaults.set(on, forKey: "reminders"); reschedule() } }
     /// When, in minutes after midnight.
     var minutes: Int { didSet { defaults.set(minutes, forKey: "reminderMinutes"); reschedule() } }
-    /// Today's run on the lock screen.
-    var liveActivity: Bool { didSet { defaults.set(liveActivity, forKey: "liveActivity"); liveActivityChanged() } }
     /// "Niet nu" on the sheet that offers reminders.
     var declined: Bool { didSet { defaults.set(declined, forKey: "remindersDeclined") } }
     private(set) var status: UNAuthorizationStatus = .notDetermined
@@ -56,7 +46,6 @@ final class Reminders: NSObject {
     override init() {
         on = defaults.bool(forKey: "reminders")
         minutes = defaults.object(forKey: "reminderMinutes") as? Int ?? 7 * 60 + 30
-        liveActivity = defaults.object(forKey: "liveActivity") as? Bool ?? true
         declined = defaults.bool(forKey: "remindersDeclined")
         super.init()
     }
@@ -94,15 +83,13 @@ final class Reminders: NSObject {
         self.events = events.filter { !$0.isTrial }
         self.done = done
         reschedule()
-        updateActivities()
     }
 
-    /// Back in the app: maybe allowed in Settings meanwhile, and maybe it is a run day.
+    /// Back in the app: maybe allowed in Settings meanwhile.
     func becameActive() {
         Task {
             await refreshStatus()
             reschedule()
-            startToday()
         }
     }
 
@@ -193,74 +180,10 @@ final class Reminders: NSObject {
         try? await UNUserNotificationCenter.current().add(r)
     }
 
-    // MARK: - Live Activity
-
-    private typealias RunActivity = Activity<RunActivityAttributes>
-
-    /// Today's run that is not done yet, from your goal.
-    private var today: (TrainingSchedule, PlannedWorkout)? {
-        let day = ScheduleDates.string(.now)
-        for e in events {
-            if let w = e.workouts.first(where: { $0.date == day && done[$0.id] == nil }) { return (e, w) }
-        }
-        return nil
-    }
-
-    /// Puts today's run on the lock screen, unless it is there already.
-    func startToday() {
-        guard liveActivity, ActivityAuthorizationInfo().areActivitiesEnabled, let (e, w) = today else { return }
-        let running = RunActivity.activities
-        if running.contains(where: { $0.attributes.workoutID == w.id && $0.activityState == .active }) { return }
-        for a in running { Task { await a.end(nil, dismissalPolicy: .immediate) } }
-        let kind = WorkoutKind(w, scheduleName: e.name, raceDate: e.raceDate)
-        let attributes = RunActivityAttributes(workoutID: w.id, name: w.name, summary: Self.summary(w),
-                                               icon: kind.icon, tint: Self.tint(kind), hasRoute: w.route != nil)
-        let cal = ScheduleDates.calendar
-        let endOfDay = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: .now))
-        _ = try? RunActivity.request(attributes: attributes,
-                                     content: ActivityContent(state: .init(), staleDate: endOfDay))
-    }
-
-    /// Done runs say so for a moment and go; runs of another day go at once.
-    private func updateActivities() {
-        let day = ScheduleDates.string(.now)
-        let all = events.flatMap(\.workouts)
-        for a in RunActivity.activities {
-            let id = a.attributes.workoutID
-            guard let w = all.first(where: { $0.id == id }), w.date == day else {
-                Task { await a.end(nil, dismissalPolicy: .immediate) }
-                continue
-            }
-            if done[id] != nil, !a.content.state.done {
-                Task {
-                    await a.end(ActivityContent(state: .init(done: true), staleDate: nil),
-                                dismissalPolicy: .after(.now.addingTimeInterval(30 * 60)))
-                }
-            }
-        }
-    }
-
-    private func liveActivityChanged() {
-        if liveActivity {
-            startToday()
-        } else {
-            for a in RunActivity.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
-        }
-    }
-
     // MARK: - Words
 
     private static func summary(_ w: PlannedWorkout) -> String {
         WorkoutText.text(for: w, zones: false, separator: " · ")
-    }
-
-    private static func tint(_ kind: WorkoutKind) -> String {
-        switch kind {
-        case .easy: "easy"
-        case .intervals: "intervals"
-        case .hills: "hills"
-        case .race: "race"
-        }
     }
 
     private static func line(_ kind: WorkoutKind, day: String) -> String {

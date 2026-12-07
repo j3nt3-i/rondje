@@ -14,20 +14,12 @@ targets:
   WatchPlanner:
     type: application
     platform: iOS
-    sources: [WatchPlanner, Shared]
-    # The Live Activity and the rondje:// links it opens.
-    info:
-      path: WatchPlanner/Info.plist
-      properties:
-        CFBundleURLTypes:
-          - CFBundleURLName: rondje
-            CFBundleURLSchemes: [rondje]
+    sources: [WatchPlanner]
     # A shared scheme, so xcodebuild -scheme WatchPlanner always works.
     scheme: {}
     # The Watch app goes inside the iPhone app and installs with it.
     dependencies:
       - target: RondjeWatch
-      - target: RondjeLive
     # Team and bundle id come from Config.xcconfig, which reads your own Local.xcconfig.
     configFiles:
       Debug: Config.xcconfig
@@ -50,29 +42,6 @@ targets:
         OTHER_LDFLAGS: "-weak_framework FoundationModels"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSSupportsLiveActivities: YES
-        SWIFT_EMIT_LOC_STRINGS: YES
-        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-
-  # Today's run on the lock screen and in the Dynamic Island.
-  RondjeLive:
-    type: app-extension
-    platform: iOS
-    sources: [LiveActivity, Shared]
-    configFiles:
-      Debug: Config.xcconfig
-      Release: Config.xcconfig
-    info:
-      path: LiveActivity/Info.plist
-      properties:
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID).live
-        GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Rondje
-        TARGETED_DEVICE_FAMILY: "1"
         SWIFT_EMIT_LOC_STRINGS: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
