@@ -34,6 +34,12 @@ struct WorkoutDetailView: View {
 
     /// A map when there is a planned route, or when you ran this one and Health has where.
     private var hasMap: Bool { route != nil || ran.count >= 2 }
+    /// Looked for the route, and for where you ran: until then it is not yet known whether a map comes.
+    @State private var routeChecked = false
+    @State private var ranChecked = false
+    private var showsIcon: Bool {
+        !hasMap && routeChecked && (health.done[workout.id] == nil || ranChecked)
+    }
 
     /// How much of the map shows above the page, and how tall the map behind it is.
     private static let mapPeek: CGFloat = 230
@@ -151,11 +157,13 @@ struct WorkoutDetailView: View {
             let stored = current.route.flatMap { RouteFiles.stored($0) }
             route = stored?.route
             routeTitle = stored?.title
+            routeChecked = true
         }
         .task(id: RouteSection.RanKey(run: health.done[workout.id], canAsk: health.canAskRoutes)) {
-            guard let run = health.done[workout.id] else { ran = []; ranTrack = nil; return }
+            guard let run = health.done[workout.id] else { ran = []; ranTrack = nil; ranChecked = true; return }
             ranTrack = await health.ranTrack(run)
             ran = ranTrack?.points.map(\.coordinate) ?? []
+            ranChecked = true
         }
         // The route pickers, each on its own layer: SwiftUI shows only one sheet per view.
         .background {
@@ -222,51 +230,60 @@ struct WorkoutDetailView: View {
 
     /// Its kind, name and day, and where it stands.
     private func title(_ kind: WorkoutKind) -> some View {
-    Section {
-        VStack(alignment: .leading, spacing: 10) {
-            KindIcon(kind: kind, size: 64)
-            Text(workout.name)
-                .font(.system(size: 32, weight: .bold))
-            Text(Format.day(workout.date))
-                .font(.headline)
-                .foregroundStyle(kind.color)
-            if planner.customIDs.contains(workout.id) {
-                HStack {
-                    Label("Bij je eigen workouts op je Watch", systemImage: "applewatch")
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                // With a map, the map is the picture. Without one, the kind of run, big.
+                if showsIcon {
+                    Image(systemName: kind.icon)
+                        .font(.system(size: 96, weight: .semibold))
+                        .foregroundStyle(kind.color)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 24)
+                        .padding(.bottom, 20)
+                        .accessibilityHidden(true)
+                }
+                Text(workout.name)
+                    .font(.system(size: 32, weight: .bold))
+                Text(Format.day(workout.date))
+                    .font(.headline)
+                    .foregroundStyle(kind.color)
+                if planner.customIDs.contains(workout.id) {
+                    HStack {
+                        Label("Bij je eigen workouts op je Watch", systemImage: "applewatch")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.accent)
+                        Spacer()
+                        Button("Weg") { planner.setCustom(workout.id, false) }
+                            .font(.caption.bold())
+                            .buttonStyle(.bordered)
+                            .buttonBorderShape(.capsule)
+                    }
+                }
+                if health.done[workout.id] != nil {
+                    Label("Gedaan", systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.bold())
+                        .foregroundStyle(Theme.accent)
+                }
+                if planner.onWatch(workout.id, in: event) {
+                    Label(ScheduleDates.watchVisibleFrom(workout.date).map {
+                              String(localized: "Toegevoegd, verschijnt \(Format.shortDay($0).lowercased()) op je Watch", comment: "The day, like do 26 nov")
+                          } ?? String(localized: "Staat op je Watch"),
+                          systemImage: "applewatch")
                         .font(.subheadline)
                         .foregroundStyle(Theme.accent)
-                    Spacer()
-                    Button("Weg") { planner.setCustom(workout.id, false) }
-                        .font(.caption.bold())
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.capsule)
-                }
-            }
-            if health.done[workout.id] != nil {
-                Label("Gedaan", systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.accent)
-            }
-            if planner.onWatch(workout.id, in: event) {
-                Label(ScheduleDates.watchVisibleFrom(workout.date).map {
-                          String(localized: "Toegevoegd, verschijnt \(Format.shortDay($0).lowercased()) op je Watch", comment: "The day, like do 26 nov")
-                      } ?? String(localized: "Staat op je Watch"),
-                      systemImage: "applewatch")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.accent)
-                if ScheduleDates.watchVisibleFrom(workout.date) != nil {
-                    Text("Zie je hem nog niet in Rondje op je Watch? Dat klopt, hij staat daar op de dag zelf. Eerder kijken: open Workout, tik bij Rondje op de drie puntjes en dan op View More. Onder Upcoming staat hij.")
-                        .font(.footnote)
+                    if ScheduleDates.watchVisibleFrom(workout.date) != nil {
+                        Text("Zie je hem nog niet in Rondje op je Watch? Dat klopt, hij staat daar op de dag zelf. Eerder kijken: open Workout, tik bij Rondje op de drie puntjes en dan op View More. Onder Upcoming staat hij.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                } else if ScheduleDates.isPast(workout.date), health.done[workout.id] == nil {
+                    Label("Geweest", systemImage: "clock.arrow.circlepath")
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
-            } else if ScheduleDates.isPast(workout.date), health.done[workout.id] == nil {
-                Label("Geweest", systemImage: "clock.arrow.circlepath")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
             }
-        }
-        .padding(.vertical, 6)
-        .listRowBackground(Color.clear)
+            .padding(.vertical, 6)
+            .listRowBackground(Color.clear)
     }
     }
 
