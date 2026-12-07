@@ -45,6 +45,8 @@ struct WorkoutDetailView: View {
     /// How much of the map shows above the page, and how tall the map behind it is.
     private static let mapPeek: CGFloat = 230
     private static let mapHeight: CGFloat = 560
+    /// Without a map: the open space above the name where the kind of run shows.
+    private static let iconPeek: CGFloat = 200
 
     /// The workout as stored now, so a route added here shows right away.
     private var current: PlannedWorkout {
@@ -61,17 +63,19 @@ struct WorkoutDetailView: View {
     var body: some View {
         let kind = WorkoutKind(workout, scheduleName: event.name, raceDate: event.raceDate)
         List {
-            if hasMap {
-                // Like Apple Fitness: the map lies behind the page, and the page slides up over it.
-                // This open space shows it; a tap opens it on the whole screen.
+            if hasMap || showsIcon {
+                // Like Apple Fitness: the map, or without one the kind of run, lies behind the page,
+                // and the page slides up over it. This open space shows it; a tap opens the map.
                 Section {
                 } header: {
-                    Button { expand() } label: {
+                    Button { if hasMap { expand() } } label: {
                         Color.clear
-                            .frame(height: Self.mapPeek)
+                            .frame(height: hasMap ? Self.mapPeek : Self.iconPeek)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .disabled(!hasMap)
+                    .accessibilityHidden(!hasMap)
                     .accessibilityLabel(Text("Kaart met je route"))
                     .accessibilityHint(Text("Opent de kaart op het hele scherm"))
                     // In the list's own space, so the page sliding away under the big map does not count.
@@ -128,10 +132,14 @@ struct WorkoutDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         // The bar stays, so the screen's edges do not move while the map grows; only its buttons go.
         .navigationBarBackButtonHidden(expanded)
-        .scrollContentBackground(hasMap ? .hidden : .automatic)
+        .scrollContentBackground(hasMap || showsIcon ? .hidden : .automatic)
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .background(alignment: .top) {
-            if hasMap { mapBehind }
+            if hasMap {
+                mapBehind
+            } else if showsIcon {
+                iconBehind(kind)
+            }
         }
         .toolbar {
             if !expanded {
@@ -243,6 +251,29 @@ struct WorkoutDetailView: View {
         .accessibilityAction(.escape) { shrink() }
     }
 
+    /// Without a map: the kind of run, big and soft behind the page, blurring like the map does.
+    private func iconBehind(_ kind: WorkoutKind) -> some View {
+        let k = min(1, scrolled / 200)
+        return GeometryReader { g in
+            ZStack {
+                // Fades out well inside its space, so the glow has no edges.
+                RadialGradient(colors: [kind.color.opacity(0.28), .clear],
+                               center: .center, startRadius: 20, endRadius: 170)
+                Image(systemName: kind.icon)
+                    .font(.system(size: 130, weight: .semibold))
+                    .foregroundStyle(kind.color.opacity(0.7))
+                    .blur(radius: 1.5)
+            }
+            // In the open space between the bar at the top and the name.
+            .frame(width: g.size.width, height: Self.iconPeek + 240)
+            .offset(y: -120)
+            .blur(radius: 18 * k)
+            .opacity(1 - 0.6 * k)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     private func expand() {
         // Running with the map open: keep the screen on.
         UIApplication.shared.isIdleTimerDisabled = true
@@ -259,16 +290,6 @@ struct WorkoutDetailView: View {
     private func title(_ kind: WorkoutKind) -> some View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
-                // With a map, the map is the picture. Without one, the kind of run, big.
-                if showsIcon {
-                    Image(systemName: kind.icon)
-                        .font(.system(size: 96, weight: .semibold))
-                        .foregroundStyle(kind.color)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 24)
-                        .padding(.bottom, 20)
-                        .accessibilityHidden(true)
-                }
                 Text(workout.name)
                     .font(.system(size: 32, weight: .bold))
                 Text(Format.day(workout.date))
