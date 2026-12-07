@@ -5147,26 +5147,6 @@
         }
       }
     },
-    "Klapt de grafiek in": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folds the chart away"
-          }
-        }
-      }
-    },
-    "Laat de grafiek zien": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shows the chart"
-          }
-        }
-      }
-    },
     "%lld meter omhoog, %lld meter omlaag": {
       "comment": "Elevation panel, for VoiceOver",
       "localizations": {
@@ -5174,6 +5154,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld metres up, %lld metres down"
+          }
+        }
+      }
+    },
+    "Veeg omhoog of omlaag om de grafiek groter of kleiner te maken": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe up or down to make the chart bigger or smaller"
           }
         }
       }

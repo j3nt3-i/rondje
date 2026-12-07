@@ -422,12 +422,13 @@ struct RouteMap: View {
     /// The heights shown under the full map: the planned route's, or else the run's.
     var elevation: GPXRoute?
     /// The heights under the full map, open or folded to one line.
-    @AppStorage("elevationOpen") private var elevationOpen = true
+    /// How big the heights pane is: 0 one line, 1 with the chart, 2 with a tall chart.
+    @AppStorage("elevationSize") private var elevationSize = 1
     /// Measured once shown. Until then a good guess, so the map does not shift a second time.
     @State private var measuredPanel: CGFloat?
     private var panelHeight: CGFloat {
         guard elevation?.hasElevation == true else { return 0 }
-        return measuredPanel ?? (elevationOpen ? 162 : 54)
+        return measuredPanel ?? ElevationPanel.guess(elevationSize)
     }
     /// Made once, not on every frame.
     private let coords: [CLLocationCoordinate2D]
@@ -705,10 +706,13 @@ struct RouteMap: View {
                         buttons
                     }
                     if let elevation, elevation.hasElevation {
-                        ElevationPanel(route: elevation, open: $elevationOpen)
-                            .padding(.horizontal, 12)
-                            .padding(.bottom, 4)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height + 4 } action: { measuredPanel = $0 }
+                        ElevationPanel(route: elevation, size: $elevationSize) { height in
+                            // Only once it settles: while you drag, the map stays where it is.
+                            var quiet = Transaction()
+                            quiet.disablesAnimations = true
+                            withTransaction(quiet) { measuredPanel = height }
+                        }
+                            .padding(.horizontal, 8)
                     }
                 }
                 .opacity(interactive ? 1 : 0)
@@ -1190,15 +1194,43 @@ final class LocationFollower: NSObject, CLLocationManagerDelegate {
 
 // MARK: - Elevation profile
 
-/// The heights along the route, under the full map. Folds away to one line while you run.
+/// The heights along the route, in a pane at the bottom of the full map, like the ones in Maps:
+/// drag its grip up or down between one line, the chart, and a tall chart. A tap on the line
+/// switches between one line and the chart. Its bottom corners follow the screen's.
 struct ElevationPanel: View {
     let route: GPXRoute
-    @Binding var open: Bool
+    @Binding var size: Int
+    /// The pane's height once it settles, so the map can keep its route clear of it.
+    var settled: (CGFloat) -> Void = { _ in }
+
+    @State private var drag: CGFloat = 0
+    @State private var dragging = false
+
+    /// The chart's height at each size.
+    static let charts: [CGFloat] = [0, 96, 240]
+
+    /// The pane's height at a size before it has been measured: grip, line and chart.
+    static func guess(_ size: Int) -> CGFloat {
+        let chart = charts[min(max(size, 0), charts.count - 1)]
+        return 58 + (chart > 0 ? chart + 10 : 0)
+    }
 
     var body: some View {
+        let base = Self.charts[min(max(size, 0), Self.charts.count - 1)]
+        // Follows your finger, with some give past the smallest and largest size.
+        let raw = base - drag
+        let top = Self.charts.last ?? 0
+        let chart = raw > top ? top + (raw - top) * 0.25 : max(0, raw)
+
         VStack(alignment: .leading, spacing: 10) {
+            Capsule()
+                .fill(.secondary.opacity(0.6))
+                .frame(width: 36, height: 5)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 7)
+                .accessibilityHidden(true)
             Button {
-                withAnimation(.snappy) { open.toggle() }
+                withAnimation(.snappy) { size = size == 0 ? 1 : 0 }
             } label: {
                 HStack(spacing: 14) {
                     Label("Hoogte", systemImage: "mountain.2.fill")
@@ -1214,26 +1246,70 @@ struct ElevationPanel: View {
                     } icon: {
                         Image(systemName: "arrow.down.right")
                     }
-                    Image(systemName: "chevron.down")
-                        .font(.footnote.bold())
-                        .rotationEffect(.degrees(open ? 0 : 180))
-                        .accessibilityHidden(true)
                 }
                 .font(.subheadline)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("Hoogte"))
-            .accessibilityValue(Text("\(Int(route.climb.rounded())) meter omhoog, \(Int(route.descent.rounded())) meter omlaag", comment: "Elevation panel, for VoiceOver"))
-            .accessibilityHint(open ? Text("Klapt de grafiek in") : Text("Laat de grafiek zien"))
-            if open {
+            if chart > 2 {
                 ElevationProfile(route: route)
-                    .frame(height: 96)
-                    .transition(.opacity)
+                    .frame(height: chart)
+                    .opacity(min(1, chart / 60))
+                    .clipped()
             }
         }
-        .padding(14)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.horizontal, 16)
+        .padding(.bottom, 10)
+        .background {
+            Self.shape.fill(.regularMaterial)
+                // Down to just above the screen's edge, so its corners sit in the screen's.
+                .padding(.bottom, 8)
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 4)
+                .onChanged { value in
+                    dragging = true
+                    drag = value.translation.height
+                }
+                .onEnded { value in
+                    // Where the pane would end with the flick's speed, then the nearest size.
+                    let aim = base - value.predictedEndTranslation.height
+                    let nearest = Self.charts.indices.min { abs(Self.charts[$0] - aim) < abs(Self.charts[$1] - aim) } ?? size
+                    withAnimation(.snappy) {
+                        size = nearest
+                        drag = 0
+                    }
+                    dragging = false
+                }
+        )
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+            if !dragging { settled(height) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Hoogte"))
+        .accessibilityValue(Text("\(Int(route.climb.rounded())) meter omhoog, \(Int(route.descent.rounded())) meter omlaag", comment: "Elevation panel, for VoiceOver"))
+        .accessibilityHint(Text("Veeg omhoog of omlaag om de grafiek groter of kleiner te maken"))
+        .accessibilityAdjustableAction { direction in
+            withAnimation(.snappy) {
+                switch direction {
+                case .increment: size = min(size + 1, Self.charts.count - 1)
+                case .decrement: size = max(size - 1, 0)
+                @unknown default: break
+                }
+            }
+        }
+    }
+
+    /// Fixed corners at the top; at the bottom, on iOS 26 and later, the screen's own rounding.
+    static var shape: AnyShape {
+        if #available(iOS 26, *) {
+            AnyShape(ConcentricRectangle(uniformTopCorners: .fixed(26),
+                                         uniformBottomCorners: .concentric(minimum: .fixed(26))))
+        } else {
+            AnyShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        }
     }
 }
 
