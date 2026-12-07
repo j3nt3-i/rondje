@@ -210,6 +210,96 @@ struct RouteHeader: View {
     @State private var openedMapFollowUsed = false
 }
 
+/// Sees your fingers on the map without taking them from it. Touches that start at the bottom
+/// edge are the swipe home, not the map.
+struct MapTouches: UIViewRepresentable {
+    var changed: (Bool) -> Void
+
+    func makeUIView(context: Context) -> Probe {
+        let probe = Probe()
+        probe.isUserInteractionEnabled = false
+        probe.changed = changed
+        return probe
+    }
+
+    func updateUIView(_ probe: Probe, context: Context) { probe.changed = changed }
+
+    static func dismantleUIView(_ probe: Probe, coordinator: ()) { probe.detach() }
+
+    /// Puts a watcher on the window, which sees every touch before the map does.
+    final class Probe: UIView {
+        var changed: ((Bool) -> Void)?
+        private var watcher: Watcher?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            detach()
+            guard let window else { return }
+            let w = Watcher()
+            w.probe = self
+            w.cancelsTouchesInView = false
+            w.delaysTouchesBegan = false
+            w.delaysTouchesEnded = false
+            w.delegate = w
+            window.addGestureRecognizer(w)
+            watcher = w
+        }
+
+        func detach() {
+            if let watcher { watcher.view?.removeGestureRecognizer(watcher) }
+            watcher = nil
+        }
+    }
+
+    /// Never recognises anything, so it never gets in the way; it only counts touches on the map.
+    final class Watcher: UIGestureRecognizer, UIGestureRecognizerDelegate {
+        weak var probe: Probe?
+        private var onMap = Set<UITouch>()
+        private var reported = false
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            for t in touches where isOnMap(t) { onMap.insert(t) }
+            report()
+        }
+
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches, event) }
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { lift(touches, event) }
+
+        override func reset() {
+            super.reset()
+            onMap.removeAll()
+            report()
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+        private func lift(_ touches: Set<UITouch>, _ event: UIEvent) {
+            onMap.subtract(touches)
+            report()
+            let all = event.allTouches ?? []
+            if all.allSatisfy({ $0.phase == .ended || $0.phase == .cancelled }) { state = .failed }
+        }
+
+        private func report() {
+            let down = !onMap.isEmpty
+            guard down != reported else { return }
+            reported = down
+            probe?.changed?(down)
+        }
+
+        /// On the map itself, not on a button over it, and not the swipe up from the bottom edge.
+        private func isOnMap(_ t: UITouch) -> Bool {
+            guard let window = view, t.location(in: window).y < window.bounds.height - 44 else { return false }
+            var v = t.view
+            while let current = v {
+                if current is MKMapView { return true }
+                v = current.superview
+            }
+            return false
+        }
+    }
+}
+
 /// For now: what the full map did, to find why following stops on a real iPhone. Only events,
 /// never where you are. Kept to the last 300 lines in Caches.
 enum MapLog {
@@ -424,13 +514,15 @@ struct RouteMap: View {
 
     /// It opens on the whole trail; the location button starts following you, turned to where you go.
     @State private var mode: Mode = .whole
-    /// Leaving the app and coming back makes MapKit move the map by itself. Such a move is not
-    /// yours, so for a moment after coming back it does not stop following.
     @Environment(\.scenePhase) private var scenePhase
-    @State private var activeSince = Date.now
-    /// From the moment you leave the app until it is in front again. Set straight from iOS: on a
-    /// real iPhone MapKit moves the map for the app switcher before SwiftUI says the app is away.
+    /// From the moment you leave the app until it is in front again. Set straight from iOS.
     @State private var away = false
+    /// Your fingers on the map, seen by Rondje itself. MapKit calls a move "yours" also when it
+    /// moved the map by itself, as it does on a real iPhone after you come back to the app.
+    @State private var fingers = false
+    /// When your fingers last left the map: a swipe glides on for a moment after that.
+    @State private var lastLift = Date.distantPast
+    @State private var lastLog = Date.distantPast
     /// 3D: tilted like a sat nav, with you below the middle so you see what comes. 2D: from above.
     @State private var tilted = true
     @State private var position: MapCameraPosition = .automatic
@@ -533,6 +625,15 @@ struct RouteMap: View {
         .safeAreaPadding(.horizontal, interactive ? 18 : 0)
         // Only the map runs under the status bar and home indicator; the buttons on top stay clear.
         .ignoresSafeArea(edges: interactive ? .all : [])
+        .background {
+            if interactive {
+                MapTouches { down in
+                    if fingers && !down { lastLift = .now }
+                    if fingers != down { MapLog.note(down ? "fingers on map" : "fingers off map") }
+                    fingers = down
+                }
+            }
+        }
         .onMapCameraChange(frequency: .continuous) { context in
             mapHeading = context.camera.heading
             lastCamera = context.camera
@@ -541,13 +642,15 @@ struct RouteMap: View {
             // Like Google Maps: any swipe, zoom or turn of your own stops following,
             // until you tap the follow button. The moves Rondje makes itself do not count.
             if position.positionedByUser {
-                let since = Date.now.timeIntervalSince(activeSince)
-                guard !away, UIApplication.shared.applicationState == .active, since > 3 else {
-                    MapLog.note("camera moved, not yours (away \(away), state \(UIApplication.shared.applicationState.rawValue), \(Int(since))s): \(mode)")
-                    if mode == .following { fly() }
+                guard youMoved, !away, UIApplication.shared.applicationState == .active else {
+                    // MapKit moved it by itself. While following, the frame loop takes it back.
+                    if Date.now.timeIntervalSince(lastLog) > 1 {
+                        lastLog = .now
+                        MapLog.note("camera moved, not by you (away \(away)): \(mode)")
+                    }
                     return
                 }
-                MapLog.note("camera moved by you (\(Int(since))s after active): \(mode) -> free")
+                MapLog.note("camera moved by you: \(mode) -> free")
                 mode = .free
                 flight = nil
                 // A two-finger tilt is a 3D choice too: following keeps it.
@@ -592,7 +695,6 @@ struct RouteMap: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             MapLog.note("back in app: \(mode), marker \(marker != nil)")
             away = false
-            activeSince = .now
             // Back in the app: carry on following from where the map is.
             if mode == .following { fly() }
         }
@@ -724,7 +826,7 @@ struct RouteMap: View {
         if next != marker { marker = next }
 
         // Your fingers win.
-        let drives = mode == .following && !position.positionedByUser
+        let drives = mode == .following && !fingers && !(position.positionedByUser && youMoved)
         if driving != drives {
             MapLog.note("camera \(drives ? "follows you" : "left alone") (mode \(mode), yours \(position.positionedByUser))")
             driving = drives
@@ -765,6 +867,11 @@ struct RouteMap: View {
         var quiet = Transaction()
         quiet.disablesAnimations = true
         withTransaction(quiet) { position = .camera(from) }
+    }
+
+    /// The map moves because of you: your fingers are on it, or just left it and it glides on.
+    private var youMoved: Bool {
+        fingers || Date.now.timeIntervalSince(lastLift) < 3
     }
 
     /// Notes that this map is open, and whether it follows you.
