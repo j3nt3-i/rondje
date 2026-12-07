@@ -210,6 +210,20 @@ struct RouteHeader: View {
     @State private var openedMapFollowUsed = false
 }
 
+/// For now: what the full map did, to find why following stops on a real iPhone. Only events,
+/// never where you are. Kept to the last 300 lines in Caches.
+enum MapLog {
+    private static let url = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("maplog.txt")
+
+    static func note(_ text: String) {
+        let line = "\(Date.now.formatted(.iso8601.time(includingFractionalSeconds: true))) \(text)\n"
+        var lines = ((try? String(contentsOf: url, encoding: .utf8)) ?? "").split(separator: "\n", omittingEmptySubsequences: true)
+        if lines.count > 300 { lines.removeFirst(lines.count - 300) }
+        try? (lines.joined(separator: "\n") + (lines.isEmpty ? "" : "\n") + line).write(to: url, atomically: true, encoding: .utf8)
+    }
+}
+
 /// The full map you had open, kept for a few hours: leave Rondje during a run, or iOS closes it,
 /// and it opens on that map again, following you if you were. Only which workout, never where you are.
 enum MapMemory {
@@ -414,6 +428,9 @@ struct RouteMap: View {
     /// yours, so for a moment after coming back it does not stop following.
     @Environment(\.scenePhase) private var scenePhase
     @State private var activeSince = Date.now
+    /// From the moment you leave the app until it is in front again. Set straight from iOS: on a
+    /// real iPhone MapKit moves the map for the app switcher before SwiftUI says the app is away.
+    @State private var away = false
     /// 3D: tilted like a sat nav, with you below the middle so you see what comes. 2D: from above.
     @State private var tilted = true
     @State private var position: MapCameraPosition = .automatic
@@ -524,10 +541,13 @@ struct RouteMap: View {
             // Like Google Maps: any swipe, zoom or turn of your own stops following,
             // until you tap the follow button. The moves Rondje makes itself do not count.
             if position.positionedByUser {
-                guard scenePhase == .active, Date.now.timeIntervalSince(activeSince) > 3 else {
+                let since = Date.now.timeIntervalSince(activeSince)
+                guard !away, UIApplication.shared.applicationState == .active, since > 3 else {
+                    MapLog.note("camera moved, not yours (away \(away), state \(UIApplication.shared.applicationState.rawValue), \(Int(since))s): \(mode)")
                     if mode == .following { fly() }
                     return
                 }
+                MapLog.note("camera moved by you (\(Int(since))s after active): \(mode) -> free")
                 mode = .free
                 flight = nil
                 // A two-finger tilt is a 3D choice too: following keeps it.
@@ -543,7 +563,10 @@ struct RouteMap: View {
             }
             remember()
         }
-        .onChange(of: mode) { remember() }
+        .onChange(of: mode) { old, new in
+            MapLog.note("mode \(old) -> \(new)")
+            remember()
+        }
         .onChange(of: tilted) { remember() }
         // Closed with the cross: nothing to come back to.
         .onDisappear { if interactive, workoutID != nil { MapMemory.clear() } }
@@ -562,13 +585,21 @@ struct RouteMap: View {
             }
         }
         .onChange(of: you?.revision) { newFix() }
-        .onChange(of: scenePhase) { _, phase in
-            // Leaving the app: the three hours to come back start now.
-            if phase == .background { remember() }
-            guard phase == .active else { return }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+            MapLog.note("leaving app: \(mode), marker \(marker != nil)")
+            away = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            MapLog.note("back in app: \(mode), marker \(marker != nil)")
+            away = false
             activeSince = .now
             // Back in the app: carry on following from where the map is.
             if mode == .following { fly() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            MapLog.note("scene \(phase)")
+            // Leaving the app: the three hours to come back start now.
+            if phase == .background { remember() }
         }
         .overlay(alignment: .bottomTrailing) {
             if interactive { buttons }
@@ -651,6 +682,7 @@ struct RouteMap: View {
         let now = Date.now
         guard let marker else {
             // The first fix: put the arrow down where it is, no glide from somewhere else.
+            MapLog.note("first location")
             let heading = you.heading ?? 0
             self.marker = Marker(coordinate: here, heading: heading)
             glide = Glide(from: here, to: here, start: now, seconds: 1,
@@ -693,7 +725,10 @@ struct RouteMap: View {
 
         // Your fingers win.
         let drives = mode == .following && !position.positionedByUser
-        if driving != drives { driving = drives }
+        if driving != drives {
+            MapLog.note("camera \(drives ? "follows you" : "left alone") (mode \(mode), yours \(position.positionedByUser))")
+            driving = drives
+        }
         guard drives else { return }
 
         var camera = camera(for: next)
