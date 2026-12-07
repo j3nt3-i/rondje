@@ -5136,6 +5136,47 @@
           }
         }
       }
+    },
+    "Kaart": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Map"
+          }
+        }
+      }
+    },
+    "Klapt de grafiek in": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folds the chart away"
+          }
+        }
+      }
+    },
+    "Laat de grafiek zien": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the chart"
+          }
+        }
+      }
+    },
+    "%lld meter omhoog, %lld meter omlaag": {
+      "comment": "Elevation panel, for VoiceOver",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld metres up, %lld metres down"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

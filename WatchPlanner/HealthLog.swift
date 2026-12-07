@@ -183,7 +183,22 @@ final class HealthLog {
 
     /// Where you ran, as your Watch recorded it, or nil when Health has no route for this run
     /// (a treadmill, no GPS, or no permission: Health does not say which). Shown only, never stored.
-    func ranRoute(_ run: DoneRun) async -> [CLLocationCoordinate2D]? {
+    /// Where you ran, with the heights your Watch measured, as a route to draw and to chart.
+    func ranTrack(_ run: DoneRun) async -> GPXRoute? {
+        guard let locations = await ranLocations(run) else { return nil }
+        var points: [GPXRoute.Point] = []
+        var km = 0.0
+        var previous: CLLocation?
+        for l in locations {
+            if let previous { km += l.distance(from: previous) / 1000 }
+            previous = l
+            points.append(GPXRoute.Point(coordinate: l.coordinate,
+                                         elevation: l.verticalAccuracy >= 0 ? l.altitude : nil, km: km))
+        }
+        return GPXRoute(name: nil, points: points)
+    }
+
+    private func ranLocations(_ run: DoneRun) async -> [CLLocation]? {
         guard HKHealthStore.isHealthDataAvailable(), let id = run.workoutID else { return nil }
         let workouts = try? await HKSampleQueryDescriptor(
             predicates: [.workout(HKQuery.predicateForObject(with: id))], sortDescriptors: []
@@ -193,17 +208,17 @@ final class HealthLog {
             predicates: [.workoutRoute(HKQuery.predicateForObjects(from: workout))],
             sortDescriptors: [SortDescriptor(\.startDate)]
         ).result(for: store)) ?? []
-        var coords: [CLLocationCoordinate2D] = []
+        var locations: [CLLocation] = []
         for route in routes {
             do {
                 for try await location in HKWorkoutRouteQueryDescriptor(route).results(for: store) {
-                    coords.append(location.coordinate)
+                    locations.append(location)
                 }
             } catch {
                 continue
             }
         }
-        return coords.count >= 2 ? coords : nil
+        return locations.count >= 2 ? locations : nil
     }
 
     /// How you have been running lately, or nil when Health shows nothing from the last 12 weeks.

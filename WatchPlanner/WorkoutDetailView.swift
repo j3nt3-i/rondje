@@ -22,6 +22,22 @@ struct WorkoutDetailView: View {
     @State private var routeTitle: String?
     /// Where you really ran, from Apple Health, once you did this workout. Shown only.
     @State private var ran: [CLLocationCoordinate2D] = []
+    /// The same run with its heights, for the full map.
+    @State private var ranTrack: GPXRoute?
+    @State private var fullMap = false
+    @State private var openedMap = false
+    /// Following again happens once, when coming back; opened by hand later, it starts on the route.
+    @State private var followUsed = false
+    /// How far you scrolled the page up over the map, which blurs and darkens it.
+    @State private var scrolled: CGFloat = 0
+    @State private var mapTop: CGFloat?
+
+    /// A map when there is a planned route, or when you ran this one and Health has where.
+    private var hasMap: Bool { route != nil || ran.count >= 2 }
+
+    /// How much of the map shows above the page, and how tall the map behind it is.
+    private static let mapPeek: CGFloat = 230
+    private static let mapHeight: CGFloat = 560
 
     /// The workout as stored now, so a route added here shows right away.
     private var current: PlannedWorkout {
@@ -38,13 +54,25 @@ struct WorkoutDetailView: View {
     var body: some View {
         let kind = WorkoutKind(workout, scheduleName: event.name, raceDate: event.raceDate)
         List {
-            if let route {
-                // A header, not a row: rows get rounded corners, a header can run to the screen edges.
+            if hasMap {
+                // Like Apple Fitness: the map lies behind the page, and the page slides up over it.
+                // This open space shows it; a tap opens it on the whole screen.
                 Section {
                 } header: {
-                    RouteHeader(route: route, ran: ran, workoutID: workout.id, openMap: openMap, follow: followMap)
-                        .textCase(nil)
-                        .listRowInsets(EdgeInsets())
+                    Button { fullMap = true } label: {
+                        Color.clear
+                            .frame(height: Self.mapPeek)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Kaart met je route"))
+                    .accessibilityHint(Text("Opent de kaart op het hele scherm"))
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
+                        if mapTop == nil { mapTop = y }
+                        scrolled = max(0, (mapTop ?? y) - y)
+                    }
+                    .textCase(nil)
+                    .listRowInsets(EdgeInsets())
                 }
             }
             title(kind)
@@ -82,8 +110,41 @@ struct WorkoutDetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .scrollContentBackground(hasMap ? .hidden : .automatic)
+        .background(alignment: .top) {
+            if hasMap { mapBehind }
+        }
         .toolbar {
+            if hasMap {
+                Button("Kaart", systemImage: "map") { fullMap = true }
+            }
             Button("Wijzig") { showEdit = true }
+        }
+        .background {
+            Color.clear
+                .fullScreenCover(isPresented: $fullMap) {
+                    // The whole screen is map; only a small close button on top.
+                    RouteMap(route: route, ran: ran, interactive: true, workoutID: workout.id,
+                             startFollowing: followMap && !followUsed,
+                             elevation: route?.hasElevation == true ? route : ranTrack,
+                             onClose: { fullMap = false })
+                        .accessibilityAction(.escape) { fullMap = false }
+                        .onAppear {
+                            // Running with the map open: keep the screen on.
+                            UIApplication.shared.isIdleTimerDisabled = true
+                        }
+                        .onDisappear {
+                            UIApplication.shared.isIdleTimerDisabled = false
+                            followUsed = true
+                        }
+                }
+        }
+        // From a reminder, or back after leaving the app: straight to the map once it is there.
+        .onChange(of: hasMap, initial: true) {
+            if openMap, hasMap, !openedMap {
+                openedMap = true
+                fullMap = true
+            }
         }
         // Again when the list of routes closes: you may have renamed this one.
         .task(id: "\(current.route ?? "")|\(routePicker.list)") {
@@ -92,8 +153,9 @@ struct WorkoutDetailView: View {
             routeTitle = stored?.title
         }
         .task(id: RouteSection.RanKey(run: health.done[workout.id], canAsk: health.canAskRoutes)) {
-            guard let run = health.done[workout.id] else { ran = []; return }
-            ran = await health.ranRoute(run) ?? []
+            guard let run = health.done[workout.id] else { ran = []; ranTrack = nil; return }
+            ranTrack = await health.ranTrack(run)
+            ran = ranTrack?.points.map(\.coordinate) ?? []
         }
         // The route pickers, each on its own layer: SwiftUI shows only one sheet per view.
         .background {
@@ -137,6 +199,25 @@ struct WorkoutDetailView: View {
             // so count it as added; "Weg" undoes it.
             if wasShown && !shown { planner.setCustom(workout.id, true) }
         }
+    }
+
+    /// The map behind the top of the page: sharp at first, blurred and darker as the page covers it.
+    private var mapBehind: some View {
+        let k = min(1, scrolled / 260)
+        return RouteMap(route: route, ran: ran, interactive: false, topInset: 90,
+                        bottomInset: Self.mapHeight - Self.mapPeek - 120)
+            .frame(height: Self.mapHeight)
+            .blur(radius: 18 * k)
+            .overlay { Color.black.opacity(0.5 * k) }
+            .overlay(alignment: .bottom) {
+                // Fades into the page, so the name below the map stays easy to read.
+                LinearGradient(colors: [.clear, .black.opacity(0.7), .black],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 260)
+            }
+            .ignoresSafeArea(edges: .top)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     /// Its kind, name and day, and where it stands.

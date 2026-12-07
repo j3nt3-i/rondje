@@ -30,21 +30,15 @@ struct RouteSection: View {
 
     var body: some View {
         Section {
+            // The map is behind the top of the workout; its heights are under the full map.
+            if ran.isEmpty, health.done[workout.id] != nil, health.canAskRoutes {
+                Button("Laat zien waar je liep", systemImage: "figure.run") {
+                    Task { await health.askRoutes() }
+                }
+            }
             if let route {
-                // The map itself is at the top of the workout.
-                if !ran.isEmpty {
-                    legend
-                } else if health.done[workout.id] != nil, health.canAskRoutes {
-                    Button("Laat zien waar je liep", systemImage: "figure.run") {
-                        Task { await health.askRoutes() }
-                    }
-                }
+                if !ran.isEmpty { legend }
                 stats(route)
-                if route.hasElevation {
-                    ElevationProfile(route: route)
-                        .frame(height: 130)
-                        .padding(.vertical, 6)
-                }
                 if let useDistance, let km = Self.rounded(route.km), km != currentKm {
                     Button {
                         useDistance(km)
@@ -141,73 +135,6 @@ struct RouteSection: View {
             planner.message = Message(title: String(localized: "Route lukt niet"), text: error.localizedDescription)
         }
     }
-}
-
-// MARK: - The map at the top
-
-/// Like Strava: a workout with a route starts with its map, from edge to edge and up under the
-/// bar at the top. A tap opens it on the whole screen.
-struct RouteHeader: View {
-    let route: GPXRoute
-    let ran: [CLLocationCoordinate2D]
-    let workoutID: String
-    /// Opens the map on the whole screen at once: from a reminder, or back after leaving the app.
-    var openMap = false
-    /// And follows you, as you left it.
-    var follow = false
-
-    @State private var fullMap = false
-    @State private var openedMap = false
-    /// How far the header sits from the screen edges, so the map can run exactly to them.
-    @State private var margin: CGFloat = 20
-
-    /// How far the map runs up under the bar.
-    private static let under: CGFloat = 140
-    private static let height: CGFloat = 300
-
-    var body: some View {
-        Button { fullMap = true } label: {
-            RouteMap(route: route, ran: ran, interactive: false, topInset: Self.under)
-                .frame(height: Self.height + Self.under)
-                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32, style: .continuous))
-                .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: "arrow.up.left.and.arrow.down.right")
-                        .font(.subheadline.bold())
-                        .padding(11)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .padding(16)
-                }
-                .padding(.horizontal, -margin)
-                .padding(.top, -Self.under)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Kaart met je route"))
-        .accessibilityHint(Text("Opent de kaart op het hele scherm"))
-        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { margin = max(0, $0) }
-        .fullScreenCover(isPresented: $fullMap) {
-            // The whole screen is map; only a small close button on top.
-            RouteMap(route: route, ran: ran, interactive: true, workoutID: workoutID,
-                     startFollowing: follow && !openedMapFollowUsed, onClose: { fullMap = false })
-                .accessibilityAction(.escape) { fullMap = false }
-                .onAppear {
-                    // Running with the map open: keep the screen on.
-                    UIApplication.shared.isIdleTimerDisabled = true
-                }
-                .onDisappear {
-                    UIApplication.shared.isIdleTimerDisabled = false
-                    openedMapFollowUsed = true
-                }
-        }
-        .onAppear {
-            if openMap, !openedMap {
-                openedMap = true
-                fullMap = true
-            }
-        }
-    }
-
-    /// Following again happens once, when coming back; opened by hand later, it starts on the route.
-    @State private var openedMapFollowUsed = false
 }
 
 /// Sees your fingers on the map without taking them from it. Touches that start at the bottom
@@ -476,7 +403,8 @@ struct RoutePicker: View {
 // MARK: - Map
 
 struct RouteMap: View {
-    let route: GPXRoute
+    /// The planned route. Without one, the map shows only where you ran.
+    let route: GPXRoute?
     /// Where you really ran, drawn over the planned route. Empty until you did the workout.
     var ran: [CLLocationCoordinate2D] = []
     var interactive = true
@@ -489,6 +417,13 @@ struct RouteMap: View {
     var startFollowing = false
     /// The small map runs up under the bar at the top: keeps the route below it.
     var topInset: CGFloat = 0
+    /// Room kept free at the bottom of the small map, where the page lies over it.
+    var bottomInset: CGFloat = 0
+    /// The heights shown under the full map: the planned route's, or else the run's.
+    var elevation: GPXRoute?
+    /// The heights under the full map, open or folded to one line.
+    @AppStorage("elevationOpen") private var elevationOpen = true
+    @State private var panelHeight: CGFloat = 0
     /// Made once, not on every frame.
     private let coords: [CLLocationCoordinate2D]
     /// Lets the compass and scale sit where Rondje puts them, clear of the cross and the status bar.
@@ -497,16 +432,19 @@ struct RouteMap: View {
     /// The colour of the line you ran: white, clear next to the lime planned route.
     static let ranColor = Color.white
 
-    init(route: GPXRoute, ran: [CLLocationCoordinate2D] = [], interactive: Bool = true, workoutID: String? = nil,
-         startFollowing: Bool = false, topInset: CGFloat = 0, onClose: (() -> Void)? = nil) {
+    init(route: GPXRoute?, ran: [CLLocationCoordinate2D] = [], interactive: Bool = true, workoutID: String? = nil,
+         startFollowing: Bool = false, topInset: CGFloat = 0, bottomInset: CGFloat = 0, elevation: GPXRoute? = nil,
+         onClose: (() -> Void)? = nil) {
         self.route = route
         self.ran = ran
         self.interactive = interactive
         self.workoutID = workoutID
         self.startFollowing = startFollowing
         self.topInset = topInset
+        self.bottomInset = bottomInset
+        self.elevation = elevation
         self.onClose = onClose
-        coords = route.points.map(\.coordinate)
+        coords = route?.points.map(\.coordinate) ?? []
     }
 
     /// Following you, the whole route, or free: where you swiped, zoomed or turned it to.
@@ -584,17 +522,19 @@ struct RouteMap: View {
 
     var body: some View {
         Map(position: $position, interactionModes: interactive ? .all : [], scope: mapScope) {
-            MapPolyline(coordinates: coords)
-                .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
-            MapPolyline(coordinates: coords)
-                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            if coords.count >= 2 {
+                MapPolyline(coordinates: coords)
+                    .stroke(.black.opacity(0.5), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
+                MapPolyline(coordinates: coords)
+                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            }
             if ran.count >= 2 {
                 MapPolyline(coordinates: ran)
                     .stroke(.black.opacity(0.6), style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
                 MapPolyline(coordinates: ran)
                     .stroke(Self.ranColor, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             }
-            if let start = coords.first {
+            if let start = coords.first ?? ran.first {
                 Annotation("Start", coordinate: start) {
                     Circle()
                         .fill(.white)
@@ -620,7 +560,7 @@ struct RouteMap: View {
         .mapControls {}
         // Keeps Apple's map credit clear of the rounded screen corner. Set on the map itself,
         // before it runs under the edges, so MapKit lays its credit out inside this margin.
-        .safeAreaPadding(.bottom, interactive ? 30 : 0)
+        .safeAreaPadding(.bottom, interactive ? 30 + panelHeight : bottomInset)
         .safeAreaPadding(.top, interactive ? 0 : topInset)
         .safeAreaPadding(.horizontal, interactive ? 18 : 0)
         // Only the map runs under the status bar and home indicator; the buttons on top stay clear.
@@ -703,18 +643,27 @@ struct RouteMap: View {
             // Leaving the app: the three hours to come back start now.
             if phase == .background { remember() }
         }
-        .overlay(alignment: .bottomTrailing) {
-            if interactive { buttons }
-        }
         .overlay(alignment: .top) {
             if interactive { topBar }
         }
-        .overlay(alignment: .bottomLeading) {
-            // Bottom left, out of the way, just above Apple's map credit.
+        .overlay(alignment: .bottom) {
             if interactive {
-                MapCompass(scope: mapScope)
-                    .padding(.leading, 16)
-                    .padding(.bottom, 30)
+                VStack(spacing: 0) {
+                    HStack(alignment: .bottom) {
+                        // Bottom left, out of the way, just above Apple's map credit.
+                        MapCompass(scope: mapScope)
+                            .padding(.leading, 16)
+                            .padding(.bottom, 30)
+                        Spacer(minLength: 0)
+                        buttons
+                    }
+                    if let elevation, elevation.hasElevation {
+                        ElevationPanel(route: elevation, open: $elevationOpen)
+                            .padding(.horizontal, 12)
+                            .padding(.bottom, 4)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height + 4 } action: { panelHeight = $0 }
+                    }
+                }
             }
         }
         .mapScope(mapScope)
@@ -1155,6 +1104,53 @@ final class LocationFollower: NSObject, CLLocationManagerDelegate {
 }
 
 // MARK: - Elevation profile
+
+/// The heights along the route, under the full map. Folds away to one line while you run.
+struct ElevationPanel: View {
+    let route: GPXRoute
+    @Binding var open: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                withAnimation(.snappy) { open.toggle() }
+            } label: {
+                HStack(spacing: 14) {
+                    Label("Hoogte", systemImage: "mountain.2.fill")
+                        .font(.subheadline.bold())
+                    Spacer(minLength: 0)
+                    Label {
+                        Text(verbatim: "\(Int(route.climb.rounded())) m")
+                    } icon: {
+                        Image(systemName: "arrow.up.right")
+                    }
+                    Label {
+                        Text(verbatim: "\(Int(route.descent.rounded())) m")
+                    } icon: {
+                        Image(systemName: "arrow.down.right")
+                    }
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.bold())
+                        .rotationEffect(.degrees(open ? 0 : 180))
+                        .accessibilityHidden(true)
+                }
+                .font(.subheadline)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Hoogte"))
+            .accessibilityValue(Text("\(Int(route.climb.rounded())) meter omhoog, \(Int(route.descent.rounded())) meter omlaag", comment: "Elevation panel, for VoiceOver"))
+            .accessibilityHint(open ? Text("Klapt de grafiek in") : Text("Laat de grafiek zien"))
+            if open {
+                ElevationProfile(route: route)
+                    .frame(height: 96)
+                    .transition(.opacity)
+            }
+        }
+        .padding(14)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}
 
 struct ElevationProfile: View {
     let route: GPXRoute
