@@ -24,7 +24,8 @@ struct WorkoutDetailView: View {
     @State private var ran: [CLLocationCoordinate2D] = []
     /// The same run with its heights, for the full map.
     @State private var ranTrack: GPXRoute?
-    @State private var fullMap = false
+    /// The map grown to the whole screen, the page slid away under it.
+    @State private var expanded = false
     @State private var openedMap = false
     /// Following again happens once, when coming back; opened by hand later, it starts on the route.
     @State private var followUsed = false
@@ -65,7 +66,7 @@ struct WorkoutDetailView: View {
                 // This open space shows it; a tap opens it on the whole screen.
                 Section {
                 } header: {
-                    Button { fullMap = true } label: {
+                    Button { expand() } label: {
                         Color.clear
                             .frame(height: Self.mapPeek)
                             .contentShape(Rectangle())
@@ -73,9 +74,13 @@ struct WorkoutDetailView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text("Kaart met je route"))
                     .accessibilityHint(Text("Opent de kaart op het hele scherm"))
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
-                        if mapTop == nil { mapTop = y }
-                        scrolled = max(0, (mapTop ?? y) - y)
+                    // In the list's own space, so the page sliding away under the big map does not count.
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).minY } action: { y in
+                        // iOS 18 and later ask the list itself, see ScrollAmount.
+                        if #unavailable(iOS 18) {
+                            if mapTop == nil { mapTop = y }
+                            scrolled = max(0, (mapTop ?? y) - y)
+                        }
                     }
                     .textCase(nil)
                     .listRowInsets(EdgeInsets())
@@ -115,41 +120,30 @@ struct WorkoutDetailView: View {
                 Text("Komt direct bij je eigen workouts op je Watch, zonder datum.")
             }
         }
+        .modifier(ScrollAmount(scrolled: $scrolled))
+        // The page slides down and away while the map grows over the whole screen.
+        .opacity(expanded ? 0 : 1)
+        .offset(y: expanded ? 600 : 0)
+        .allowsHitTesting(!expanded)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(expanded ? .hidden : .visible, for: .navigationBar)
         .scrollContentBackground(hasMap ? .hidden : .automatic)
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .background(alignment: .top) {
             if hasMap { mapBehind }
         }
         .toolbar {
             if hasMap {
-                Button("Kaart", systemImage: "map") { fullMap = true }
+                Button("Kaart", systemImage: "map") { expand() }
             }
             Button("Wijzig") { showEdit = true }
-        }
-        .background {
-            Color.clear
-                .fullScreenCover(isPresented: $fullMap) {
-                    // The whole screen is map; only a small close button on top.
-                    RouteMap(route: route, ran: ran, interactive: true, workoutID: workout.id,
-                             startFollowing: followMap && !followUsed,
-                             elevation: route?.hasElevation == true ? route : ranTrack,
-                             onClose: { fullMap = false })
-                        .accessibilityAction(.escape) { fullMap = false }
-                        .onAppear {
-                            // Running with the map open: keep the screen on.
-                            UIApplication.shared.isIdleTimerDisabled = true
-                        }
-                        .onDisappear {
-                            UIApplication.shared.isIdleTimerDisabled = false
-                            followUsed = true
-                        }
-                }
         }
         // From a reminder, or back after leaving the app: straight to the map once it is there.
         .onChange(of: hasMap, initial: true) {
             if openMap, hasMap, !openedMap {
                 openedMap = true
-                fullMap = true
+                expanded = true
+                UIApplication.shared.isIdleTimerDisabled = true
             }
         }
         // Again when the list of routes closes: you may have renamed this one.
@@ -210,22 +204,46 @@ struct WorkoutDetailView: View {
     }
 
     /// The map behind the top of the page: sharp at first, blurred and darker as the page covers it.
+    /// Tapped: it grows into the full map.
     private var mapBehind: some View {
-        let k = min(1, scrolled / 260)
-        return RouteMap(route: route, ran: ran, interactive: false, topInset: 90,
-                        bottomInset: Self.mapHeight - Self.mapPeek - 120)
-            .frame(height: Self.mapHeight)
+        let k = expanded ? 0 : min(1, scrolled / 260)
+        // Real heights at both ends, so the map grows evenly. The map itself runs on under the
+        // status bar and home indicator; its buttons stay clear of them.
+        return GeometryReader { g in
+            RouteMap(route: route, ran: ran, interactive: expanded, workoutID: workout.id,
+                        startFollowing: followMap && !followUsed, topInset: 90,
+                        bottomInset: Self.mapHeight - Self.mapPeek - 120,
+                        elevation: route?.hasElevation == true ? route : ranTrack,
+                        onClose: { shrink() })
+            .frame(height: expanded ? g.size.height : max(0, Self.mapHeight - g.safeAreaInsets.top))
             .blur(radius: 18 * k)
-            .overlay { Color.black.opacity(0.5 * k) }
+            .overlay {
+                Color.black.opacity(0.5 * k).ignoresSafeArea().allowsHitTesting(false)
+            }
             .overlay(alignment: .bottom) {
                 // Fades into the page, so the name below the map stays easy to read.
                 LinearGradient(colors: [.clear, .black.opacity(0.7), .black],
                                startPoint: .top, endPoint: .bottom)
                     .frame(height: 260)
+                    .opacity(expanded ? 0 : 1)
+                    .allowsHitTesting(false)
             }
-            .ignoresSafeArea(edges: .top)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        }
+            .allowsHitTesting(expanded)
+            .accessibilityHidden(!expanded)
+            .accessibilityAction(.escape) { shrink() }
+    }
+
+    private func expand() {
+        // Running with the map open: keep the screen on.
+        UIApplication.shared.isIdleTimerDisabled = true
+        withAnimation(.smooth(duration: 0.5)) { expanded = true }
+    }
+
+    private func shrink() {
+        UIApplication.shared.isIdleTimerDisabled = false
+        followUsed = true
+        withAnimation(.smooth(duration: 0.5)) { expanded = false }
     }
 
     /// Its kind, name and day, and where it stands.
@@ -392,6 +410,21 @@ struct MoreText: View {
                 .foregroundStyle(Theme.accent)
                 .buttonStyle(.borderless)
             }
+        }
+    }
+}
+
+/// How far the page is scrolled from its top, straight from the list.
+private struct ScrollAmount: ViewModifier {
+    @Binding var scrolled: CGFloat
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *) {
+            content.onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
+                scrolled = max(0, y)
+            }
+        } else {
+            content
         }
     }
 }

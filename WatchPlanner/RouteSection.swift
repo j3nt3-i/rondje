@@ -564,7 +564,8 @@ struct RouteMap: View {
         .safeAreaPadding(.top, interactive ? 0 : topInset)
         .safeAreaPadding(.horizontal, interactive ? 18 : 0)
         // Only the map runs under the status bar and home indicator; the buttons on top stay clear.
-        .ignoresSafeArea(edges: interactive ? .all : [])
+        // The map behind a workout runs up under the status bar too; its page keeps the rest.
+        .ignoresSafeArea(edges: interactive ? .all : (topInset > 0 ? .top : []))
         .background {
             if interactive {
                 MapTouches { down in
@@ -599,12 +600,11 @@ struct RouteMap: View {
         }
         .onAppear {
             position = wholeRoute
-            if startFollowing {
-                // Back from leaving the app: follow again as soon as your location is in.
-                mode = .following
-                tilted = MapMemory.recent?.tilted ?? true
-            }
-            remember()
+            if interactive { opened() }
+        }
+        // The map behind a workout grows into the full map and shrinks back: the same map, so it glides.
+        .onChange(of: interactive) {
+            if interactive { opened() } else { shrunk() }
         }
         .onChange(of: mode) { old, new in
             MapLog.note("mode \(old) -> \(new)")
@@ -615,8 +615,8 @@ struct RouteMap: View {
         .onDisappear { if interactive, workoutID != nil { MapMemory.clear() } }
         // The run comes in from Health a moment later: make room for it too.
         .onChange(of: ran.count) { if mode == .whole { position = wholeRoute } }
-        .task {
-            // Runs while the full map is open; SwiftUI stops it when the map closes.
+        .task(id: interactive) {
+            // Runs while the full map is open; SwiftUI stops it when the map closes or shrinks.
             guard interactive else { return }
             let follower = LocationFollower()
             you = follower
@@ -821,6 +821,25 @@ struct RouteMap: View {
     /// The map moves because of you: your fingers are on it, or just left it and it glides on.
     private var youMoved: Bool {
         fingers || Date.now.timeIntervalSince(lastLift) < 3
+    }
+
+    /// Now the full map.
+    private func opened() {
+        if startFollowing {
+            // Back from leaving the app: follow again as soon as your location is in.
+            mode = .following
+            tilted = MapMemory.recent?.tilted ?? true
+        }
+        remember()
+    }
+
+    /// Back to the picture behind the workout: the whole route, and nothing to come back to.
+    private func shrunk() {
+        if workoutID != nil { MapMemory.clear() }
+        mode = .whole
+        flight = nil
+        driving = false
+        position = wholeRoute
     }
 
     /// Notes that this map is open, and whether it follows you.
