@@ -33,7 +33,7 @@ struct EventsView: View {
             // From a reminder: the run, or straight its map.
             .navigationDestination(item: $router.target) { target in
                 if let (event, workout) = find(target.workoutID) {
-                    WorkoutDetailView(workout: workout, event: event, openMap: target.map)
+                    WorkoutDetailView(workout: workout, event: event, openMap: target.map, followMap: target.follow)
                 } else {
                     ContentUnavailableView("Training bestaat niet meer", systemImage: "figure.run")
                 }

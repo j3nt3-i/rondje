@@ -12,53 +12,26 @@ struct RouteSection: View {
     /// Sets the workout's distance to this many km. Nil when the workout is more than one plain run.
     let useDistance: ((Double) -> Void)?
 
+    /// Read by the workout screen, which shows the map at the top.
+    let route: GPXRoute?
+    /// The route's name, yours or the one in the file.
+    let routeTitle: String?
+    /// Where you really ran, from Apple Health, once you did this workout. Shown only.
+    let ran: [CLLocationCoordinate2D]
+
     @Environment(ScheduleStore.self) private var store
     @Environment(Planner.self) private var planner
     @Environment(HealthLog.self) private var health
-    @State private var route: GPXRoute?
-    /// The route's name, yours or the one in the file.
-    @State private var routeTitle: String?
-    /// Where you really ran, from Apple Health, once you did this workout. Shown only.
-    @State private var ran: [CLLocationCoordinate2D] = []
     /// Opens the list of your routes or Files. Those are shown by the workout screen, outside the list:
     /// a sheet in a list row stops working once its row is replaced, as happens when a route is picked.
     @Binding var picker: RoutePickerState
-    /// Opens the map on the whole screen as soon as the route is there.
-    var openMap = false
-    @State private var fullMap = false
-    @State private var openedMap = false
 
     static let gpx = UTType(filenameExtension: "gpx", conformingTo: .xml) ?? .xml
 
     var body: some View {
         Section {
             if let route {
-                // Still in the list, so scrolling the page does not move the map. Tap for the full map.
-                Button { fullMap = true } label: {
-                    RouteMap(route: route, ran: ran, interactive: false)
-                        .frame(height: 260)
-                        .overlay(alignment: .bottomTrailing) {
-                            Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                .font(.footnote.bold())
-                                .padding(9)
-                                .background(.ultraThinMaterial, in: Circle())
-                                .padding(10)
-                        }
-                }
-                .buttonStyle(.plain)
-                .listRowInsets(EdgeInsets())
-                .accessibilityLabel(Text("Kaart met je route"))
-                .accessibilityHint(Text("Opent de kaart op het hele scherm"))
-                .fullScreenCover(isPresented: $fullMap) {
-                    // The whole screen is map; only a small close button on top.
-                    RouteMap(route: route, ran: ran, interactive: true, onClose: { fullMap = false })
-                        .accessibilityAction(.escape) { fullMap = false }
-                        .onAppear {
-                            // Running with the map open: keep the screen on.
-                            UIApplication.shared.isIdleTimerDisabled = true
-                        }
-                        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
-                }
+                // The map itself is at the top of the workout.
                 if !ran.isEmpty {
                     legend
                 } else if health.done[workout.id] != nil, health.canAskRoutes {
@@ -93,24 +66,10 @@ struct RouteSection: View {
         } footer: {
             Text("Je ziet de route hier, niet op je Watch. Apple laat apps geen route naar Workout sturen.")
         }
-        // Again when the list of routes closes: you may have renamed this one.
-        .task(id: "\(workout.route ?? "")|\(picker.list)") {
-            let stored = workout.route.flatMap { RouteFiles.stored($0) }
-            route = stored?.route
-            routeTitle = stored?.title
-            if openMap, !openedMap, route != nil {
-                openedMap = true
-                fullMap = true
-            }
-        }
-        .task(id: RanKey(run: health.done[workout.id], canAsk: health.canAskRoutes)) {
-            guard let run = health.done[workout.id] else { ran = []; return }
-            ran = await health.ranRoute(run) ?? []
-        }
     }
 
     /// Reads the route you ran again when the run or the permission changes.
-    private struct RanKey: Equatable {
+    struct RanKey: Equatable {
         var run: DoneRun?
         var canAsk: Bool
     }
@@ -181,6 +140,102 @@ struct RouteSection: View {
         } catch {
             planner.message = Message(title: String(localized: "Route lukt niet"), text: error.localizedDescription)
         }
+    }
+}
+
+// MARK: - The map at the top
+
+/// Like Strava: a workout with a route starts with its map, from edge to edge and up under the
+/// bar at the top. A tap opens it on the whole screen.
+struct RouteHeader: View {
+    let route: GPXRoute
+    let ran: [CLLocationCoordinate2D]
+    let workoutID: String
+    /// Opens the map on the whole screen at once: from a reminder, or back after leaving the app.
+    var openMap = false
+    /// And follows you, as you left it.
+    var follow = false
+
+    @State private var fullMap = false
+    @State private var openedMap = false
+    /// How far the header sits from the screen edges, so the map can run exactly to them.
+    @State private var margin: CGFloat = 20
+
+    /// How far the map runs up under the bar.
+    private static let under: CGFloat = 140
+    private static let height: CGFloat = 300
+
+    var body: some View {
+        Button { fullMap = true } label: {
+            RouteMap(route: route, ran: ran, interactive: false, topInset: Self.under)
+                .frame(height: Self.height + Self.under)
+                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32, style: .continuous))
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        .font(.subheadline.bold())
+                        .padding(11)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .padding(16)
+                }
+                .padding(.horizontal, -margin)
+                .padding(.top, -Self.under)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Kaart met je route"))
+        .accessibilityHint(Text("Opent de kaart op het hele scherm"))
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { margin = max(0, $0) }
+        .fullScreenCover(isPresented: $fullMap) {
+            // The whole screen is map; only a small close button on top.
+            RouteMap(route: route, ran: ran, interactive: true, workoutID: workoutID,
+                     startFollowing: follow && !openedMapFollowUsed, onClose: { fullMap = false })
+                .accessibilityAction(.escape) { fullMap = false }
+                .onAppear {
+                    // Running with the map open: keep the screen on.
+                    UIApplication.shared.isIdleTimerDisabled = true
+                }
+                .onDisappear {
+                    UIApplication.shared.isIdleTimerDisabled = false
+                    openedMapFollowUsed = true
+                }
+        }
+        .onAppear {
+            if openMap, !openedMap {
+                openedMap = true
+                fullMap = true
+            }
+        }
+    }
+
+    /// Following again happens once, when coming back; opened by hand later, it starts on the route.
+    @State private var openedMapFollowUsed = false
+}
+
+/// The full map you had open, kept for a few hours: leave Rondje during a run, or iOS closes it,
+/// and it opens on that map again, following you if you were. Only which workout, never where you are.
+enum MapMemory {
+    struct Saved: Codable {
+        var workoutID: String
+        var following: Bool
+        var tilted: Bool
+        var at: Date
+    }
+
+    private static let key = "openMap"
+    private static let hours: Double = 3
+
+    static func save(_ workoutID: String, following: Bool, tilted: Bool) {
+        let saved = Saved(workoutID: workoutID, following: following, tilted: tilted, at: .now)
+        UserDefaults.standard.set(try? JSONEncoder().encode(saved), forKey: key)
+    }
+
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+
+    /// The map from the last few hours, if any.
+    static var recent: Saved? {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let saved = try? JSONDecoder().decode(Saved.self, from: data),
+              Date.now.timeIntervalSince(saved.at) < hours * 3600 else { return nil }
+        return saved
     }
 }
 
@@ -323,6 +378,13 @@ struct RouteMap: View {
     var interactive = true
     /// The full map closes with a cross in its top corner.
     var onClose: (() -> Void)?
+    /// The workout whose map this is. The full map remembers it while open, so Rondje comes back
+    /// to it, following you if you were, after you leave the app or iOS closes it during a run.
+    var workoutID: String?
+    /// Opens following you, as you left it.
+    var startFollowing = false
+    /// The small map runs up under the bar at the top: keeps the route below it.
+    var topInset: CGFloat = 0
     /// Made once, not on every frame.
     private let coords: [CLLocationCoordinate2D]
     /// Lets the compass and scale sit where Rondje puts them, clear of the cross and the status bar.
@@ -331,10 +393,14 @@ struct RouteMap: View {
     /// The colour of the line you ran: white, clear next to the lime planned route.
     static let ranColor = Color.white
 
-    init(route: GPXRoute, ran: [CLLocationCoordinate2D] = [], interactive: Bool = true, onClose: (() -> Void)? = nil) {
+    init(route: GPXRoute, ran: [CLLocationCoordinate2D] = [], interactive: Bool = true, workoutID: String? = nil,
+         startFollowing: Bool = false, topInset: CGFloat = 0, onClose: (() -> Void)? = nil) {
         self.route = route
         self.ran = ran
         self.interactive = interactive
+        self.workoutID = workoutID
+        self.startFollowing = startFollowing
+        self.topInset = topInset
         self.onClose = onClose
         coords = route.points.map(\.coordinate)
     }
@@ -446,6 +512,7 @@ struct RouteMap: View {
         // Keeps Apple's map credit clear of the rounded screen corner. Set on the map itself,
         // before it runs under the edges, so MapKit lays its credit out inside this margin.
         .safeAreaPadding(.bottom, interactive ? 30 : 0)
+        .safeAreaPadding(.top, interactive ? 0 : topInset)
         .safeAreaPadding(.horizontal, interactive ? 18 : 0)
         // Only the map runs under the status bar and home indicator; the buttons on top stay clear.
         .ignoresSafeArea(edges: interactive ? .all : [])
@@ -457,7 +524,7 @@ struct RouteMap: View {
             // Like Google Maps: any swipe, zoom or turn of your own stops following,
             // until you tap the follow button. The moves Rondje makes itself do not count.
             if position.positionedByUser {
-                guard scenePhase == .active, Date.now.timeIntervalSince(activeSince) > 1.5 else {
+                guard scenePhase == .active, Date.now.timeIntervalSince(activeSince) > 3 else {
                     if mode == .following { fly() }
                     return
                 }
@@ -467,7 +534,19 @@ struct RouteMap: View {
                 tilted = context.camera.pitch > 5
             }
         }
-        .onAppear { position = wholeRoute }
+        .onAppear {
+            position = wholeRoute
+            if startFollowing {
+                // Back from leaving the app: follow again as soon as your location is in.
+                mode = .following
+                tilted = MapMemory.recent?.tilted ?? true
+            }
+            remember()
+        }
+        .onChange(of: mode) { remember() }
+        .onChange(of: tilted) { remember() }
+        // Closed with the cross: nothing to come back to.
+        .onDisappear { if interactive, workoutID != nil { MapMemory.clear() } }
         // The run comes in from Health a moment later: make room for it too.
         .onChange(of: ran.count) { if mode == .whole { position = wholeRoute } }
         .task {
@@ -484,6 +563,8 @@ struct RouteMap: View {
         }
         .onChange(of: you?.revision) { newFix() }
         .onChange(of: scenePhase) { _, phase in
+            // Leaving the app: the three hours to come back start now.
+            if phase == .background { remember() }
             guard phase == .active else { return }
             activeSince = .now
             // Back in the app: carry on following from where the map is.
@@ -649,6 +730,12 @@ struct RouteMap: View {
         var quiet = Transaction()
         quiet.disablesAnimations = true
         withTransaction(quiet) { position = .camera(from) }
+    }
+
+    /// Notes that this map is open, and whether it follows you.
+    private func remember() {
+        guard interactive, let workoutID else { return }
+        MapMemory.save(workoutID, following: mode == .following, tilted: tilted)
     }
 
     /// Stops following and lays the map flat, north up, with you in the middle, to look around.

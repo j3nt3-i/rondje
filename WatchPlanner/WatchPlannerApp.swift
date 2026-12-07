@@ -12,6 +12,10 @@ struct WatchPlannerApp: App {
     init() {
         // Before launching ends, so a tap on a reminder that opened the app is not missed.
         Reminders.shared.start()
+        // Rondje was closed while its map was open, maybe during a run: straight back to it.
+        if let map = MapMemory.recent {
+            Router.shared.target = Router.Target(workoutID: map.workoutID, map: true, follow: map.following)
+        }
     }
 
     var body: some Scene {

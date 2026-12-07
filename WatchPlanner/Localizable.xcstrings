@@ -2932,16 +2932,6 @@
         }
       }
     },
-    "Opbouw": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Structure"
-          }
-        }
-      }
-    },
     "Open": {
       "comment": "Step with no target",
       "localizations": {
@@ -3703,16 +3693,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "What you'll do"
-          }
-        }
-      }
-    },
-    "Wat je deed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What you did"
           }
         }
       }
@@ -5123,6 +5103,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "With what you'll do. You get one the night before your race too."
+          }
+        }
+      }
+    },
+    "Resultaat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result"
+          }
+        }
+      }
+    },
+    "Meer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        }
+      }
+    },
+    "Minder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Less"
           }
         }
       }

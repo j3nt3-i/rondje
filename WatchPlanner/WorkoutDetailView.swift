@@ -1,11 +1,14 @@
+import MapKit
 import SwiftUI
 import WorkoutKit
 
 struct WorkoutDetailView: View {
     let workout: PlannedWorkout
     let event: TrainingSchedule
-    /// Opens the route's map at once, from a reminder.
+    /// Opens the route's map at once, from a reminder or back after leaving the app.
     var openMap = false
+    /// And follows you on it, as you left it.
+    var followMap = false
 
     @Environment(Planner.self) private var planner
     @Environment(ScheduleStore.self) private var store
@@ -14,6 +17,11 @@ struct WorkoutDetailView: View {
     @State private var showPreview = false
     @State private var showEdit = false
     @State private var routePicker = RoutePickerState()
+    /// The route, read here because the map goes at the top and the details further down.
+    @State private var route: GPXRoute?
+    @State private var routeTitle: String?
+    /// Where you really ran, from Apple Health, once you did this workout. Shown only.
+    @State private var ran: [CLLocationCoordinate2D] = []
 
     /// The workout as stored now, so a route added here shows right away.
     private var current: PlannedWorkout {
@@ -30,87 +38,33 @@ struct WorkoutDetailView: View {
     var body: some View {
         let kind = WorkoutKind(workout, scheduleName: event.name, raceDate: event.raceDate)
         List {
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    KindIcon(kind: kind, size: 64)
-                    Text(workout.name)
-                        .font(.system(size: 32, weight: .bold))
-                    Text(Format.day(workout.date))
-                        .font(.headline)
-                        .foregroundStyle(kind.color)
-                    if planner.customIDs.contains(workout.id) {
-                        HStack {
-                            Label("Bij je eigen workouts op je Watch", systemImage: "applewatch")
-                                .font(.subheadline)
-                                .foregroundStyle(Theme.accent)
-                            Spacer()
-                            Button("Weg") { planner.setCustom(workout.id, false) }
-                                .font(.caption.bold())
-                                .buttonStyle(.bordered)
-                                .buttonBorderShape(.capsule)
-                        }
-                    }
-                    if health.done[workout.id] != nil {
-                        Label("Gedaan", systemImage: "checkmark.circle.fill")
-                            .font(.subheadline.bold())
-                            .foregroundStyle(Theme.accent)
-                    }
-                    if planner.onWatch(workout.id, in: event) {
-                        Label(ScheduleDates.watchVisibleFrom(workout.date).map {
-                                  String(localized: "Toegevoegd, verschijnt \(Format.shortDay($0).lowercased()) op je Watch", comment: "The day, like do 26 nov")
-                              } ?? String(localized: "Staat op je Watch"),
-                              systemImage: "applewatch")
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.accent)
-                        if ScheduleDates.watchVisibleFrom(workout.date) != nil {
-                            Text("Zie je hem nog niet in Rondje op je Watch? Dat klopt, hij staat daar op de dag zelf. Eerder kijken: open Workout, tik bij Rondje op de drie puntjes en dan op View More. Onder Upcoming staat hij.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    } else if ScheduleDates.isPast(workout.date), health.done[workout.id] == nil {
-                        Label("Geweest", systemImage: "clock.arrow.circlepath")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.vertical, 6)
-                .listRowBackground(Color.clear)
-            }
-
-            if let run = health.done[workout.id] {
-                Section("Wat je deed") {
-                    LabeledContent("Wanneer", value: run.start.formatted(
-                        .dateTime.weekday(.wide).day().month(.wide).hour().minute().locale(Format.locale)))
-                    if let km = run.km, km > 0.05 {
-                        LabeledContent("Afstand", value: DoneRun.kmText(km))
-                    }
-                    LabeledContent("Tijd", value: DoneRun.timeText(run.minutes))
-                    if let pace = run.pace {
-                        LabeledContent("Tempo", value: pace)
-                    }
-                    if let hr = run.heartRate {
-                        LabeledContent("Gemiddelde hartslag", value: String(localized: "\(Int(hr.rounded())) per minuut", comment: "Average heart rate, beats per minute"))
-                    }
+            if let route {
+                // A header, not a row: rows get rounded corners, a header can run to the screen edges.
+                Section {
+                } header: {
+                    RouteHeader(route: route, ran: ran, workoutID: workout.id, openMap: openMap, follow: followMap)
+                        .textCase(nil)
+                        .listRowInsets(EdgeInsets())
                 }
             }
+            title(kind)
 
-            if let note = workout.note, !note.isEmpty {
-                Section("Wat ga je doen") {
-                    Text(note)
-                        .font(.body)
-                        .lineSpacing(3)
-                        .textSelection(.enabled)
+            // What to do first: how the run is built, then the coach's words, short unless you want more.
+            Section("Wat ga je doen") {
+                ForEach(current.stepLines) { StepLineView(line: $0) }
+                if let note = workout.note, !note.isEmpty {
+                    MoreText(text: note)
                         .padding(.vertical, 4)
                 }
             }
 
-            Section("Opbouw") {
-                ForEach(current.stepLines) { StepLineView(line: $0) }
+            if let run = health.done[workout.id] {
+                results(run)
             }
 
             RouteSection(workout: current, eventName: event.name,
                          useDistance: isOnePlainRun ? { useDistance($0) } : nil,
-                         picker: $routePicker, openMap: openMap)
+                         route: route, routeTitle: routeTitle, ran: ran, picker: $routePicker)
 
             Section {
                 Button {
@@ -130,6 +84,16 @@ struct WorkoutDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("Wijzig") { showEdit = true }
+        }
+        // Again when the list of routes closes: you may have renamed this one.
+        .task(id: "\(current.route ?? "")|\(routePicker.list)") {
+            let stored = current.route.flatMap { RouteFiles.stored($0) }
+            route = stored?.route
+            routeTitle = stored?.title
+        }
+        .task(id: RouteSection.RanKey(run: health.done[workout.id], canAsk: health.canAskRoutes)) {
+            guard let run = health.done[workout.id] else { ran = []; return }
+            ran = await health.ranRoute(run) ?? []
         }
         // The route pickers, each on its own layer: SwiftUI shows only one sheet per view.
         .background {
@@ -172,6 +136,74 @@ struct WorkoutDetailView: View {
             // Apple's preview does not tell whether "add" was tapped. You open it to add,
             // so count it as added; "Weg" undoes it.
             if wasShown && !shown { planner.setCustom(workout.id, true) }
+        }
+    }
+
+    /// Its kind, name and day, and where it stands.
+    private func title(_ kind: WorkoutKind) -> some View {
+    Section {
+        VStack(alignment: .leading, spacing: 10) {
+            KindIcon(kind: kind, size: 64)
+            Text(workout.name)
+                .font(.system(size: 32, weight: .bold))
+            Text(Format.day(workout.date))
+                .font(.headline)
+                .foregroundStyle(kind.color)
+            if planner.customIDs.contains(workout.id) {
+                HStack {
+                    Label("Bij je eigen workouts op je Watch", systemImage: "applewatch")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.accent)
+                    Spacer()
+                    Button("Weg") { planner.setCustom(workout.id, false) }
+                        .font(.caption.bold())
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
+                }
+            }
+            if health.done[workout.id] != nil {
+                Label("Gedaan", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Theme.accent)
+            }
+            if planner.onWatch(workout.id, in: event) {
+                Label(ScheduleDates.watchVisibleFrom(workout.date).map {
+                          String(localized: "Toegevoegd, verschijnt \(Format.shortDay($0).lowercased()) op je Watch", comment: "The day, like do 26 nov")
+                      } ?? String(localized: "Staat op je Watch"),
+                      systemImage: "applewatch")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.accent)
+                if ScheduleDates.watchVisibleFrom(workout.date) != nil {
+                    Text("Zie je hem nog niet in Rondje op je Watch? Dat klopt, hij staat daar op de dag zelf. Eerder kijken: open Workout, tik bij Rondje op de drie puntjes en dan op View More. Onder Upcoming staat hij.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            } else if ScheduleDates.isPast(workout.date), health.done[workout.id] == nil {
+                Label("Geweest", systemImage: "clock.arrow.circlepath")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 6)
+        .listRowBackground(Color.clear)
+    }
+    }
+
+    /// How the run went, from Apple Health.
+    private func results(_ run: DoneRun) -> some View {
+        Section("Resultaat") {
+            LabeledContent("Wanneer", value: run.start.formatted(
+                .dateTime.weekday(.wide).day().month(.wide).hour().minute().locale(Format.locale)))
+            if let km = run.km, km > 0.05 {
+                LabeledContent("Afstand", value: DoneRun.kmText(km))
+            }
+            LabeledContent("Tijd", value: DoneRun.timeText(run.minutes))
+            if let pace = run.pace {
+                LabeledContent("Tempo", value: pace)
+            }
+            if let hr = run.heartRate {
+                LabeledContent("Gemiddelde hartslag", value: String(localized: "\(Int(hr.rounded())) per minuut", comment: "Average heart rate, beats per minute"))
+            }
         }
     }
 
@@ -228,5 +260,40 @@ struct WorkoutDetailView: View {
             }
         }
         dismiss() // back to the list, which shows the new version
+    }
+}
+
+/// A longer text cut to a few lines, with Meer to read all of it.
+struct MoreText: View {
+    let text: String
+    var lines = 4
+    @State private var expanded = false
+    @State private var fullHeight: CGFloat = 0
+    @State private var shortHeight: CGFloat = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(text)
+                .lineSpacing(3)
+                .lineLimit(expanded ? nil : lines)
+                .textSelection(.enabled)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if !expanded { shortHeight = $0 } }
+                // The whole text, unseen, to know whether it is cut.
+                .background(alignment: .top) {
+                    Text(text)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .hidden()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+                }
+            if expanded || fullHeight > shortHeight + 1 {
+                Button(expanded ? "Minder" as LocalizedStringKey : "Meer") {
+                    withAnimation { expanded.toggle() }
+                }
+                .font(.subheadline.bold())
+                .foregroundStyle(Theme.accent)
+                .buttonStyle(.borderless)
+            }
+        }
     }
 }

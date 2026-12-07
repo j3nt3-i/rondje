@@ -14,6 +14,8 @@ final class Router {
         let workoutID: String
         /// Straight to the route's map.
         let map: Bool
+        /// And following you on it.
+        var follow = false
     }
 
     var target: Target?

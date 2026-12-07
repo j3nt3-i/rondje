@@ -119,6 +119,8 @@ cooldown
 
 In an event, a workout says "Op Watch" on its day once it is scheduled (the Watch shows a scheduled workout in the Workout app on its own day; the Watch app on the iPhone lists the coming 7 days), and "Bij workouts" when it was added without a date. The workout's own screen says whether and when it shows up. Swipe a workout left for "Op Watch" or "Van Watch". In an event, `...` > "Zet alles op Watch" adds every upcoming workout next to what is already there.
 
+A workout with a GPX route opens on its map, from edge to edge at the top, like Strava; a tap opens it on the whole screen. Below it: name and day, then Wat ga je doen with the steps and the description (cut to a few lines, Meer shows all), then Resultaat once Health has the run, then the route's numbers. While the full map is open, Rondje remembers it for 3 hours: leave the app or let iOS close it during a run, and it opens on that map again, following you if you were. Closing the map with the cross forgets it. Only which workout is kept, never where you are.
+
 In a workout, "Voeg toe aan je workouts" opens Apple's preview; adding there puts it straight in your own workouts on the Watch, without a date. Apple does not tell the app whether you tapped add, so closing the preview counts as added and the list shows "Bij workouts". Tap "Weg" in the workout to undo.
 
 
