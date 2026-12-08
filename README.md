@@ -1,6 +1,6 @@
 # Rondje
 
-Personal iPhone app that puts structured runs in the Workout app on Apple Watch, using WorkoutKit's `WorkoutScheduler`. Workouts belong to a goal ("doel" in the app, stored as an event: a race with its training schedule). Rondje trains for one goal at a time and opens straight on it: the goal at the top, over a full-width running photo that fits the kind of goal (trail, 5 or 10 km, half, marathon, starting out, getting fit, any other race) and blurs into black, then the next workout and every workout by week. To try something out without losing your goal, pick Alleen uitproberen when you start a new goal. The trial goal then shows instead of yours, nothing of it goes to the Watch, and Terug naar je plan throws it away and brings your own goal back as it was. A new install starts empty, with a welcome screen.
+Personal iPhone app that puts structured runs in the Workout app on Apple Watch, using WorkoutKit's `WorkoutScheduler`. Workouts belong to a goal ("doel" in the app, stored as an event: a race with its training schedule). Rondje trains for one goal at a time and opens straight on it: the goal at the top, over a full-width running photo that fits the kind of goal (trail, 5 or 10 km, half, marathon, starting out, getting fit, any other race), in two tones of the goal's colour with a sideways smear of speed, blurring into black at the bottom, then the next workout and every workout by week. To try something out without losing your goal, pick Alleen uitproberen when you start a new goal. The trial goal then shows instead of yours, nothing of it goes to the Watch, and Terug naar je plan throws it away and brings your own goal back as it was. A new install starts empty, with a welcome screen.
 
 The app speaks Dutch and English and follows the iPhone's language (other languages get Dutch). Texts live in `WatchPlanner/Localizable.xcstrings` with Dutch as the source. Typed workouts, pasted plans and chat answers are read in both languages, whatever the app language is.
 
@@ -140,7 +140,7 @@ Rondje only reads from Apple Health and stores nothing of it. Without permission
 
 ## Photos
 
-The goal photos are free photos from [Unsplash](https://unsplash.com/license), in `WatchPlanner/Assets.xcassets/Goal*.imageset`. Swap one by replacing its JPG; `GoalStyle.photoFocus` in `Theme.swift` says where the runner stands, so a narrow screen keeps them in view.
+The goal photos are free photos from [Unsplash](https://unsplash.com/license), in `WatchPlanner/Assets.xcassets/Goal*.imageset`. Swap one by replacing its JPG: the app turns it into the goal's two tones itself and evens out how light it is. `GoalStyle.photoFocus` in `Theme.swift` says where the runner stands, so a narrow screen keeps them in view.
 
 - Trail: [Alban Rozes](https://unsplash.com/photos/DhGC1dVw0Tg)
 - 5 or 10 km: [Jadon Johnson](https://unsplash.com/photos/7Dqwq45QfYo)

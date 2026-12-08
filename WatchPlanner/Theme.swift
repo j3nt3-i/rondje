@@ -324,6 +324,9 @@ enum GoalStyle {
     /// the cards stay dark grey and the colour is in what you read.
     var color: Color { Color(red: rgb.0, green: rgb.1, blue: rgb.2) }
 
+    /// A very deep shade of the colour, for the dark parts of the goal's photo.
+    var shade: Color { Color(red: rgb.0 * 0.12, green: rgb.1 * 0.12, blue: rgb.2 * 0.12) }
+
     private var rgb: (Double, Double, Double) {
         switch self {
         case .trail: (0.20, 1.00, 0.45)

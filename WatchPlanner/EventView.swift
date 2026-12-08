@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import CoreImage.CIFilterBuiltins
 
 // Your goal: the next workout, and all workouts grouped by week. It is the app's home screen.
 
@@ -27,7 +28,7 @@ struct EventView: View {
     @State private var showRemindersIntro = false
     @Environment(Reminders.self) private var reminders
     @State private var message: Message?
-    /// True while the hero is under the buttons: they take the goal's colour then.
+    /// True while the hero is under the buttons: they are white then.
     @State private var heroOnTop = true
     /// Where the hero starts on screen, and how far the list is scrolled: together where the
     /// hero would start when not scrolled, so its photo can run up to the top of the screen.
@@ -190,8 +191,8 @@ struct EventView: View {
                 Button("Training toevoegen", systemImage: "plus") { showAdd = true }
             }
         }
-        // The goal's own colour while the hero is behind the buttons; lime once it scrolled away.
-        .tint(heroOnTop ? GoalStyle(event).color : Theme.accent)
+        // White over the photo, which is in the goal's colour; lime once it scrolled away.
+        .tint(heroOnTop ? .white : Theme.accent)
 
         .sheet(isPresented: $showReminders) { RemindersView() }
         .sheet(isPresented: $showRemindersIntro) { RemindersIntro() }
@@ -464,14 +465,15 @@ struct GoalHero: View {
     }
 }
 
-/// The goal's photo, filling its space with the runner in sight. Dark at the top for the status
-/// bar; at the bottom, where the name stands, it blurs and fades into the black of the page.
+/// The goal's photo, filling its space with the runner in sight, in two tones of the goal's colour
+/// and smeared with speed. Dark at the top for the status bar; at the bottom, where the name
+/// stands, it blurs further and fades into the black of the page.
 private struct GoalPhoto: View {
     let style: GoalStyle
 
     var body: some View {
         GeometryReader { g in
-            let image = UIImage(named: style.photo)
+            let image = GoalPhotoTones.image(for: style)
             let ratio = image.map { $0.size.width / max(1, $0.size.height) } ?? 1.5
             let width = max(g.size.width, g.size.height * ratio)
             let height = width / ratio
@@ -514,5 +516,53 @@ private struct GoalPhoto: View {
         } else {
             style.color.opacity(0.3)
         }
+    }
+}
+
+/// Makes the goal photos once: two tones of the goal's colour, and a sideways smear of speed.
+@MainActor
+enum GoalPhotoTones {
+    private static var made: [String: UIImage] = [:]
+    private static let context = CIContext()
+
+    static func image(for style: GoalStyle) -> UIImage? {
+        if let done = made[style.photo] { return done }
+        guard let photo = UIImage(named: style.photo), let source = photo.cgImage else { return nil }
+        let input = CIImage(cgImage: source)
+        let blur = CIFilter.motionBlur()
+        // Spread to past its edges first, so they do not fade while smeared.
+        blur.inputImage = input.clampedToExtent()
+        blur.radius = Float(input.extent.width) * 0.008
+        blur.angle = 0
+        guard let smeared = blur.outputImage?.cropped(to: input.extent) else { return photo }
+        // Every photo equally light, so a dark night photo gets as much colour as a sunny one.
+        let gamma = CIFilter.gammaAdjust()
+        gamma.inputImage = smeared
+        gamma.power = Float(min(2, max(0.4, log(0.38) / log(max(0.02, lightness(smeared))))))
+        // A bit more contrast, so the runner stands out of the colour.
+        let contrast = CIFilter.colorControls()
+        contrast.inputImage = gamma.outputImage
+        contrast.contrast = 1.15
+        let tones = CIFilter.falseColor()
+        tones.inputImage = contrast.outputImage
+        tones.color0 = CIColor(color: UIColor(style.shade))
+        tones.color1 = CIColor(color: UIColor(style.color))
+        guard let output = tones.outputImage,
+              let made = context.createCGImage(output, from: input.extent) else { return photo }
+        let image = UIImage(cgImage: made)
+        self.made[style.photo] = image
+        return image
+    }
+
+    /// How light the photo is on average, from 0 to 1.
+    private static func lightness(_ image: CIImage) -> Double {
+        let average = CIFilter.areaAverage()
+        average.inputImage = image
+        average.extent = image.extent
+        guard let pixel = average.outputImage else { return 0.38 }
+        var rgba = [UInt8](repeating: 0, count: 4)
+        context.render(pixel, toBitmap: &rgba, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+                       format: .RGBA8, colorSpace: nil)
+        return (0.299 * Double(rgba[0]) + 0.587 * Double(rgba[1]) + 0.114 * Double(rgba[2])) / 255
     }
 }
