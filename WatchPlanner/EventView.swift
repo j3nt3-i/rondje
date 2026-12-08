@@ -470,6 +470,9 @@ struct GoalHero: View {
 /// into the black of the page.
 private struct GoalPhoto: View {
     let style: GoalStyle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// While it glitches: which glitch, so each frame of a burst looks different.
+    @State private var glitch: UInt64?
 
     var body: some View {
         GeometryReader { g in
@@ -479,8 +482,39 @@ private struct GoalPhoto: View {
             let height = width / ratio
             // The runner in the middle, without showing past the photo's edges.
             let x = min(0, max(g.size.width - width, g.size.width / 2 - width * style.photoFocus))
+            let slices = glitch.map { Self.slices($0, height: height) } ?? []
             ZStack {
-                photo(image)
+                ZStack {
+                    photo(image)
+                    // Electric edges: the photo again in cyan and magenta, a little to the side.
+                    // Lighten only shows them where they are brighter, so along the edges.
+                    let split: CGFloat = glitch == nil ? 2 : 7
+                    photo(image).colorMultiply(Color(red: 0, green: 1, blue: 1))
+                        .offset(x: split).blendMode(.lighten)
+                    photo(image).colorMultiply(Color(red: 1, green: 0, blue: 1))
+                        .offset(x: -split).blendMode(.lighten)
+                    // Bands of the photo jumping sideways, some lit up.
+                    ForEach(slices.indices, id: \.self) { i in
+                        let slice = slices[i]
+                        photo(image)
+                            .colorMultiply(slice.tint)
+                            .brightness(slice.light)
+                            .offset(x: slice.shift)
+                            .mask {
+                                Rectangle().frame(width: width, height: slice.height).position(x: width / 2, y: slice.top)
+                            }
+                    }
+                }
+                .compositingGroup()
+                .offset(x: slices.first.map { $0.shift / 8 } ?? 0)
+                // Fine lines across, like an old screen.
+                Canvas { context, size in
+                    var y: CGFloat = 0
+                    while y < size.height {
+                        context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.16)))
+                        y += 3
+                    }
+                }
                 // The same photo, soft, showing more the lower it gets.
                 photo(image)
                     .blur(radius: 18, opaque: true)
@@ -507,6 +541,21 @@ private struct GoalPhoto: View {
                     .frame(height: 260)
             }
         }
+        // Every few seconds a short burst of glitches; never with Reduce Motion.
+        .task(id: reduceMotion) {
+            glitch = nil
+            guard !reduceMotion else { return }
+            var wait = 0.8
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(wait))
+                for _ in 0..<Int.random(in: 3...6) where !Task.isCancelled {
+                    glitch = .random(in: 1...UInt64.max)
+                    try? await Task.sleep(for: .milliseconds(Int.random(in: 40...90)))
+                }
+                glitch = nil
+                wait = .random(in: 2.5...5)
+            }
+        }
     }
 
     @ViewBuilder
@@ -516,6 +565,41 @@ private struct GoalPhoto: View {
         } else {
             style.color.opacity(0.3)
         }
+    }
+
+    private struct Slice {
+        let top: CGFloat
+        let height: CGFloat
+        let shift: CGFloat
+        let tint: Color
+        let light: Double
+    }
+
+    /// The bands of one glitch: the same glitch always gives the same bands.
+    private static func slices(_ glitch: UInt64, height: CGFloat) -> [Slice] {
+        var random = Shuffle(glitch)
+        // Some bands electric blue, some flashing bright, the rest only moved.
+        let looks: [(Color, Double)] = [(Color(red: 0.5, green: 1, blue: 1), 0.15), (.white, 0), (.white, 0.3), (.white, 0)]
+        return (0..<9).map { i in
+            let look = looks[i % looks.count]
+            return Slice(top: random.next() * height, height: 3 + random.next() * 38,
+                         shift: (random.next() - 0.5) * 90, tint: look.0, light: look.1)
+        }
+    }
+}
+
+/// The same numbers from the same start, so a glitch does not change while it is drawn again.
+private struct Shuffle {
+    private var state: UInt64
+
+    init(_ seed: UInt64) { state = seed &+ 0x9E3779B97F4A7C15 }
+
+    mutating func next() -> CGFloat {
+        state = state &+ 0x9E3779B97F4A7C15
+        var z = state
+        z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+        z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+        return CGFloat((z ^ (z >> 31)) >> 11) / CGFloat(UInt64(1) << 53)
     }
 }
 
