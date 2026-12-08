@@ -3,9 +3,8 @@ import PhotosUI
 import SwiftUI
 
 // Only in test builds: try the goal photos without changing your goal. Under ... > Fotolab you pick
-// another kind of goal, or a photo of your own that then shows in the goal's two tones. Nothing is
-// stored: closing the app brings your own goal back. Its words are not translated, as nobody
-// else sees them.
+// another kind of goal, or a photo of your own that then shows at the top. Nothing is stored:
+// closing the app brings your own goal back. Its words are not translated, as nobody else sees them.
 
 @Observable
 final class PhotoLab {

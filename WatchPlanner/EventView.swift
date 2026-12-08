@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import CoreImage.CIFilterBuiltins
 
 // Your goal: the next workout, and all workouts grouped by week. It is the app's home screen.
 
@@ -201,7 +200,7 @@ struct EventView: View {
                 Button("Training toevoegen", systemImage: "plus") { showAdd = true }
             }
         }
-        // White over the photo, which is in the goal's colour; lime once it scrolled away.
+        // White over the photo; lime once it scrolled away.
         .tint(heroOnTop ? .white : Theme.accent)
 
         .sheet(isPresented: $showReminders) { RemindersView() }
@@ -475,49 +474,21 @@ struct GoalHero: View {
     }
 }
 
-/// The goal's photo, filling its space with the runner in sight, in two tones of the goal's colour.
-/// Dark at the top for the status bar; at the bottom, where the name stands, it blurs and fades
-/// into the black of the page.
+/// The goal's photo, filling its space with the runner in sight. Dark at the top for the status
+/// bar; at the bottom, where the name stands, it blurs and fades into the black of the page.
 private struct GoalPhoto: View {
     let style: GoalStyle
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// While it glitches: which glitch, so each frame of a burst looks different.
-    @State private var glitch: UInt64?
 
     var body: some View {
         GeometryReader { g in
-            let image = GoalPhotoTones.image(for: style)
+            let image = Self.image(for: style)
             let ratio = image.map { $0.size.width / max(1, $0.size.height) } ?? 1.5
             let width = max(g.size.width, g.size.height * ratio)
             let height = width / ratio
             // The runner in the middle, without showing past the photo's edges.
             let x = min(0, max(g.size.width - width, g.size.width / 2 - width * focus))
-            let slices = glitch.map { Self.slices($0, height: height) } ?? []
             ZStack {
-                ZStack {
-                    photo(image)
-                    if glitch != nil {
-                        // Electric edges while it glitches: the photo again in cyan and magenta, a
-                        // little to the side. Lighten only shows them where they are brighter.
-                        photo(image).colorMultiply(Color(red: 0, green: 1, blue: 1))
-                            .offset(x: 7).blendMode(.lighten)
-                        photo(image).colorMultiply(Color(red: 1, green: 0, blue: 1))
-                            .offset(x: -7).blendMode(.lighten)
-                    }
-                    // Bands of the photo jumping sideways, some lit up.
-                    ForEach(slices.indices, id: \.self) { i in
-                        let slice = slices[i]
-                        photo(image)
-                            .colorMultiply(slice.tint)
-                            .brightness(slice.light)
-                            .offset(x: slice.shift)
-                            .mask {
-                                Rectangle().frame(width: width, height: slice.height).position(x: width / 2, y: slice.top)
-                            }
-                    }
-                }
-                .compositingGroup()
-                .offset(x: slices.first.map { $0.shift / 8 } ?? 0)
+                photo(image)
                 // The same photo, soft, showing more the lower it gets.
                 photo(image)
                     .blur(radius: 18, opaque: true)
@@ -544,21 +515,13 @@ private struct GoalPhoto: View {
                     .frame(height: 210)
             }
         }
-        // Every few seconds a short burst of glitches; never with Reduce Motion.
-        .task(id: reduceMotion) {
-            glitch = nil
-            guard !reduceMotion else { return }
-            var wait = 0.8
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(wait))
-                for _ in 0..<Int.random(in: 3...6) where !Task.isCancelled {
-                    glitch = .random(in: 1...UInt64.max)
-                    try? await Task.sleep(for: .milliseconds(Int.random(in: 40...90)))
-                }
-                glitch = nil
-                wait = .random(in: 2.5...5)
-            }
-        }
+    }
+
+    private static func image(for style: GoalStyle) -> UIImage? {
+        #if DEBUG
+        if let own = PhotoLab.shared.photo { return own }
+        #endif
+        return UIImage(named: style.photo)
     }
 
     /// Where the runner stands in the photo.
@@ -576,92 +539,5 @@ private struct GoalPhoto: View {
         } else {
             style.color.opacity(0.3)
         }
-    }
-
-    private struct Slice {
-        let top: CGFloat
-        let height: CGFloat
-        let shift: CGFloat
-        let tint: Color
-        let light: Double
-    }
-
-    /// The bands of one glitch: the same glitch always gives the same bands.
-    private static func slices(_ glitch: UInt64, height: CGFloat) -> [Slice] {
-        var random = Shuffle(glitch)
-        // Some bands electric blue, some flashing bright, the rest only moved.
-        let looks: [(Color, Double)] = [(Color(red: 0.5, green: 1, blue: 1), 0.15), (.white, 0), (.white, 0.3), (.white, 0)]
-        return (0..<9).map { i in
-            let look = looks[i % looks.count]
-            return Slice(top: random.next() * height, height: 3 + random.next() * 38,
-                         shift: (random.next() - 0.5) * 90, tint: look.0, light: look.1)
-        }
-    }
-}
-
-/// The same numbers from the same start, so a glitch does not change while it is drawn again.
-private struct Shuffle {
-    private var state: UInt64
-
-    init(_ seed: UInt64) { state = seed &+ 0x9E3779B97F4A7C15 }
-
-    mutating func next() -> CGFloat {
-        state = state &+ 0x9E3779B97F4A7C15
-        var z = state
-        z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
-        z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
-        return CGFloat((z ^ (z >> 31)) >> 11) / CGFloat(UInt64(1) << 53)
-    }
-}
-
-/// Makes the goal photos once, in two tones of the goal's colour.
-@MainActor
-enum GoalPhotoTones {
-    private static var made: [String: UIImage] = [:]
-    private static let context = CIContext()
-
-    static func image(for style: GoalStyle) -> UIImage? {
-        #if DEBUG
-        if let own = PhotoLab.shared.photo {
-            return toned(own, style, key: "lab \(ObjectIdentifier(own).hashValue) \(style.photo)")
-        }
-        #endif
-        guard let photo = UIImage(named: style.photo) else { return nil }
-        return toned(photo, style, key: style.photo)
-    }
-
-    private static func toned(_ photo: UIImage, _ style: GoalStyle, key: String) -> UIImage {
-        if let done = made[key] { return done }
-        guard let source = photo.cgImage else { return photo }
-        let input = CIImage(cgImage: source)
-        // Every photo equally light, so a dark night photo gets as much colour as a sunny one.
-        let gamma = CIFilter.gammaAdjust()
-        gamma.inputImage = input
-        gamma.power = Float(min(2, max(0.4, log(0.38) / log(max(0.02, lightness(input))))))
-        // A bit more contrast, so the runner stands out of the colour.
-        let contrast = CIFilter.colorControls()
-        contrast.inputImage = gamma.outputImage
-        contrast.contrast = 1.15
-        let tones = CIFilter.falseColor()
-        tones.inputImage = contrast.outputImage
-        tones.color0 = CIColor(color: UIColor(style.shade))
-        tones.color1 = CIColor(color: UIColor(style.color))
-        guard let output = tones.outputImage,
-              let made = context.createCGImage(output, from: input.extent) else { return photo }
-        let image = UIImage(cgImage: made)
-        self.made[key] = image
-        return image
-    }
-
-    /// How light the photo is on average, from 0 to 1.
-    private static func lightness(_ image: CIImage) -> Double {
-        let average = CIFilter.areaAverage()
-        average.inputImage = image
-        average.extent = image.extent
-        guard let pixel = average.outputImage else { return 0.38 }
-        var rgba = [UInt8](repeating: 0, count: 4)
-        context.render(pixel, toBitmap: &rgba, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
-                       format: .RGBA8, colorSpace: nil)
-        return (0.299 * Double(rgba[0]) + 0.587 * Double(rgba[1]) + 0.114 * Double(rgba[2])) / 255
     }
 }
