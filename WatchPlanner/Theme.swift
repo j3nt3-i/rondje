@@ -297,10 +297,16 @@ extension PlannedWorkout {
 
 /// The kind of goal, read from its name, for its colour and photo. Rondje does not store it,
 /// so a goal you rename gets the colour of its new name.
-enum GoalStyle {
+enum GoalStyle: CaseIterable {
     case trail, short, half, marathon, start, fit, race
 
     init(_ event: TrainingSchedule) {
+        #if DEBUG
+        if let tried = PhotoLab.shared.style {
+            self = tried
+            return
+        }
+        #endif
         let n = event.name.lowercased()
         func has(_ words: String...) -> Bool { words.contains { n.contains($0) } }
         if has("trail") {

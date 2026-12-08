@@ -142,6 +142,8 @@ Rondje only reads from Apple Health and stores nothing of it. Without permission
 
 The goal photos are free photos from [Unsplash](https://unsplash.com/license), in `WatchPlanner/Assets.xcassets/Goal*.imageset`. Swap one by replacing its JPG: the app turns it into the goal's two tones itself and evens out how light it is. `GoalStyle.photoFocus` in `Theme.swift` says where the runner stands, so a narrow screen keeps them in view.
 
+To try photos first, use a test build (anything built with the commands above): the goal's `...` menu has a Fotolab. Pick another kind of goal to see its colour and photo, or Kies een foto… to put a photo from your library on top of the goal, in the goal's two tones, and say whether the runner stands left, in the middle or right. Nothing is stored; reopening the app shows your own goal again. The Fotolab is left out of release builds.
+
 - Trail: [Alban Rozes](https://unsplash.com/photos/DhGC1dVw0Tg)
 - 5 or 10 km: [Jadon Johnson](https://unsplash.com/photos/7Dqwq45QfYo)
 - Half marathon: [Hansheng Zhao](https://unsplash.com/photos/9FcKpisH7Bo)

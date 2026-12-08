@@ -34,6 +34,10 @@ struct EventView: View {
     /// hero would start when not scrolled, so its photo can run up to the top of the screen.
     @State private var heroTop: CGFloat = 0
     @State private var scrolled: CGFloat = 0
+    #if DEBUG
+    /// Picking a photo for the Fotolab, in test builds only.
+    @State private var photoLab = false
+    #endif
 
     var body: some View {
         Group {
@@ -154,6 +158,9 @@ struct EventView: View {
             }
         }
         .modifier(ScrollAmount(scrolled: $scrolled))
+        #if DEBUG
+        .modifier(PhotoLabPicker(picking: $photoLab))
+        #endif
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
@@ -182,6 +189,9 @@ struct EventView: View {
                             Task { await health.connect() }
                         }
                     }
+                    #if DEBUG
+                    PhotoLabMenu(picking: $photoLab)
+                    #endif
                     Button("Verwijder doel", systemImage: "trash", role: .destructive) {
                         confirmDelete = true
                     }
@@ -452,7 +462,7 @@ struct GoalHero: View {
             }
         }
         .foregroundStyle(.white)
-        .frame(maxWidth: .infinity, minHeight: 280, alignment: .bottomLeading)
+        .frame(maxWidth: .infinity, minHeight: 400, alignment: .bottomLeading)
         .padding(.top, 20)
         .padding(.bottom, 12)
         .background(alignment: .bottom) {
@@ -481,7 +491,7 @@ private struct GoalPhoto: View {
             let width = max(g.size.width, g.size.height * ratio)
             let height = width / ratio
             // The runner in the middle, without showing past the photo's edges.
-            let x = min(0, max(g.size.width - width, g.size.width / 2 - width * style.photoFocus))
+            let x = min(0, max(g.size.width - width, g.size.width / 2 - width * focus))
             let slices = glitch.map { Self.slices($0, height: height) } ?? []
             ZStack {
                 ZStack {
@@ -520,8 +530,8 @@ private struct GoalPhoto: View {
                 photo(image)
                     .blur(radius: 18, opaque: true)
                     .mask {
-                        LinearGradient(stops: [.init(color: .clear, location: 0.45),
-                                               .init(color: .black, location: 0.8)],
+                        LinearGradient(stops: [.init(color: .clear, location: 0.55),
+                                               .init(color: .black, location: 0.85)],
                                        startPoint: .top, endPoint: .bottom)
                             .frame(height: g.size.height)
                     }
@@ -539,7 +549,7 @@ private struct GoalPhoto: View {
                                        .init(color: .black.opacity(0.6), location: 0.5),
                                        .init(color: .black, location: 1)],
                                startPoint: .top, endPoint: .bottom)
-                    .frame(height: 260)
+                    .frame(height: 210)
             }
         }
         // Every few seconds a short burst of glitches; never with Reduce Motion.
@@ -557,6 +567,14 @@ private struct GoalPhoto: View {
                 wait = .random(in: 2.5...5)
             }
         }
+    }
+
+    /// Where the runner stands in the photo.
+    private var focus: CGFloat {
+        #if DEBUG
+        if PhotoLab.shared.photo != nil { return PhotoLab.shared.focus }
+        #endif
+        return style.photoFocus
     }
 
     @ViewBuilder
@@ -611,8 +629,18 @@ enum GoalPhotoTones {
     private static let context = CIContext()
 
     static func image(for style: GoalStyle) -> UIImage? {
-        if let done = made[style.photo] { return done }
-        guard let photo = UIImage(named: style.photo), let source = photo.cgImage else { return nil }
+        #if DEBUG
+        if let own = PhotoLab.shared.photo {
+            return toned(own, style, key: "lab \(ObjectIdentifier(own).hashValue) \(style.photo)")
+        }
+        #endif
+        guard let photo = UIImage(named: style.photo) else { return nil }
+        return toned(photo, style, key: style.photo)
+    }
+
+    private static func toned(_ photo: UIImage, _ style: GoalStyle, key: String) -> UIImage {
+        if let done = made[key] { return done }
+        guard let source = photo.cgImage else { return photo }
         let input = CIImage(cgImage: source)
         // Every photo equally light, so a dark night photo gets as much colour as a sunny one.
         let gamma = CIFilter.gammaAdjust()
@@ -629,7 +657,7 @@ enum GoalPhotoTones {
         guard let output = tones.outputImage,
               let made = context.createCGImage(output, from: input.extent) else { return photo }
         let image = UIImage(cgImage: made)
-        self.made[style.photo] = image
+        self.made[key] = image
         return image
     }
 
