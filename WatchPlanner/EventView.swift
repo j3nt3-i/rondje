@@ -465,9 +465,9 @@ struct GoalHero: View {
     }
 }
 
-/// The goal's photo, filling its space with the runner in sight, in two tones of the goal's colour
-/// and smeared with speed. Dark at the top for the status bar; at the bottom, where the name
-/// stands, it blurs further and fades into the black of the page.
+/// The goal's photo, filling its space with the runner in sight, in two tones of the goal's colour.
+/// Dark at the top for the status bar; at the bottom, where the name stands, it blurs and fades
+/// into the black of the page.
 private struct GoalPhoto: View {
     let style: GoalStyle
 
@@ -519,7 +519,7 @@ private struct GoalPhoto: View {
     }
 }
 
-/// Makes the goal photos once: two tones of the goal's colour, and a sideways smear of speed.
+/// Makes the goal photos once, in two tones of the goal's colour.
 @MainActor
 enum GoalPhotoTones {
     private static var made: [String: UIImage] = [:]
@@ -529,16 +529,10 @@ enum GoalPhotoTones {
         if let done = made[style.photo] { return done }
         guard let photo = UIImage(named: style.photo), let source = photo.cgImage else { return nil }
         let input = CIImage(cgImage: source)
-        let blur = CIFilter.motionBlur()
-        // Spread to past its edges first, so they do not fade while smeared.
-        blur.inputImage = input.clampedToExtent()
-        blur.radius = Float(input.extent.width) * 0.008
-        blur.angle = 0
-        guard let smeared = blur.outputImage?.cropped(to: input.extent) else { return photo }
         // Every photo equally light, so a dark night photo gets as much colour as a sunny one.
         let gamma = CIFilter.gammaAdjust()
-        gamma.inputImage = smeared
-        gamma.power = Float(min(2, max(0.4, log(0.38) / log(max(0.02, lightness(smeared))))))
+        gamma.inputImage = input
+        gamma.power = Float(min(2, max(0.4, log(0.38) / log(max(0.02, lightness(input))))))
         // A bit more contrast, so the runner stands out of the colour.
         let contrast = CIFilter.colorControls()
         contrast.inputImage = gamma.outputImage
