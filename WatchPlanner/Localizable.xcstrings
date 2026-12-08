@@ -665,28 +665,6 @@
         }
       }
     },
-    "%lld van %lld trainingen gedaan": {
-      "comment": "Hero progress, for VoiceOver",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld workouts done"
-          }
-        }
-      }
-    },
-    "%lld van %lld trainingen geweest": {
-      "comment": "Hero progress, for VoiceOver",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld workouts behind you"
-          }
-        }
-      }
-    },
     "%lld weg": {
       "comment": "Number of removed workouts",
       "localizations": {
@@ -2365,16 +2343,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Your average pace is %@."
-          }
-        }
-      }
-    },
-    "Je voortgang": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your progress"
           }
         }
       }
@@ -4237,28 +4205,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "race"
-          }
-        }
-      }
-    },
-    "Trainingen gedaan: %lld van %lld": {
-      "comment": "Small above the progress bar",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workouts completed: %1$lld of %2$lld"
-          }
-        }
-      }
-    },
-    "Trainingen geweest: %lld van %lld": {
-      "comment": "Small above the progress bar, without Apple Health: workouts behind you",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Workouts behind you: %1$lld of %2$lld"
           }
         }
       }

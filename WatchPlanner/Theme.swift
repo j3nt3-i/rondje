@@ -295,7 +295,7 @@ extension PlannedWorkout {
 
 // MARK: - Goal style
 
-/// The kind of goal, read from its name, for its colour and icon. Rondje does not store it,
+/// The kind of goal, read from its name, for its colour and photo. Rondje does not store it,
 /// so a goal you rename gets the colour of its new name.
 enum GoalStyle {
     case trail, short, half, marathon, start, fit, race
@@ -336,64 +336,30 @@ enum GoalStyle {
         }
     }
 
-    var icon: String {
+    /// The photo at the top of the goal, from Unsplash (photographers in the README).
+    var photo: String {
         switch self {
-        case .trail: "mountain.2.fill"
-        case .short: "figure.run"
-        case .half: "medal.fill"
-        case .marathon: "trophy.fill"
-        case .start: "sparkles"
-        case .fit: "heart.fill"
-        case .race: "flag.checkered"
+        case .trail: "GoalTrail"
+        case .short: "GoalShort"
+        case .half: "GoalHalf"
+        case .marathon: "GoalMarathon"
+        case .start: "GoalStart"
+        case .fit: "GoalFit"
+        case .race: "GoalRace"
+        }
+    }
+
+    /// Where the runner is in the photo, from left (0) to right (1), so a narrow screen keeps them.
+    var photoFocus: CGFloat {
+        switch self {
+        case .trail: 0.5
+        case .short: 0.58
+        case .half: 0.6
+        case .marathon: 0.42
+        case .start: 0.4
+        case .fit: 0.5
+        case .race: 0.52
         }
     }
 }
 
-/// How far along a goal is: with Apple Health what you did, without it what is behind you.
-struct GoalProgress {
-    let count: Int
-    let total: Int
-    let fromHealth: Bool
-
-    init(_ event: TrainingSchedule, done: [String: DoneRun], healthConnected: Bool) {
-        total = event.workouts.count
-        fromHealth = healthConnected
-        count = healthConnected
-            ? event.workouts.filter { done[$0.id] != nil }.count
-            : event.workouts.filter { ScheduleDates.isPast($0.date) }.count
-    }
-
-    var share: Double { total == 0 ? 0 : min(1, Double(count) / Double(total)) }
-
-    /// Small, above the bar: "Trainingen gedaan: 2 van 8".
-    var counts: some View {
-        Group {
-            if fromHealth {
-                Text("Trainingen gedaan: \(count) van \(total)", comment: "Small above the progress bar")
-            } else {
-                Text("Trainingen geweest: \(count) van \(total)", comment: "Small above the progress bar, without Apple Health: workouts behind you")
-            }
-        }
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// A thin bar that fills up in the goal's colour.
-struct GoalBar: View {
-    let share: Double
-    let color: Color
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(color.opacity(0.22))
-                Capsule().fill(color)
-                    .frame(width: max(share > 0 ? 12 : 0, geo.size.width * share))
-            }
-        }
-        .frame(height: 12)
-        .accessibilityHidden(true)
-    }
-}

@@ -445,7 +445,7 @@ struct MoreText: View {
 }
 
 /// How far the page is scrolled from its top, straight from the list.
-private struct ScrollAmount: ViewModifier {
+struct ScrollAmount: ViewModifier {
     @Binding var scrolled: CGFloat
 
     func body(content: Content) -> some View {

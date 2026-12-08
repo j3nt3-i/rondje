@@ -29,6 +29,10 @@ struct EventView: View {
     @State private var message: Message?
     /// True while the hero is under the buttons: they take the goal's colour then.
     @State private var heroOnTop = true
+    /// Where the hero starts on screen, and how far the list is scrolled: together where the
+    /// hero would start when not scrolled, so its photo can run up to the top of the screen.
+    @State private var heroTop: CGFloat = 0
+    @State private var scrolled: CGFloat = 0
 
     var body: some View {
         Group {
@@ -60,10 +64,11 @@ struct EventView: View {
             // A header, not a row: rows get rounded corners, a header can run to the screen edges.
             Section {
             } header: {
-                GoalHero(event: event, progress: GoalProgress(event, done: health.done, healthConnected: health.asked))
+                GoalHero(event: event, above: max(0, heroTop + scrolled))
                     .textCase(nil)
                     .listRowInsets(EdgeInsets())
                     .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 110 } action: { heroOnTop = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { heroTop = $0 }
             }
             if let workout = nextWorkout(event) {
                 Section("Volgende training") {
@@ -147,6 +152,7 @@ struct EventView: View {
                 }
             }
         }
+        .modifier(ScrollAmount(scrolled: $scrolled))
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
@@ -417,67 +423,96 @@ struct EventView: View {
 
 // MARK: - Hero
 
-/// The top of a goal, in its own colour: its name big, the big day, and how far along you are.
+/// The top of a goal: a photo of running that fits the goal, with its name and the big day over it.
 struct GoalHero: View {
     let event: TrainingSchedule
-    let progress: GoalProgress
-    /// How far the header sits from the screen edges, so the colour can run exactly to them
-    /// and its rounded bottom corners land on screen.
+    /// How far the screen's top is above the hero when the list is not scrolled, plus how far you
+    /// pull it down: the photo runs up under the status bar and grows when you pull.
+    var above: CGFloat = 0
+    /// How far the header sits from the screen edges, so the photo can run exactly to them.
     @State private var margin: CGFloat = 20
-
-    private var bottom: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(bottomLeadingRadius: 32, bottomTrailingRadius: 32, style: .continuous)
-    }
 
     var body: some View {
         let style = GoalStyle(event)
-        VStack(spacing: 0) {
-            VStack(spacing: 12) {
-                Image(systemName: style.icon)
-                    .font(.system(size: 22, weight: .semibold))
+        VStack(alignment: .leading, spacing: 10) {
+            Text(verbatim: event.name.uppercased())
+                .font(.system(size: 44, weight: .black))
+                .fontWidth(.condensed)
+                .lineLimit(3)
+                .minimumScaleFactor(0.6)
+                .shadow(color: .black.opacity(0.4), radius: 12, y: 2)
+                .accessibilityLabel(Text(verbatim: event.name))
+                .accessibilityAddTraits(.isHeader)
+            if let raceDay = event.raceDate.flatMap(ScheduleDates.day) {
+                Label("\(Format.shortDay(raceDay)) · \(Format.countdown(to: raceDay))", systemImage: "flag.checkered")
+                    .font(.subheadline.bold())
                     .foregroundStyle(style.color)
-                    .frame(width: 52, height: 52)
-                    .background(style.color.opacity(0.18), in: Circle())
-                    .accessibilityHidden(true)
-                Text(verbatim: event.name)
-                    .font(.system(size: 36, weight: .bold))
-                    .foregroundStyle(style.color)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
-                if let raceDay = event.raceDate.flatMap(ScheduleDates.day) {
-                    Label("\(Format.shortDay(raceDay)) · \(Format.countdown(to: raceDay))", systemImage: "flag.checkered")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(.secondary)
-                        .accessibilityLabel(Text("De grote dag: \(Format.day(event.raceDate ?? "")), \(Format.countdown(to: raceDay))", comment: "Hero, for VoiceOver: the race date and the countdown"))
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 36)
-            .padding(.bottom, 40)
-
-            if progress.total > 0 {
-                VStack(alignment: .leading, spacing: 14) {
-                    progress.counts
-                    GoalBar(share: progress.share, color: style.color)
-                }
-                // No side padding: the counts and bar line up with the workouts below.
-                .padding(.vertical, 20)
-                // Wider than the header, so the band runs from edge to edge of the screen.
-                .background { bottom.fill(.black.opacity(0.3)).padding(.horizontal, -margin) }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Je voortgang"))
-                .accessibilityValue(progress.fromHealth
-                    ? Text("\(progress.count) van \(progress.total) trainingen gedaan", comment: "Hero progress, for VoiceOver")
-                    : Text("\(progress.count) van \(progress.total) trainingen geweest", comment: "Hero progress, for VoiceOver"))
+                    .accessibilityLabel(Text("De grote dag: \(Format.day(event.raceDate ?? "")), \(Format.countdown(to: raceDay))", comment: "Hero, for VoiceOver: the race date and the countdown"))
             }
         }
         .foregroundStyle(.white)
-        // The colour runs from edge to edge and up under the status bar, also when you pull the list down.
+        .frame(maxWidth: .infinity, minHeight: 280, alignment: .bottomLeading)
+        .padding(.top, 20)
+        .padding(.bottom, 12)
         .background(alignment: .bottom) {
-            bottom.fill(Theme.card).padding(.horizontal, -margin).padding(.top, -1200)
+            GoalPhoto(style: style)
+                .padding(.top, -above)
+                .padding(.horizontal, -margin)
+                .accessibilityHidden(true)
         }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { margin = max(0, $0) }
+    }
+}
+
+/// The goal's photo, filling its space with the runner in sight. Dark at the top for the status
+/// bar; at the bottom, where the name stands, it blurs and fades into the black of the page.
+private struct GoalPhoto: View {
+    let style: GoalStyle
+
+    var body: some View {
+        GeometryReader { g in
+            let image = UIImage(named: style.photo)
+            let ratio = image.map { $0.size.width / max(1, $0.size.height) } ?? 1.5
+            let width = max(g.size.width, g.size.height * ratio)
+            let height = width / ratio
+            // The runner in the middle, without showing past the photo's edges.
+            let x = min(0, max(g.size.width - width, g.size.width / 2 - width * style.photoFocus))
+            ZStack {
+                photo(image)
+                // The same photo, soft, showing more the lower it gets.
+                photo(image)
+                    .blur(radius: 18, opaque: true)
+                    .mask {
+                        LinearGradient(stops: [.init(color: .clear, location: 0.45),
+                                               .init(color: .black, location: 0.8)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: g.size.height)
+                    }
+            }
+            .frame(width: width, height: height)
+            .offset(x: x, y: (g.size.height - height) / 2)
+        }
+        .clipped()
+        .overlay {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 160)
+                Spacer(minLength: 0)
+                LinearGradient(stops: [.init(color: .clear, location: 0),
+                                       .init(color: .black.opacity(0.6), location: 0.5),
+                                       .init(color: .black, location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 260)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func photo(_ image: UIImage?) -> some View {
+        if let image {
+            Image(uiImage: image).resizable()
+        } else {
+            style.color.opacity(0.3)
+        }
     }
 }
