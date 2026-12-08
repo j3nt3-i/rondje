@@ -518,14 +518,6 @@ private struct GoalPhoto: View {
                 }
                 .compositingGroup()
                 .offset(x: slices.first.map { $0.shift / 8 } ?? 0)
-                // Fine lines across, like an old screen.
-                Canvas { context, size in
-                    var y: CGFloat = 0
-                    while y < size.height {
-                        context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.16)))
-                        y += 3
-                    }
-                }
                 // The same photo, soft, showing more the lower it gets.
                 photo(image)
                     .blur(radius: 18, opaque: true)
