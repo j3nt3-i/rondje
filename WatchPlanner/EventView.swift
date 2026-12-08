@@ -486,13 +486,14 @@ private struct GoalPhoto: View {
             ZStack {
                 ZStack {
                     photo(image)
-                    // Electric edges: the photo again in cyan and magenta, a little to the side.
-                    // Lighten only shows them where they are brighter, so along the edges.
-                    let split: CGFloat = glitch == nil ? 2 : 7
-                    photo(image).colorMultiply(Color(red: 0, green: 1, blue: 1))
-                        .offset(x: split).blendMode(.lighten)
-                    photo(image).colorMultiply(Color(red: 1, green: 0, blue: 1))
-                        .offset(x: -split).blendMode(.lighten)
+                    if glitch != nil {
+                        // Electric edges while it glitches: the photo again in cyan and magenta, a
+                        // little to the side. Lighten only shows them where they are brighter.
+                        photo(image).colorMultiply(Color(red: 0, green: 1, blue: 1))
+                            .offset(x: 7).blendMode(.lighten)
+                        photo(image).colorMultiply(Color(red: 1, green: 0, blue: 1))
+                            .offset(x: -7).blendMode(.lighten)
+                    }
                     // Bands of the photo jumping sideways, some lit up.
                     ForEach(slices.indices, id: \.self) { i in
                         let slice = slices[i]
