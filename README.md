@@ -145,8 +145,8 @@ The goal photos are free photos from [Unsplash](https://unsplash.com/license), i
 To try photos first, use a test build (anything built with the commands above): the goal's `...` menu has a Fotolab. Pick another kind of goal to see its colour and photo, or Kies een foto… to put a photo from your library on top of the goal, and say whether the runner stands left, in the middle or right. Nothing is stored; reopening the app shows your own goal again. The Fotolab is left out of release builds.
 
 - Trail: [Alban Rozes](https://unsplash.com/photos/DhGC1dVw0Tg)
-- 5 or 10 km: [Jadon Johnson](https://unsplash.com/photos/7Dqwq45QfYo)
-- Half marathon: [Hansheng Zhao](https://unsplash.com/photos/9FcKpisH7Bo)
+- 5 or 10 km: [Leo_Visions](https://unsplash.com/photos/eyJiMHku7mw)
+- Half marathon: [Leo_Visions](https://unsplash.com/photos/0jCKnLwZJQo)
 - Marathon: [Shengpengpeng Cai](https://unsplash.com/photos/cpPteaD54nk)
 - Starting out: [McCarthy Beckan](https://unsplash.com/photos/a6FHROHuQ9o)
 - Getting fit: [Mika Ruusunen](https://unsplash.com/photos/8hEUyaYfcoE)

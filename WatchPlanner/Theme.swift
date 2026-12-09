@@ -359,8 +359,8 @@ enum GoalStyle: CaseIterable {
     var photoFocus: CGFloat {
         switch self {
         case .trail: 0.5
-        case .short: 0.58
-        case .half: 0.6
+        case .short: 0.5
+        case .half: 0.64
         case .marathon: 0.42
         case .start: 0.4
         case .fit: 0.5
