@@ -253,12 +253,17 @@ extension Reminders: UNUserNotificationCenterDelegate {
         [.banner, .list, .sound]
     }
 
-    /// A tap opens the run, "Bekijk de route" its map.
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard let id = response.notification.request.content.userInfo["workout"] as? String else { return }
+    /// A tap opens the run, "Bekijk de route" its map. With a completion handler on purpose: the async
+    /// version lets the system finish the tap off the main thread, and UIKit then stops the app.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let id = response.notification.request.content.userInfo["workout"] as? String
         let map = response.actionIdentifier == "map"
-        await MainActor.run {
-            Router.shared.target = Router.Target(workoutID: id, map: map)
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                if let id { Router.shared.target = Router.Target(workoutID: id, map: map) }
+            }
+            completionHandler()
         }
     }
 }
