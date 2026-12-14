@@ -1665,6 +1665,16 @@
         }
       }
     },
+    "En daarna?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "And then?"
+          }
+        }
+      }
+    },
     "En hoeveel hoogtemeters heeft hij? Weet je het niet, ook goed.": {
       "localizations": {
         "en": {
@@ -1781,6 +1791,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Done"
+          }
+        }
+      }
+    },
+    "gedaan!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "did it!"
           }
         }
       }
@@ -2495,6 +2515,17 @@
         }
       }
     },
+    "in %lld weken": {
+      "comment": "After the training numbers: in 10 weken",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %lld weeks"
+          }
+        }
+      }
+    },
     "In %lld weken deed je %lld trainingen, samen %@.": {
       "comment": "Finish story: weeks, trainings, distance",
       "localizations": {
@@ -2558,6 +2589,16 @@
         }
       }
     },
+    "Je finishtijd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your finish time"
+          }
+        }
+      }
+    },
     "Je hebt %@ gelopen.": {
       "comment": "Finish story: goal name",
       "localizations": {
@@ -2565,6 +2606,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "You ran %@."
+          }
+        }
+      }
+    },
+    "Je hebt het": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You"
+          }
+        }
+      }
+    },
+    "je langste loop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your longest run"
           }
         }
       }
@@ -2885,16 +2946,6 @@
         }
       }
     },
-    "langste loop": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "longest run"
-          }
-        }
-      }
-    },
     "Let op: je Watch kan er maar %lld tegelijk hebben. De eerste %lld staan erop, %lld nog niet. Voeg de rest later toe.": {
       "localizations": {
         "en": {
@@ -3133,6 +3184,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "New workout"
+          }
+        }
+      }
+    },
+    "Nog een keer": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once more"
           }
         }
       }
@@ -3621,12 +3682,12 @@
         }
       }
     },
-    "Rust lekker uit. En daarna?": {
+    "Rust lekker uit.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Have a good rest. And then?"
+            "value": "Have a good rest."
           }
         }
       }
