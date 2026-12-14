@@ -131,6 +131,7 @@ Rondje only reads from Apple Health and stores nothing of it. Without permission
 - **Ticking off**: in your goal, "Koppel Apple Health". A planned workout gets a tick when Health has a run for it: exactly when you started it from Rondje on the Watch, otherwise any run on that day.
 - **Where you ran**: on a workout with a GPX route that you did, the map shows the route your Watch recorded (white) over the planned route (lime). Read from Health when you open the workout, never stored. Phones that connected Health before this get a "Laat zien waar je liep" button once, for the extra permission.
 - **Your level in the chat**: at the question about your level, Rondje says what Health shows (runs and km in the last 4 weeks, longest run in 3 months, average pace, VO2max). Only after "Klopt" does it go into the prompt.
+- **After the big day**: once your race day is behind you (or it is today and Health has your race), Rondje opens a finish screen once, with confetti, and keeps a Gefinisht card on top of your goal. Swipe through your time (the longest run on race day), how close you got to your aim time, the road there (runs done, km, time, longest run) and a short story that Apple Intelligence writes on your iPhone, or a plain one without it. The last page offers a new goal. Your aim time is kept with the goal: from the chat (when you typed one, like 1:55 or onder de 2 uur), under Wijzig naam en datum, or on the finish screen itself. In test builds, `...` > Test de finish shows it with made-up numbers.
 
 ## Check that it worked
 

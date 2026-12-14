@@ -267,6 +267,31 @@ final class HealthLog {
         )
     }
 
+    /// Your race: the longest run on the big day, or nil when Health shows none. Shown only, never stored.
+    func raceRun(on day: String) async -> DoneRun? {
+        guard HKHealthStore.isHealthDataAvailable(), asked, let start = ScheduleDates.day(day),
+              let end = ScheduleDates.calendar.date(byAdding: .day, value: 1, to: start) else { return nil }
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForWorkouts(with: .running),
+            HKQuery.predicateForSamples(withStart: start, end: end),
+        ])
+        let runs = (try? await HKSampleQueryDescriptor(predicates: [.workout(predicate)], sortDescriptors: [])
+            .result(for: store)) ?? []
+        return runs.max { $0.duration < $1.duration }.map(Self.run)
+    }
+
+    private static func run(_ w: HKWorkout) -> DoneRun {
+        DoneRun(
+            start: w.startDate,
+            minutes: w.duration / 60,
+            km: (w.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity() ?? w.totalDistance)?
+                .doubleValue(for: .meterUnit(with: .kilo)),
+            heartRate: w.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?
+                .doubleValue(for: HKUnit.count().unitDivided(by: .minute())),
+            workoutID: w.uuid
+        )
+    }
+
     private func load() async {
         let planned = events.flatMap(\.workouts)
         guard let first = planned.compactMap({ ScheduleDates.day($0.date) }).min() else {
@@ -287,15 +312,7 @@ final class HealthLog {
         var found: [String: DoneRun] = [:]
         var loose: [(day: String, run: DoneRun)] = []
         for w in workouts {
-            let run = DoneRun(
-                start: w.startDate,
-                minutes: w.duration / 60,
-                km: (w.statistics(for: HKQuantityType(.distanceWalkingRunning))?.sumQuantity() ?? w.totalDistance)?
-                    .doubleValue(for: .meterUnit(with: .kilo)),
-                heartRate: w.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?
-                    .doubleValue(for: HKUnit.count().unitDivided(by: .minute())),
-                workoutID: w.uuid
-            )
+            let run = Self.run(w)
             // Started from Rondje on your Watch: Health knows exactly which workout it was.
             if let plan = try? await w.workoutPlan, let id = byPlan[plan.id], found[id] == nil {
                 found[id] = run

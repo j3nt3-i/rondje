@@ -1926,7 +1926,9 @@ struct NewGoalView: View {
         var workouts: [PlannedWorkout] = []
         if method != .later, case .success(let e) = result { workouts = e.workouts }
         let goal = TrainingSchedule(name: goalName, defaultTime: "07:00", workouts: workouts,
-                                    raceDate: hasDate ? dayString(bigDay) : nil, trial: trial ? true : nil)
+                                    raceDate: hasDate ? dayString(bigDay) : nil,
+                                    aimSeconds: FinishTime.seconds(from: aimTime.isEmpty ? ownAim : aimTime),
+                                    trial: trial ? true : nil)
         // One goal at a time: the new one replaces what was there, also on the Watch.
         // A goal you try out only replaces the one you tried before it, and stays off the Watch.
         let old = trial ? store.events.filter(\.isTrial) : store.events

@@ -72,6 +72,17 @@
         }
       }
     },
+    "%@ boven je doel": {
+      "comment": "Time gap, like 48 sec boven je doel",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ over your aim"
+          }
+        }
+      }
+    },
     "%@ hoogtemeters": {
       "comment": "Trail climb in meters",
       "localizations": {
@@ -101,6 +112,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ km, %2$@ m climbing"
+          }
+        }
+      }
+    },
+    "%@ min": {
+      "comment": "A time gap in minutes and seconds, like 2:14 min",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ min"
           }
         }
       }
@@ -211,6 +233,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ per week"
+          }
+        }
+      }
+    },
+    "%@ sneller": {
+      "comment": "Time gap, like 2:14 min sneller",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ faster"
           }
         }
       }
@@ -533,6 +566,17 @@
         }
       }
     },
+    "%lld min %lld sec": {
+      "comment": "Duration",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld min %2$lld sec"
+          }
+        }
+      }
+    },
     "%lld nieuw": {
       "comment": "Number of new workouts",
       "localizations": {
@@ -577,6 +621,17 @@
         }
       }
     },
+    "%lld sec": {
+      "comment": "A short time gap in seconds",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sec"
+          }
+        }
+      }
+    },
     "%lld trainingen": {
       "comment": "Number of workouts in a goal",
       "localizations": {
@@ -596,6 +651,17 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld trainingen in je schema. Koppel Apple Health, dan zie je hier wat je ervan deed.": {
+      "comment": "Number of planned trainings",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld runs in your schedule. Connect Apple Health to see which ones you did."
           }
         }
       }
@@ -655,6 +721,17 @@
         }
       }
     },
+    "%lld u %lld min %lld sec": {
+      "comment": "Duration",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld h %2$lld min %3$lld sec"
+          }
+        }
+      }
+    },
     "%lld van %lld": {
       "localizations": {
         "en": {
@@ -672,6 +749,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld removed"
+          }
+        }
+      }
+    },
+    "%lld weken training": {
+      "comment": "Number of weeks",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld weeks of training"
           }
         }
       }
@@ -901,6 +989,17 @@
         }
       }
     },
+    "Al die rondjes hebben zich uitbetaald.": {
+      "comment": "Finish story, last line",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All those runs paid off."
+          }
+        }
+      }
+    },
     "Alle trainingen van dit doel gaan weg, ook van je Watch.": {
       "localizations": {
         "en": {
@@ -1032,12 +1131,32 @@
         }
       }
     },
+    "Bekijk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show"
+          }
+        }
+      }
+    },
     "Bekijk de prompt": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "View the prompt"
+          }
+        }
+      }
+    },
+    "Bekijk je terugblik.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See how it went."
           }
         }
       }
@@ -1109,6 +1228,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "E.g. 1:55 or under 2 hours"
+          }
+        }
+      }
+    },
+    "bijv. 1:55:00": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. 1:55:00"
           }
         }
       }
@@ -1199,6 +1328,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thanks, now I know where you're at."
+          }
+        }
+      }
+    },
+    "Dat is %@ boven je doel, en toch gefinisht.": {
+      "comment": "Finish story: the time gap",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's %@ over your aim, and you still finished."
+          }
+        }
+      }
+    },
+    "Dat is %@ sneller dan je doel.": {
+      "comment": "Finish story: the time gap",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's %@ faster than your aim."
           }
         }
       }
@@ -1332,6 +1483,16 @@
         }
       }
     },
+    "De weg ernaartoe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The road there"
+          }
+        }
+      }
+    },
     "Deels gelukt": {
       "localizations": {
         "en": {
@@ -1403,12 +1564,32 @@
         }
       }
     },
+    "Doel gehaald!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You made it!"
+          }
+        }
+      }
+    },
     "Doel wijzigen": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Edit goal"
+          }
+        }
+      }
+    },
+    "Doeltijd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aim"
           }
         }
       }
@@ -1736,6 +1917,48 @@
         }
       }
     },
+    "gefinisht": {
+      "comment": "Hero after the race, without a time",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finished"
+          }
+        }
+      }
+    },
+    "gefinisht in %@": {
+      "comment": "Hero after the race: the finish time",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "finished in %@"
+          }
+        }
+      }
+    },
+    "Gefinisht!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished!"
+          }
+        }
+      }
+    },
+    "Gefinisht, en dat telt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finished, and that's what counts"
+          }
+        }
+      }
+    },
     "Gekopieerd": {
       "localizations": {
         "en": {
@@ -1762,6 +1985,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ran"
+          }
+        }
+      }
+    },
+    "gelopen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "run"
           }
         }
       }
@@ -1818,6 +2051,16 @@
         }
       }
     },
+    "Geschreven door Apple Intelligence, op je iPhone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written by Apple Intelligence, on your iPhone"
+          }
+        }
+      }
+    },
     "Geweest": {
       "localizations": {
         "en": {
@@ -1844,6 +2087,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove route"
+          }
+        }
+      }
+    },
+    "Had je een doeltijd?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Did you have a time in mind?"
           }
         }
       }
@@ -2231,6 +2484,28 @@
         }
       }
     },
+    "In %@. Bekijk je terugblik.": {
+      "comment": "Card after the race: the finish time",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %@. See how it went."
+          }
+        }
+      }
+    },
+    "In %lld weken deed je %lld trainingen, samen %@.": {
+      "comment": "Finish story: weeks, trainings, distance",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In %1$lld weeks you did %2$lld runs, %3$@ in total."
+          }
+        }
+      }
+    },
     "In Apple Health zie ik dit.": {
       "localizations": {
         "en": {
@@ -2248,6 +2523,79 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intervals"
+          }
+        }
+      }
+    },
+    "Je doel": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your aim"
+          }
+        }
+      }
+    },
+    "Je doel: %@": {
+      "comment": "The aim time as Rondje reads it, like 1 u 55 min",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your aim: %@"
+          }
+        }
+      }
+    },
+    "Je doeltijd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your aim"
+          }
+        }
+      }
+    },
+    "Je hebt %@ gelopen.": {
+      "comment": "Finish story: goal name",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You ran %@."
+          }
+        }
+      }
+    },
+    "Je liep %@ in %@.": {
+      "comment": "Finish story: goal name, finish time",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You ran %1$@ in %2$@."
+          }
+        }
+      }
+    },
+    "Je trainingen blijven staan tot je een nieuw doel kiest.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your runs stay until you pick a new goal."
+          }
+        }
+      }
+    },
+    "Je verhaal wordt geschreven…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing your story…"
           }
         }
       }
@@ -2363,6 +2711,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "You"
+          }
+        }
+      }
+    },
+    "Jouw verhaal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your story"
           }
         }
       }
@@ -2523,6 +2881,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "More than 10 km"
+          }
+        }
+      }
+    },
+    "langste loop": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "longest run"
           }
         }
       }
@@ -2769,6 +3137,16 @@
         }
       }
     },
+    "Nog even nagenieten": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savour it a bit longer"
+          }
+        }
+      }
+    },
     "Nog geen datum": {
       "localizations": {
         "en": {
@@ -2869,6 +3247,26 @@
         }
       }
     },
+    "onderweg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on the move"
+          }
+        }
+      }
+    },
+    "Op een haar na!": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So close!"
+          }
+        }
+      }
+    },
     "Op Watch": {
       "comment": "Status: on the Apple Watch",
       "localizations": {
@@ -2947,6 +3345,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn't save: %@"
+          }
+        }
+      }
+    },
+    "Optioneel. Na de grote dag zie je hoe dicht je erbij zat.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. After the big day you'll see how close you got."
           }
         }
       }
@@ -3038,6 +3446,27 @@
           "stringUnit": {
             "state": "translated",
             "value": "Scheduling doesn't work here. You need an iPhone with a paired Apple Watch."
+          }
+        }
+      }
+    },
+    "Precies je doeltijd": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exactly your aim"
+          }
+        }
+      }
+    },
+    "Precies je doeltijd, op de seconde.": {
+      "comment": "Finish story",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exactly your aim, to the second."
           }
         }
       }
@@ -3152,6 +3581,16 @@
         }
       }
     },
+    "Rondje vond je race niet in Apple Health. Maar gefinisht is gefinisht.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje couldn't find your race in Apple Health. But finished is finished."
+          }
+        }
+      }
+    },
     "Rondje zet niets in Health en bewaart er niets van.": {
       "localizations": {
         "en": {
@@ -3178,6 +3617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Route didn't work"
+          }
+        }
+      }
+    },
+    "Rust lekker uit. En daarna?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have a good rest. And then?"
           }
         }
       }
@@ -3405,12 +3854,32 @@
         }
       }
     },
+    "trainingen gedaan": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "runs done"
+          }
+        }
+      }
+    },
     "Trainingen maken": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Make workouts"
+          }
+        }
+      }
+    },
+    "Typ je doeltijd als 1:55:00 of 48:30.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type your aim like 1:55:00 or 48:30."
           }
         }
       }
@@ -3585,6 +4054,16 @@
         }
       }
     },
+    "Vul hem in, dan zie je hoe dicht je erbij zat.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fill it in to see how close you got."
+          }
+        }
+      }
+    },
     "Waar train je voor?": {
       "localizations": {
         "en": {
@@ -3691,6 +4170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What can you do now? And how hard does it feel?"
+          }
+        }
+      }
+    },
+    "Wat nu?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's next?"
           }
         }
       }

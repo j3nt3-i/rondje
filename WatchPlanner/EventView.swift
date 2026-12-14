@@ -33,6 +33,10 @@ struct EventView: View {
     /// hero would start when not scrolled, so its photo can run up to the top of the screen.
     @State private var heroTop: CGFloat = 0
     @State private var scrolled: CGFloat = 0
+    /// Your goal once the big day is behind you, and the finish screen when it is open.
+    @State private var finish: GoalFinish?
+    @State private var shownFinish: GoalFinish?
+    @State private var newAfterFinish = false
     #if DEBUG
     /// Picking a photo for the Fotolab, in test builds only.
     @State private var photoLab = false
@@ -68,11 +72,17 @@ struct EventView: View {
             // A header, not a row: rows get rounded corners, a header can run to the screen edges.
             Section {
             } header: {
-                GoalHero(event: event, above: max(0, heroTop + scrolled))
+                GoalHero(event: event, above: max(0, heroTop + scrolled), finish: finish)
                     .textCase(nil)
                     .listRowInsets(EdgeInsets())
                     .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > 110 } action: { heroOnTop = $0 }
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { heroTop = $0 }
+            }
+            if let finish {
+                Section {
+                    Button { shownFinish = finish } label: { finishCard(finish) }
+                        .buttonStyle(.plain)
+                }
             }
             if let workout = nextWorkout(event) {
                 Section("Volgende training") {
@@ -190,6 +200,9 @@ struct EventView: View {
                     }
                     #if DEBUG
                     PhotoLabMenu(picking: $photoLab)
+                    Button { shownFinish = finish ?? GoalFinish.sample(event) } label: {
+                        Label { Text(verbatim: "Test de finish") } icon: { Image(systemName: "flag.checkered") }
+                    }
                     #endif
                     Button("Verwijder doel", systemImage: "trash", role: .destructive) {
                         confirmDelete = true
@@ -204,6 +217,17 @@ struct EventView: View {
         .tint(heroOnTop ? .white : Theme.accent)
 
         .sheet(isPresented: $showReminders) { RemindersView() }
+        // After the big day: how it went, once by itself and later from the card.
+        .task(id: finishKey(event)) { await loadFinish(event) }
+        // A new goal only once the finish is gone: two screens cannot open at the same time.
+        .fullScreenCover(item: $shownFinish, onDismiss: {
+            if newAfterFinish {
+                newAfterFinish = false
+                onNewGoal?(false)
+            }
+        }) { f in
+            FinishView(finish: f, onNewGoal: onNewGoal == nil ? nil : { newAfterFinish = true })
+        }
         .sheet(isPresented: $showRemindersIntro) { RemindersIntro() }
         // Once, when there is a plan to be reminded of: why, and then Apple's own question.
         .task(id: mayAskReminders(event)) {
@@ -301,6 +325,61 @@ struct EventView: View {
             .foregroundStyle(.white)
             .fixedSize()
             .accessibilityAddTraits(.isHeader)
+    }
+
+    // MARK: - Finish
+
+    /// Changes when the big day, your aim or your runs change.
+    private func finishKey(_ event: TrainingSchedule) -> String {
+        "\(event.name)|\(event.raceDate ?? "")|\(event.aimSeconds ?? 0)|\(health.done.count)|\(health.asked)"
+    }
+
+    private func loadFinish(_ event: TrainingSchedule) async {
+        guard let raceDay = event.raceDate else {
+            finish = nil
+            return
+        }
+        let planned = event.workouts.first { $0.date == raceDay }.flatMap { health.done[$0.id] }
+        let race: DoneRun?
+        if let planned { race = planned } else { race = await health.raceRun(on: raceDay) }
+        finish = GoalFinish.make(event, done: health.done, race: race)
+        // Once by itself: the first time you open Rondje after the big day.
+        guard let finish else { return }
+        let seen = "finishSeen.\(finish.id)"
+        guard !UserDefaults.standard.bool(forKey: seen) else { return }
+        try? await Task.sleep(for: .seconds(0.6))
+        guard !Task.isCancelled, !showAdd, !showEdit, !showEditSchedule, !showReminders, !showRemindersIntro else { return }
+        UserDefaults.standard.set(true, forKey: seen)
+        shownFinish = finish
+    }
+
+    private func finishCard(_ finish: GoalFinish) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: "flag.checkered")
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(.black)
+                .frame(width: 56, height: 56)
+                .background(finish.style.color, in: Circle())
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Gefinisht!")
+                    .font(.system(size: 22, weight: .bold))
+                if let seconds = finish.seconds {
+                    Text("In \(FinishTime.text(seconds)). Bekijk je terugblik.", comment: "Card after the race: the finish time")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Bekijk je terugblik.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.footnote.bold())
+                .foregroundStyle(.tertiary)
+        }
+        .padding(.vertical, 6)
+        .contentShape(Rectangle())
     }
 
     // MARK: - Next workout
@@ -439,6 +518,8 @@ struct GoalHero: View {
     /// How far the screen's top is above the hero when the list is not scrolled, plus how far you
     /// pull it down: the photo runs up under the status bar and grows when you pull.
     var above: CGFloat = 0
+    /// Set once the big day is behind you: the countdown becomes your finish.
+    var finish: GoalFinish? = nil
     /// How far the header sits from the screen edges, so the photo can run exactly to them.
     @State private var margin: CGFloat = 20
 
@@ -454,7 +535,7 @@ struct GoalHero: View {
                 .accessibilityLabel(Text(verbatim: event.name))
                 .accessibilityAddTraits(.isHeader)
             if let raceDay = event.raceDate.flatMap(ScheduleDates.day) {
-                Label("\(Format.shortDay(raceDay)) · \(Format.countdown(to: raceDay))", systemImage: "flag.checkered")
+                Label("\(Format.shortDay(raceDay)) · \(finishText ?? Format.countdown(to: raceDay))", systemImage: "flag.checkered")
                     .font(.subheadline.bold())
                     .foregroundStyle(style.color)
                     .accessibilityLabel(Text("De grote dag: \(Format.day(event.raceDate ?? "")), \(Format.countdown(to: raceDay))", comment: "Hero, for VoiceOver: the race date and the countdown"))
@@ -472,11 +553,18 @@ struct GoalHero: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minX } action: { margin = max(0, $0) }
     }
+
+    /// "gefinisht in 1:52:30" instead of "geweest".
+    private var finishText: String? {
+        guard let finish else { return nil }
+        return finish.seconds.map { String(localized: "gefinisht in \(FinishTime.text($0))", comment: "Hero after the race: the finish time") }
+            ?? String(localized: "gefinisht", comment: "Hero after the race, without a time")
+    }
 }
 
 /// The goal's photo, filling its space with the runner in sight. Dark at the top for the status
 /// bar; at the bottom, where the name stands, it blurs and fades into the black of the page.
-private struct GoalPhoto: View {
+struct GoalPhoto: View {
     let style: GoalStyle
 
     var body: some View {

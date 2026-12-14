@@ -9,6 +9,8 @@ struct TrainingSchedule: Codable, Equatable {
     var workouts: [PlannedWorkout]
     /// Race day as "yyyy-MM-dd", optional.
     var raceDate: String? = nil
+    /// The finish time you aim for, in seconds, optional. After the big day Rondje shows how close you got.
+    var aimSeconds: Int? = nil
     /// A goal made to try something out: it stands in for your real goal until you throw it away,
     /// and nothing of it goes to the Watch.
     var trial: Bool? = nil
