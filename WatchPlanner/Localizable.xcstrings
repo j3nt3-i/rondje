@@ -1142,16 +1142,6 @@
         }
       }
     },
-    "Bekijk": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show"
-          }
-        }
-      }
-    },
     "Bekijk de prompt": {
       "localizations": {
         "en": {
@@ -2118,16 +2108,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remove route"
-          }
-        }
-      }
-    },
-    "Had je een doeltijd?": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Did you have a time in mind?"
           }
         }
       }
@@ -4102,16 +4082,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apple Intelligence needs iOS 26. Until then I'll understand you a bit less well."
-          }
-        }
-      }
-    },
-    "Vul hem in, dan zie je hoe dicht je erbij zat.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fill it in to see how close you got."
           }
         }
       }

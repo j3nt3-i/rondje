@@ -10,7 +10,6 @@ struct FinishView: View {
     /// Asks for a new goal, which starts once this screen closed.
     var onNewGoal: (() -> Void)?
 
-    @Environment(ScheduleStore.self) private var store
     @Environment(HealthLog.self) private var health
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -28,15 +27,15 @@ struct FinishView: View {
     @State private var storyByAI = false
     /// The line of your race, when Apple Health has it.
     @State private var route: [CGPoint]?
-    @State private var aimText = ""
-    @State private var aimProblem: String?
-    @State private var aimForm: CGRect = .zero
-    @FocusState private var typingAim: Bool
 
     enum Card: Hashable { case intro, road, time, aim, story, next }
 
+    /// Your time only when Apple Health has your race, your aim only when you set one.
     private var cards: [Card] {
-        finish.seconds != nil ? [.intro, .road, .time, .aim, .story, .next] : [.intro, .road, .story, .next]
+        var cards: [Card] = [.intro, .road]
+        if finish.seconds != nil { cards.append(.time) }
+        if finish.gap != nil { cards.append(.aim) }
+        return cards + [.story, .next]
     }
 
     private var card: Card { cards[min(index, cards.count - 1)] }
@@ -83,7 +82,7 @@ struct FinishView: View {
         case .intro: return 4.5
         case .road: return FinishRoad.seconds + 4.5
         case .time: return 6
-        case .aim: return finish.aim == nil ? nil : 6.5
+        case .aim: return 6.5
         case .story:
             guard let story else { return nil }
             return max(6, Double(story.split(separator: " ").count) * 0.32 + 2.5)
@@ -95,7 +94,7 @@ struct FinishView: View {
         progress = 0
         while !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(50))
-            guard let d = duration(card), !typingAim else { continue }
+            guard let d = duration(card) else { continue }
             progress = min(1, progress + 0.05 / d)
             if progress >= 1 {
                 go(to: index + 1)
@@ -106,18 +105,12 @@ struct FinishView: View {
 
     private func go(to i: Int) {
         guard cards.indices.contains(i) else { return }
-        typingAim = false
         withAnimation(.easeInOut(duration: 0.35)) { index = i }
         clock += 1
     }
 
-    /// Left: the card before. Right: the next one. Not on the field for your aim.
+    /// Left: the card before. Right: the next one.
     private func tap(at point: CGPoint) {
-        if aimForm.insetBy(dx: -10, dy: -20).contains(point) { return }
-        if typingAim {
-            typingAim = false
-            return
-        }
         if point.x < width * 0.3 {
             if index == 0 { clock += 1 } else { go(to: index - 1) }
         } else {
@@ -300,45 +293,6 @@ struct FinishView: View {
                 FinishRace(you: seconds, aim: aimSeconds, color: color)
                     .padding(.top, 26)
                     .modifier(Pop(delay: 1.0))
-            } else {
-                Text("Had je een doeltijd?")
-                    .font(.system(size: 56, weight: .black))
-                    .fontWidth(.condensed)
-                    .textCase(.uppercase)
-                    .modifier(Pop(delay: 0.1))
-                Text("Vul hem in, dan zie je hoe dicht je erbij zat.")
-                    .font(.headline)
-                    .foregroundStyle(.white.opacity(0.75))
-                    .modifier(Pop(delay: 0.3))
-                HStack(spacing: 10) {
-                    TextField(text: $aimText, prompt: Text("bijv. 1:55:00").foregroundStyle(.white.opacity(0.4))) {
-                        Text("Doeltijd")
-                    }
-                    .keyboardType(.numbersAndPunctuation)
-                    .focused($typingAim)
-                    .submitLabel(.done)
-                    .onSubmit(saveAim)
-                    .font(.title3.bold().monospacedDigit())
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 14)
-                    .background(Theme.pill, in: Capsule())
-                    Button(action: saveAim) {
-                        Text("Bekijk")
-                            .font(.headline)
-                            .foregroundStyle(.black)
-                            .padding(.horizontal, 22)
-                            .padding(.vertical, 14)
-                            .background(Theme.accent, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(aimText.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("story")) } action: { aimForm = $0 }
-                .padding(.top, 14)
-                .modifier(Pop(delay: 0.5))
-                if let aimProblem {
-                    Text(aimProblem).font(.footnote.bold()).foregroundStyle(.orange)
-                }
             }
             Spacer(minLength: 60)
             Spacer(minLength: 0)
@@ -348,7 +302,6 @@ struct FinishView: View {
         .onAppear {
             if let gap = finish.gap, gap <= 0 { burst += 1 }
         }
-        .onDisappear { aimForm = .zero }
     }
 
     private var storyCard: some View {
@@ -504,25 +457,5 @@ struct FinishView: View {
         // Made-up numbers get a made-up route.
         if run.workoutID == nil { route = FinishRoute.sample }
         #endif
-    }
-
-    private func saveAim() {
-        guard let seconds = FinishTime.seconds(from: aimText) else {
-            aimProblem = String(localized: "Typ je doeltijd als 1:55:00 of 48:30.")
-            return
-        }
-        aimProblem = nil
-        typingAim = false
-        if var e = store.event(named: finish.name) {
-            e.aimSeconds = seconds
-            try? store.update(finish.name, to: e)
-        }
-        // A new fact: the card shows how close you got, and the story is written again.
-        withAnimation { finish.aim = seconds }
-        clock += 1
-        if let gap = finish.gap, gap <= 0 { burst += 1 }
-        story = nil
-        storyByAI = false
-        Task { await writeStory() }
     }
 }
