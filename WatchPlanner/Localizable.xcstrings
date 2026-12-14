@@ -237,13 +237,13 @@
         }
       }
     },
-    "%@ sneller": {
-      "comment": "Time gap, like 2:14 min sneller",
+    "%@ sneller dan je doel": {
+      "comment": "Time gap, like 2:14 min sneller dan je doel",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ faster"
+            "value": "%@ faster than your aim"
           }
         }
       }
@@ -738,6 +738,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld van %lld trainingen · %@ onderweg": {
+      "comment": "Under the distance on the road: trainings done, trainings planned, total time",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %2$lld runs · %3$@ on the move"
           }
         }
       }
@@ -1745,6 +1756,16 @@
         }
       }
     },
+    "Finish": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish"
+          }
+        }
+      }
+    },
     "Fit blijven": {
       "localizations": {
         "en": {
@@ -2005,16 +2026,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ran"
-          }
-        }
-      }
-    },
-    "gelopen": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "run"
           }
         }
       }
@@ -2515,17 +2526,6 @@
         }
       }
     },
-    "in %lld weken": {
-      "comment": "After the training numbers: in 10 weken",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "in %lld weeks"
-          }
-        }
-      }
-    },
     "In %lld weken deed je %lld trainingen, samen %@.": {
       "comment": "Finish story: weeks, trainings, distance",
       "localizations": {
@@ -2616,16 +2616,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "You"
-          }
-        }
-      }
-    },
-    "je langste loop": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "your longest run"
           }
         }
       }
@@ -2942,6 +2932,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "More than 10 km"
+          }
+        }
+      }
+    },
+    "Langste loop: %@": {
+      "comment": "On the road, at the week of your longest run: its distance",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longest run: %@"
           }
         }
       }
@@ -3304,16 +3305,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Down"
-          }
-        }
-      }
-    },
-    "onderweg": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "on the move"
           }
         }
       }
@@ -3793,6 +3784,16 @@
         }
       }
     },
+    "Start": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
     "Tempo": {
       "localizations": {
         "en": {
@@ -3911,16 +3912,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Edit workout"
-          }
-        }
-      }
-    },
-    "trainingen gedaan": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "runs done"
           }
         }
       }
@@ -4271,6 +4262,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "What are you aiming for? For example finish, set a time or get faster. Feel free to say it in your own words."
+          }
+        }
+      }
+    },
+    "Week %lld": {
+      "comment": "A week on the road to the race, by its number",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week %lld"
           }
         }
       }

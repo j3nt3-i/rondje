@@ -1,8 +1,9 @@
 import SwiftUI
 
-// Your goal, wrapped, as a story: bright full-screen cards that move on by themselves. Tap right for
-// the next one, left for the one before. Your time, your aim, the road there, a short story by
-// Apple Intelligence, and what comes next. With confetti.
+// Your goal, wrapped, as a story: full-screen cards that move on by themselves. Tap right for the
+// next one, left for the one before. In the app's own look: black, the goal's colour and lime.
+// You did it, the road there, your time, your aim, a short story by Apple Intelligence, and what
+// comes next. The pieces are in FinishParts.
 
 struct FinishView: View {
     @State var finish: GoalFinish
@@ -10,6 +11,7 @@ struct FinishView: View {
     var onNewGoal: (() -> Void)?
 
     @Environment(ScheduleStore.self) private var store
+    @Environment(HealthLog.self) private var health
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -24,22 +26,25 @@ struct FinishView: View {
     @State private var width: CGFloat = 400
     @State private var story: String?
     @State private var storyByAI = false
+    /// The line of your race, when Apple Health has it.
+    @State private var route: [CGPoint]?
     @State private var aimText = ""
     @State private var aimProblem: String?
     @State private var aimForm: CGRect = .zero
     @FocusState private var typingAim: Bool
 
-    enum Card: Hashable { case intro, time, aim, road, story, next }
+    enum Card: Hashable { case intro, road, time, aim, story, next }
 
     private var cards: [Card] {
-        finish.seconds != nil ? [.intro, .time, .aim, .road, .story, .next] : [.intro, .road, .story, .next]
+        finish.seconds != nil ? [.intro, .road, .time, .aim, .story, .next] : [.intro, .road, .story, .next]
     }
 
     private var card: Card { cards[min(index, cards.count - 1)] }
+    private var color: Color { finish.style.color }
 
     var body: some View {
         ZStack {
-            Glow(look: look(card), still: reduceMotion)
+            glow(card)
                 .ignoresSafeArea()
                 .id(card)
                 .transition(.opacity)
@@ -47,13 +52,13 @@ struct FinishView: View {
                 .id(card)
                 .transition(.opacity.combined(with: .scale(scale: reduceMotion ? 1 : 1.06)))
             if burst > 0, !reduceMotion {
-                ConfettiBurst()
+                ConfettiBurst(colors: [color, Theme.accent, .white, color.opacity(0.6)])
                     .id(burst)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
             }
         }
-        .foregroundStyle(look(card).ink)
+        .foregroundStyle(.white)
         .overlay(alignment: .top) { topBar }
         .coordinateSpace(.named("story"))
         .contentShape(Rectangle())
@@ -65,6 +70,7 @@ struct FinishView: View {
         .sensoryFeedback(.success, trigger: burst)
         .sensoryFeedback(.selection, trigger: index)
         .task { await writeStory() }
+        .task { await loadRoute() }
         .task(id: clock) { await runClock() }
     }
 
@@ -75,9 +81,9 @@ struct FinishView: View {
         if voiceOver { return nil }
         switch card {
         case .intro: return 4.5
-        case .time: return 5
-        case .aim: return finish.aim == nil ? nil : 5.5
-        case .road: return finish.done > 0 ? 7 : 5
+        case .road: return FinishRoad.seconds + 4.5
+        case .time: return 6
+        case .aim: return finish.aim == nil ? nil : 6.5
         case .story:
             guard let story else { return nil }
             return max(6, Double(story.split(separator: " ").count) * 0.32 + 2.5)
@@ -124,7 +130,7 @@ struct FinishView: View {
             HStack(spacing: 4) {
                 ForEach(cards.indices, id: \.self) { i in
                     GeometryReader { g in
-                        Capsule().fill(.white.opacity(0.3))
+                        Capsule().fill(.white.opacity(0.25))
                             .overlay(alignment: .leading) {
                                 Capsule().fill(.white)
                                     .frame(width: g.size.width * (i < index ? 1 : i == index ? progress : 0))
@@ -142,7 +148,7 @@ struct FinishView: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                         .frame(width: 36, height: 36)
-                        .background(.black.opacity(0.25), in: Circle())
+                        .background(.white.opacity(0.14), in: Circle())
                 }
                 .accessibilityLabel(Text("Sluit"))
             }
@@ -151,15 +157,28 @@ struct FinishView: View {
         .padding(.top, 8)
     }
 
+    /// Black with the goal's colour as soft light, a little different on every card.
+    @ViewBuilder
+    private func glow(_ card: Card) -> some View {
+        switch card {
+        case .intro: Color.black
+        case .road: FinishGlow(colors: [color], strength: 0.22, phase: 1, still: reduceMotion)
+        case .time: FinishGlow(colors: [color, color], strength: 0.5, phase: 2, still: reduceMotion)
+        case .aim: FinishGlow(colors: [color, Theme.accent], strength: 0.4, phase: 3, still: reduceMotion)
+        case .story: FinishGlow(colors: [color, color], strength: 0.42, phase: 4, still: reduceMotion)
+        case .next: FinishGlow(colors: [color, Theme.accent], strength: 0.35, phase: 5, still: reduceMotion)
+        }
+    }
+
     // MARK: - Cards
 
     @ViewBuilder
     private func content(_ card: Card) -> some View {
         switch card {
         case .intro: intro
+        case .road: road
         case .time: time
         case .aim: aim
-        case .road: road
         case .story: storyCard
         case .next: next
         }
@@ -171,107 +190,145 @@ struct FinishView: View {
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
             // The goal's colour glowing up from below.
-            LinearGradient(colors: [.clear, finish.style.color.opacity(0.5)], startPoint: .center, endPoint: .bottom)
+            LinearGradient(colors: [.clear, color.opacity(0.45)], startPoint: .center, endPoint: .bottom)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("Je hebt het")
-                    .font(.system(size: 50, weight: .black))
+                    .font(.system(size: 48, weight: .black))
                     .fontWidth(.condensed)
+                    .textCase(.uppercase)
                     .modifier(Pop(delay: 0.2))
                 Text("gedaan!")
-                    .font(.system(size: 92, weight: .black))
+                    .font(.system(size: 98, weight: .black))
                     .fontWidth(.condensed)
-                    .foregroundStyle(finish.style.color)
-                    .shadow(color: finish.style.color.opacity(0.6), radius: 24)
+                    .textCase(.uppercase)
+                    .foregroundStyle(color)
+                    .shadow(color: .black.opacity(0.5), radius: 12, y: 2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .modifier(Stamp(delay: 0.45))
-                Text(verbatim: "\(finish.name) · \(Format.shortDay(finish.raceDay))")
-                    .font(.headline)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(.white.opacity(0.16), in: Capsule())
-                    .padding(.top, 10)
-                    .modifier(Pop(delay: 0.9))
+                Label {
+                    Text(verbatim: "\(finish.name) · \(Format.shortDay(finish.raceDay))")
+                } icon: {
+                    Image(systemName: "flag.checkered")
+                }
+                .font(.subheadline.bold())
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(.black.opacity(0.45), in: Capsule())
+                .padding(.top, 14)
+                .modifier(Pop(delay: 0.9))
                 if finish.run == nil {
                     Text("Rondje vond je race niet in Apple Health. Maar gefinisht is gefinisht.")
                         .font(.subheadline)
-                        .opacity(0.8)
-                        .padding(.top, 8)
+                        .opacity(0.85)
+                        .padding(.top, 10)
                         .modifier(Pop(delay: 1.2))
                 }
             }
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 24)
             .padding(.bottom, 70)
         }
         .onAppear { burst += 1 }
     }
 
+    private var road: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            title(Text("De weg ernaartoe"))
+            FinishRoad(finish: finish, still: reduceMotion)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 64)
+        .padding(.bottom, 20)
+    }
+
     private var time: some View {
-        let l = look(.time)
-        return cardStack(Text("Je finishtijd")) {
+        VStack(alignment: .leading, spacing: 8) {
+            title(Text("Je finishtijd"))
+            if let route {
+                FinishRoute(points: route, color: color)
+                    .frame(maxWidth: .infinity)
+                    .frame(maxHeight: 300)
+                    .padding(.vertical, 12)
+                    .modifier(Pop(delay: 0.1))
+            } else {
+                Spacer(minLength: 0)
+            }
             if let seconds = finish.seconds {
-                CountUp(to: Double(seconds), duration: 1.8) { FinishTime.text(Int($0)) }
-                    .font(.system(size: 96, weight: .black).monospacedDigit())
+                CountUp(to: Double(seconds), duration: 2.0, delay: 0.3) { FinishTime.text(Int($0)) }
+                    .font(.system(size: 104, weight: .black).monospacedDigit())
                     .fontWidth(.condensed)
-                    .foregroundStyle(l.pop)
+                    .foregroundStyle(color)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .shadow(color: l.pop.opacity(0.5), radius: 20)
-                    .modifier(Pop(delay: 0.1))
+                    .shadow(color: color.opacity(0.45), radius: 22)
+                    .modifier(Pop(delay: 0.2))
             }
-            HStack(spacing: 10) {
-                if let km = finish.run?.km, km > 0.05 { pill(DoneRun.kmText(km), icon: "point.topleft.down.to.point.bottomright.curvepath") }
-                if let pace = finish.run?.pace { pill(pace, icon: "speedometer") }
+            HStack(spacing: 8) {
+                if let km = finish.run?.km, km > 0.05 { chip(DoneRun.kmText(km), icon: "point.topleft.down.to.point.bottomright.curvepath") }
+                if let pace = finish.run?.pace { chip(pace, icon: "speedometer") }
+                if let heart = finish.run?.heartRate { chip("\(Int(heart.rounded()))", icon: "heart.fill") }
             }
-            .padding(.top, 8)
-            .modifier(Pop(delay: 1.7))
+            .modifier(Pop(delay: 2.2))
+            Spacer(minLength: 0)
+            if route == nil { Spacer(minLength: 0) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
+        .padding(.top, 64)
+        .padding(.bottom, 50)
     }
 
     private var aim: some View {
-        cardStack(Text("Je doeltijd")) {
+        VStack(alignment: .leading, spacing: 10) {
+            Spacer(minLength: 64)
+            title(Text("Je doeltijd"))
             if let aimSeconds = finish.aim, let seconds = finish.seconds, let gap = finish.gap {
                 verdict(gap: gap, aim: aimSeconds)
-                    .font(.system(size: 76, weight: .black))
+                    .font(.system(size: 72, weight: .black))
                     .fontWidth(.condensed)
+                    .textCase(.uppercase)
+                    .foregroundStyle(gap <= 0 ? color : .white)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .modifier(Stamp(delay: 0.25))
                 gapLine(gap)
-                    .font(.system(size: 26, weight: .bold))
-                    .modifier(Pop(delay: 0.9))
-                VStack(spacing: 18) {
-                    bar(Text("Je doel"), seconds: aimSeconds, longest: max(aimSeconds, seconds), fill: .black.opacity(0.25), delay: 1.2)
-                    bar(Text("Gelopen"), seconds: seconds, longest: max(aimSeconds, seconds), fill: .black, delay: 1.5)
-                }
-                .padding(.top, 22)
+                    .font(.title3.bold())
+                    .foregroundStyle(.white.opacity(0.75))
+                    .modifier(Pop(delay: 0.8))
+                FinishRace(you: seconds, aim: aimSeconds, color: color)
+                    .padding(.top, 26)
+                    .modifier(Pop(delay: 1.0))
             } else {
                 Text("Had je een doeltijd?")
-                    .font(.system(size: 60, weight: .black))
+                    .font(.system(size: 56, weight: .black))
                     .fontWidth(.condensed)
+                    .textCase(.uppercase)
                     .modifier(Pop(delay: 0.1))
                 Text("Vul hem in, dan zie je hoe dicht je erbij zat.")
-                    .font(.title3.bold())
+                    .font(.headline)
+                    .foregroundStyle(.white.opacity(0.75))
                     .modifier(Pop(delay: 0.3))
                 HStack(spacing: 10) {
-                    TextField(text: $aimText, prompt: Text("bijv. 1:55:00").foregroundStyle(.black.opacity(0.45))) {
+                    TextField(text: $aimText, prompt: Text("bijv. 1:55:00").foregroundStyle(.white.opacity(0.4))) {
                         Text("Doeltijd")
                     }
-                        .keyboardType(.numbersAndPunctuation)
-                        .focused($typingAim)
-                        .submitLabel(.done)
-                        .onSubmit(saveAim)
-                        .font(.title3.bold().monospacedDigit())
-                        .padding(.horizontal, 18)
-                        .padding(.vertical, 14)
-                        .background(.black.opacity(0.12), in: Capsule())
+                    .keyboardType(.numbersAndPunctuation)
+                    .focused($typingAim)
+                    .submitLabel(.done)
+                    .onSubmit(saveAim)
+                    .font(.title3.bold().monospacedDigit())
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 14)
+                    .background(Theme.pill, in: Capsule())
                     Button(action: saveAim) {
                         Text("Bekijk")
                             .font(.headline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(.black)
                             .padding(.horizontal, 22)
                             .padding(.vertical, 14)
-                            .background(.black, in: Capsule())
+                            .background(Theme.accent, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     .disabled(aimText.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -280,98 +337,78 @@ struct FinishView: View {
                 .padding(.top, 14)
                 .modifier(Pop(delay: 0.5))
                 if let aimProblem {
-                    Text(aimProblem).font(.footnote.bold())
+                    Text(aimProblem).font(.footnote.bold()).foregroundStyle(.orange)
                 }
             }
+            Spacer(minLength: 60)
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
         .onAppear {
             if let gap = finish.gap, gap <= 0 { burst += 1 }
         }
         .onDisappear { aimForm = .zero }
     }
 
-    private var road: some View {
-        let l = look(.road)
-        return cardStack(Text("De weg ernaartoe")) {
-            if finish.done > 0 {
-                VStack(alignment: .leading, spacing: 16) {
-                    stat(delay: 0.2, label: Text("trainingen gedaan")) {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            CountUp(to: Double(finish.done), delay: 0.2) { "\(Int($0.rounded()))" }
-                            Text(verbatim: "/\(finish.planned)").font(.system(size: 30, weight: .heavy)).opacity(0.7)
-                        }
-                    }
-                    stat(delay: 0.9, label: Text("gelopen")) {
-                        CountUp(to: finish.km, delay: 0.9) { DoneRun.kmText($0) }
-                    }
-                    stat(delay: 1.6, label: Text("onderweg")) {
-                        CountUp(to: finish.minutes, delay: 1.6) { DoneRun.timeText($0) }
-                    }
-                    if let longest = finish.longestKm {
-                        stat(delay: 2.3, label: Text("je langste loop")) {
-                            CountUp(to: longest, delay: 2.3) { DoneRun.kmText($0) }
-                        }
-                    }
-                }
-                .foregroundStyle(l.ink)
-                Text("in \(finish.weeks) weken", comment: "After the training numbers: in 10 weken")
-                    .font(.title2.bold())
-                    .foregroundStyle(l.pop)
-                    .padding(.top, 6)
-                    .modifier(Pop(delay: 3.0))
-            } else {
-                Text("\(finish.weeks) weken training", comment: "Number of weeks")
-                    .font(.system(size: 64, weight: .black))
-                    .fontWidth(.condensed)
-                    .modifier(Pop(delay: 0.1))
-                Text("\(finish.planned) trainingen in je schema. Koppel Apple Health, dan zie je hier wat je ervan deed.", comment: "Number of planned trainings")
-                    .font(.title3.bold())
-                    .opacity(0.85)
-                    .modifier(Pop(delay: 0.4))
-            }
-        }
-    }
-
     private var storyCard: some View {
-        cardStack(Text("Jouw verhaal")) {
+        VStack(alignment: .leading, spacing: 12) {
+            Spacer(minLength: 64)
+            title(Text("Jouw verhaal"))
             if let story {
-                Reveal(text: story, still: reduceMotion)
-                    .font(.system(size: 30, weight: .heavy))
+                Image(systemName: "quote.opening")
+                    .font(.system(size: 34, weight: .black))
+                    .foregroundStyle(color)
+                    .modifier(Pop(delay: 0))
+                    .accessibilityHidden(true)
+                Reveal(text: story, color: color, still: reduceMotion)
+                    .font(.system(size: 28, weight: .heavy))
                     .fixedSize(horizontal: false, vertical: true)
                 if storyByAI {
                     Label("Geschreven door Apple Intelligence, op je iPhone", systemImage: "sparkles")
                         .font(.footnote.bold())
-                        .opacity(0.8)
-                        .padding(.top, 10)
+                        .foregroundStyle(.white.opacity(0.6))
+                        .padding(.top, 6)
                         .modifier(Pop(delay: 1.5))
                 }
             } else {
                 HStack(spacing: 12) {
                     ProgressView().tint(.white)
                     Text("Je verhaal wordt geschreven…")
-                        .font(.title3.bold())
+                        .font(.headline)
+                        .foregroundStyle(.white.opacity(0.75))
                 }
             }
+            Spacer(minLength: 60)
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
     }
 
     private var next: some View {
-        let l = look(.next)
-        return cardStack(Text("Wat nu?")) {
+        VStack(alignment: .leading, spacing: 6) {
+            Spacer(minLength: 64)
+            title(Text("Wat nu?"))
             Text("Rust lekker uit.")
-                .font(.system(size: 60, weight: .black))
+                .font(.system(size: 58, weight: .black))
                 .fontWidth(.condensed)
+                .textCase(.uppercase)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .modifier(Pop(delay: 0.1))
             Text("En daarna?")
-                .font(.system(size: 60, weight: .black))
+                .font(.system(size: 58, weight: .black))
                 .fontWidth(.condensed)
-                .foregroundStyle(l.pop)
+                .textCase(.uppercase)
+                .foregroundStyle(color)
                 .modifier(Pop(delay: 0.35))
             Text("Je trainingen blijven staan tot je een nieuw doel kiest.")
-                .font(.headline)
-                .opacity(0.75)
+                .font(.subheadline)
+                .foregroundStyle(.white.opacity(0.7))
+                .padding(.top, 6)
                 .modifier(Pop(delay: 0.6))
-            VStack(spacing: 14) {
+            VStack(spacing: 12) {
                 if onNewGoal != nil {
                     Button {
                         onNewGoal?()
@@ -382,7 +419,7 @@ struct FinishView: View {
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 16)
-                            .background(l.pop, in: Capsule())
+                            .background(Theme.accent, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -391,56 +428,43 @@ struct FinishView: View {
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
-                        .background(.white.opacity(0.14), in: Capsule())
+                        .background(Theme.pill, in: Capsule())
                 }
                 .buttonStyle(.plain)
                 Button("Nog even nagenieten") { dismiss() }
                     .font(.subheadline.bold())
-                    .opacity(0.75)
+                    .foregroundStyle(.white.opacity(0.6))
+                    .padding(.top, 4)
             }
-            .padding(.top, 26)
+            .padding(.top, 28)
             .modifier(Pop(delay: 0.85))
-        }
-    }
-
-    // MARK: - Parts
-
-    private func cardStack<Content: View>(_ title: Text, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Spacer(minLength: 90)
-            title
-                .font(.headline.weight(.heavy))
-                .textCase(.uppercase)
-                .kerning(1.5)
-                .opacity(0.8)
-                .modifier(Pop(delay: 0))
-            content()
             Spacer(minLength: 60)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 28)
+        .padding(.horizontal, 24)
     }
 
-    private func stat<Value: View>(delay: Double, label: Text, @ViewBuilder value: () -> Value) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            value()
-                .font(.system(size: 54, weight: .black).monospacedDigit())
-                .fontWidth(.condensed)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            label.font(.title3.bold()).opacity(0.8)
-        }
-        .accessibilityElement(children: .combine)
-        .modifier(Pop(delay: delay))
+    // MARK: - Parts
+
+    /// The small line on top of a card, in the goal's colour.
+    private func title(_ text: Text) -> some View {
+        text
+            .font(.subheadline.weight(.heavy))
+            .textCase(.uppercase)
+            .kerning(1.5)
+            .foregroundStyle(color)
+            .modifier(Pop(delay: 0))
+            .accessibilityAddTraits(.isHeader)
     }
 
-    private func pill(_ text: String, icon: String) -> some View {
-        Label { Text(verbatim: text) } icon: { Image(systemName: icon) }
-            .font(.title3.bold())
-            .padding(.horizontal, 16)
+    private func chip(_ text: String, icon: String) -> some View {
+        Label { Text(verbatim: text) } icon: { Image(systemName: icon).foregroundStyle(color) }
+            .font(.headline)
+            .lineLimit(1)
+            .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(.white.opacity(0.18), in: Capsule())
+            .background(.white.opacity(0.12), in: Capsule())
     }
 
     private func verdict(gap: Int, aim: Int) -> Text {
@@ -453,47 +477,8 @@ struct FinishView: View {
     private func gapLine(_ gap: Int) -> Text {
         if abs(gap) < 5 { return Text("Precies je doeltijd") }
         return gap < 0
-            ? Text("\(FinishTime.gap(gap)) sneller", comment: "Time gap, like 2:14 min sneller")
+            ? Text("\(FinishTime.gap(gap)) sneller dan je doel", comment: "Time gap, like 2:14 min sneller dan je doel")
             : Text("\(FinishTime.gap(gap)) boven je doel", comment: "Time gap, like 48 sec boven je doel")
-    }
-
-    private func bar(_ label: Text, seconds: Int, longest: Int, fill: Color, delay: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                label.font(.headline)
-                Spacer()
-                Text(FinishTime.text(seconds)).font(.title3.bold().monospacedDigit())
-            }
-            Grow(delay: delay + 0.2) { grown in
-                GeometryReader { g in
-                    Capsule()
-                        .fill(fill)
-                        .frame(width: max(14, g.size.width * CGFloat(seconds) / CGFloat(max(1, longest)) * grown))
-                }
-            }
-            .frame(height: 16)
-        }
-        .accessibilityElement(children: .combine)
-        .modifier(Pop(delay: delay))
-    }
-
-    // MARK: - Colours
-
-    /// Each card its own bright colours, like a wrapped.
-    private func look(_ card: Card) -> Look {
-        let goal = finish.style.color
-        switch card {
-        case .intro: return Look(base: .black, blobs: [goal, Vivid.pink], ink: .white, pop: goal)
-        case .time: return Look(base: Vivid.purple, blobs: [Vivid.pink, Vivid.blue], ink: .white, pop: Vivid.yellow)
-        case .aim:
-            if let gap = finish.gap, gap <= 0 {
-                return Look(base: Theme.accent, blobs: [Vivid.yellow, Vivid.cyan], ink: .black, pop: .black)
-            }
-            return Look(base: Vivid.orange, blobs: [Vivid.pink, Vivid.yellow], ink: .black, pop: .black)
-        case .road: return Look(base: Vivid.blue, blobs: [Vivid.cyan, Vivid.purple], ink: .white, pop: Theme.accent)
-        case .story: return Look(base: Vivid.pink, blobs: [Vivid.orange, Vivid.purple], ink: .white, pop: Vivid.yellow)
-        case .next: return Look(base: .black, blobs: [goal, Vivid.purple], ink: .white, pop: Theme.accent)
-        }
     }
 
     // MARK: - Actions
@@ -506,6 +491,19 @@ struct FinishView: View {
         } else {
             story = finish.plainStory
         }
+    }
+
+    /// The line of your race, read from Apple Health when it has one. Shown only, never stored.
+    private func loadRoute() async {
+        guard let run = finish.run else { return }
+        if let track = await health.ranTrack(run) {
+            route = FinishRoute.unit(track.points.map(\.coordinate))
+            return
+        }
+        #if DEBUG
+        // Made-up numbers get a made-up route.
+        if run.workoutID == nil { route = FinishRoute.sample }
+        #endif
     }
 
     private func saveAim() {
@@ -526,215 +524,5 @@ struct FinishView: View {
         story = nil
         storyByAI = false
         Task { await writeStory() }
-    }
-}
-
-// MARK: - Looks
-
-private struct Look {
-    var base: Color
-    var blobs: [Color]
-    var ink: Color
-    var pop: Color
-}
-
-private enum Vivid {
-    static let pink = Color(red: 1.0, green: 0.2, blue: 0.56)
-    static let purple = Color(red: 0.47, green: 0.22, blue: 1.0)
-    static let blue = Color(red: 0.12, green: 0.42, blue: 1.0)
-    static let cyan = Color(red: 0.1, green: 0.85, blue: 1.0)
-    static let orange = Color(red: 1.0, green: 0.48, blue: 0.1)
-    static let yellow = Color(red: 1.0, green: 0.86, blue: 0.12)
-}
-
-/// The card's colour with two soft blobs of light drifting over it.
-private struct Glow: View {
-    let look: Look
-    var still: Bool
-
-    var body: some View {
-        TimelineView(.animation(minimumInterval: nil, paused: still)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            ZStack {
-                look.base
-                ForEach(look.blobs.indices, id: \.self) { i in
-                    Circle()
-                        .fill(look.blobs[i])
-                        .frame(width: 440, height: 440)
-                        .offset(x: CGFloat(sin(t * 0.4 + Double(i) * 2.4)) * 150,
-                                y: CGFloat(cos(t * 0.3 + Double(i) * 1.9)) * 300)
-                        .blur(radius: 90)
-                        .opacity(0.9)
-                }
-            }
-        }
-    }
-}
-
-// MARK: - Motion
-
-/// Comes up from below with a little bounce, after a delay. Only fades with Reduce Motion.
-private struct Pop: ViewModifier {
-    var delay: Double
-    @State private var shown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(shown ? 1 : 0)
-            .offset(y: shown || reduceMotion ? 0 : 36)
-            .scaleEffect(shown || reduceMotion ? 1 : 0.9, anchor: .bottomLeading)
-            .onAppear {
-                withAnimation(.spring(response: 0.55, dampingFraction: 0.68).delay(delay)) { shown = true }
-            }
-    }
-}
-
-/// Lands big and slightly turned, like a stamp.
-private struct Stamp: ViewModifier {
-    var delay: Double
-    @State private var shown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(shown ? 1 : 0)
-            .scaleEffect(shown || reduceMotion ? 1 : 2.4, anchor: .leading)
-            .rotationEffect(.degrees(shown || reduceMotion ? -3 : -14), anchor: .leading)
-            .onAppear {
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.55).delay(delay)) { shown = true }
-            }
-    }
-}
-
-/// Grows from 0 to 1, for a bar.
-private struct Grow<Content: View>: View {
-    var delay: Double
-    @ViewBuilder var content: (CGFloat) -> Content
-    @State private var grown: CGFloat = 0
-
-    var body: some View {
-        content(grown)
-            .onAppear { withAnimation(.easeOut(duration: 0.9).delay(delay)) { grown = 1 } }
-    }
-}
-
-/// A slow zoom on the photo.
-private struct KenBurns<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-    @State private var zoom = 1.0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        content()
-            .scaleEffect(zoom)
-            .clipped()
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeOut(duration: 7)) { zoom = 1.12 }
-            }
-    }
-}
-
-/// A number that counts up to its value.
-private struct CountUp: View {
-    var to: Double
-    var duration = 1.3
-    var delay = 0.0
-    var format: (Double) -> String
-    @State private var start = Date.now
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        if reduceMotion {
-            Text(verbatim: format(to))
-        } else {
-            TimelineView(.animation) { context in
-                let t = min(1, max(0, (context.date.timeIntervalSince(start) - delay) / duration))
-                Text(verbatim: format(to * (1 - pow(1 - t, 3))))
-            }
-        }
-    }
-}
-
-/// Text that appears word by word, keeping its place on screen.
-private struct Reveal: View {
-    var text: String
-    var still: Bool
-    @State private var start = Date.now
-
-    var body: some View {
-        let words = text.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
-        TimelineView(.animation(minimumInterval: nil, paused: still)) { context in
-            let shown = still ? words.count : Int(context.date.timeIntervalSince(start) * 9)
-            Text(attributed(words, shown: shown))
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: text))
-    }
-
-    private func attributed(_ words: [String], shown: Int) -> AttributedString {
-        var all = AttributedString()
-        for (i, w) in words.enumerated() {
-            var part = AttributedString(i == 0 ? w : " " + w)
-            if i >= shown { part.foregroundColor = .clear }
-            all += part
-        }
-        return all
-    }
-}
-
-/// Confetti shot up from both bottom corners, tumbling down again.
-private struct ConfettiBurst: View {
-    @State private var start = Date.now
-
-    private struct Piece {
-        var left: Bool
-        var vx, vy, spin, flip, flutter, phase, size, delay: Double
-        var shape: Int
-        var color: Int
-    }
-
-    private static let colors: [Color] = [Vivid.pink, Vivid.yellow, Vivid.cyan, Theme.accent, Vivid.orange, Vivid.purple, .white]
-
-    /// The same burst every time: a fixed list, spread with a simple formula.
-    private static let pieces: [Piece] = (0..<160).map { i in
-        func r(_ n: Int) -> Double { Double((i * n + n / 3) % 97) / 96 }
-        return Piece(left: i % 2 == 0, vx: 260 + r(37) * 620, vy: 1500 + r(53) * 650,
-                     spin: (r(71) - 0.5) * 14, flip: 4 + r(29) * 8, flutter: 2 + r(41) * 3,
-                     phase: r(17) * 6, size: 7 + r(61) * 7, delay: r(83) * 0.35,
-                     shape: i % 3, color: i % colors.count)
-    }
-
-    var body: some View {
-        TimelineView(.animation) { context in
-            let now = context.date.timeIntervalSince(start)
-            Canvas { ctx, size in
-                guard now < 5.5 else { return }
-                // Linear drag: up fast, slowing, then floating down at a gentle speed.
-                let k = 1.5, g = 620.0
-                for p in Self.pieces {
-                    let t = now - p.delay
-                    guard t > 0 else { continue }
-                    let e = 1 - exp(-k * t)
-                    let dx = p.vx / k * e + sin(t * p.flutter + p.phase) * 14 * min(1, t)
-                    let x = p.left ? -10 + dx : size.width + 10 - dx
-                    let y = size.height + 10 - (p.vy / k * e) + g / k * t - g / (k * k) * e
-                    guard y < size.height + 40 else { continue }
-                    var c = ctx
-                    c.opacity = max(0, min(1, (5.5 - now) / 1.2))
-                    c.translateBy(x: x, y: y)
-                    c.rotate(by: .radians(p.spin * t))
-                    c.scaleBy(x: cos(t * p.flip), y: 1)
-                    let s = p.size
-                    let path: Path = switch p.shape {
-                    case 0: Path(CGRect(x: -s / 2, y: -s / 4, width: s, height: s / 2))
-                    case 1: Path(ellipseIn: CGRect(x: -s / 3, y: -s / 3, width: s * 0.66, height: s * 0.66))
-                    default: Path(roundedRect: CGRect(x: -s * 0.7, y: -s / 8, width: s * 1.4, height: s / 4), cornerRadius: s / 8)
-                    }
-                    c.fill(path, with: .color(Self.colors[p.color]))
-                }
-            }
-        }
     }
 }

@@ -59,6 +59,17 @@ enum FinishTime {
     }
 }
 
+/// One week on the road to the big day.
+struct RoadWeek: Equatable {
+    var start: Date
+    /// Trainings planned this week, and how many of them Apple Health saw you do.
+    var planned: Int
+    var done: Int
+    var km: Double
+    /// The longest run of this week.
+    var longestKm: Double?
+}
+
 /// Your goal once the big day is behind you.
 struct GoalFinish: Equatable, Identifiable {
     var name: String
@@ -74,6 +85,8 @@ struct GoalFinish: Equatable, Identifiable {
     var minutes: Double
     var longestKm: Double?
     var weeks: Int
+    /// Week by week, from your first training to the big day.
+    var road: [RoadWeek] = []
 
     var id: String { "\(name) \(raceDay)" }
 
@@ -94,12 +107,30 @@ struct GoalFinish: Equatable, Identifiable {
         let runs = before.compactMap { done[$0.id] }
         let first = before.compactMap { ScheduleDates.day($0.date) }.min() ?? day
         let days = ScheduleDates.calendar.dateComponents([.day], from: first, to: day).day ?? 0
+
+        // Every week from the first training on, also the ones without a run.
+        var cal = Calendar(identifier: .iso8601)
+        cal.timeZone = .current
+        func weekStart(_ d: Date) -> Date { cal.dateInterval(of: .weekOfYear, for: d)?.start ?? d }
+        var road: [RoadWeek] = []
+        var week = weekStart(first)
+        while week <= weekStart(day), road.count < 60, let next = cal.date(byAdding: .weekOfYear, value: 1, to: week) {
+            let inWeek = before.filter { w in ScheduleDates.day(w.date).map { $0 >= week && $0 < next } ?? false }
+            let ran = inWeek.compactMap { done[$0.id] }
+            road.append(RoadWeek(start: week, planned: inWeek.count, done: ran.count,
+                                 km: ran.compactMap(\.km).reduce(0, +), longestKm: ran.compactMap(\.km).max()))
+            week = next
+        }
+        // The week of the race only counts when you trained in it.
+        if road.count > 1, road.last?.planned == 0 { road.removeLast() }
+
         return GoalFinish(
             name: event.name, style: GoalStyle(event), raceDay: raceDay, run: race, aim: event.aimSeconds,
             planned: before.count, done: runs.count,
             km: runs.compactMap(\.km).reduce(0, +), minutes: runs.map(\.minutes).reduce(0, +),
             longestKm: runs.compactMap(\.km).max().flatMap { $0 > 0.05 ? $0 : nil },
-            weeks: max(1, Int((Double(days) / 7).rounded(.up)))
+            weeks: max(1, Int((Double(days) / 7).rounded(.up))),
+            road: road
         )
     }
 
@@ -152,9 +183,18 @@ struct GoalFinish: Equatable, Identifiable {
     #if DEBUG
     /// Made-up numbers, to look at the finish in a test build.
     static func sample(_ event: TrainingSchedule) -> GoalFinish {
-        GoalFinish(name: event.name, style: GoalStyle(event), raceDay: event.raceDate ?? ScheduleDates.string(.now),
-                   run: DoneRun(start: .now, minutes: 112.5, km: 21.2, heartRate: 162), aim: event.aimSeconds ?? 115 * 60,
-                   planned: 40, done: 34, km: 287.4, minutes: 1_935, longestKm: 18.3, weeks: 10)
+        let km: [Double] = [14.2, 18.5, 22.1, 26.4, 30.8, 24.3, 34.6, 38.9, 27.5, 15.8]
+        let done = [3, 3, 4, 3, 4, 3, 4, 4, 3, 3]
+        let longest: [Double] = [6.1, 8.2, 10.4, 12.0, 14.5, 11.2, 16.3, 18.3, 12.1, 8.0]
+        let raceDay = event.raceDate.flatMap(ScheduleDates.day) ?? .now
+        let road = km.indices.map { i in
+            RoadWeek(start: ScheduleDates.calendar.date(byAdding: .day, value: -7 * (km.count - i), to: raceDay) ?? raceDay,
+                     planned: 4, done: done[i], km: km[i], longestKm: longest[i])
+        }
+        return GoalFinish(name: event.name, style: GoalStyle(event), raceDay: event.raceDate ?? ScheduleDates.string(.now),
+                          run: DoneRun(start: .now, minutes: 112.5, km: 21.2, heartRate: 162), aim: event.aimSeconds ?? 115 * 60,
+                          planned: 40, done: done.reduce(0, +), km: km.reduce(0, +), minutes: 1_935, longestKm: 18.3,
+                          weeks: km.count, road: road)
     }
     #endif
 }
