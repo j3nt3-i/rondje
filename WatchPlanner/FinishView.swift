@@ -80,7 +80,7 @@ struct FinishView: View {
         if voiceOver { return nil }
         switch card {
         case .intro: return 4.5
-        case .road: return FinishRoad.seconds + 4.5
+        case .road: return FinishRoad.seconds(finish.road.count) + 4.5
         case .time: return 6
         case .aim: return 6.5
         case .story:
@@ -230,10 +230,12 @@ struct FinishView: View {
         VStack(alignment: .leading, spacing: 8) {
             title(Text("De weg ernaartoe"))
             FinishRoad(finish: finish, still: reduceMotion)
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 64)
-        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
+        .padding(.top, 76)
+        .padding(.bottom, 40)
     }
 
     private var time: some View {

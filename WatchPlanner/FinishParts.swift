@@ -7,48 +7,81 @@ import SwiftUI
 
 // MARK: - The road there
 
-/// The weeks of training as a winding road, from the start at the bottom to the finish flag on top.
-/// A runner follows it; each week shows up as the runner passes, and the distance counts along.
+/// The weeks of training as one line: how far you ran each week, from the first to the big day.
+/// It builds up, peaks and eases off, like a hill you ran over. A dot runs along it and names the
+/// week it is in, the distance counts along on top, and at the end stands the finish.
 struct FinishRoad: View {
     let finish: GoalFinish
     var still: Bool
     @State private var start = Date.now
     @State private var arrived = false
 
-    /// How long the runner is on the road.
-    static let seconds = 4.6
+    /// How long the dot is on its way: longer for more weeks.
+    static func seconds(_ weeks: Int) -> Double { min(6, max(3, 1.5 + 0.3 * Double(weeks))) }
 
     private var color: Color { finish.style.color }
+    private var weeks: [RoadWeek] { finish.road }
+    /// False when Apple Health shows no runs: the line then shows what was planned.
+    private var tracked: Bool { finish.done > 0 }
 
     var body: some View {
         TimelineView(.animation(minimumInterval: nil, paused: arrived || still)) { context in
-            let raw = still ? 1 : min(1, max(0, (context.date.timeIntervalSince(start) - 0.6) / Self.seconds))
+            let now = context.date.timeIntervalSince(start)
+            let raw = still || arrived ? 1 : min(1, max(0, (now - 0.6) / Self.seconds(weeks.count)))
             // Eased: away gently, and slowing into the finish.
             let p = raw * raw * (3 - 2 * raw)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 0) {
                 header(p)
-                RoadMap(finish: finish, p: p)
+                RoadChart(values: weeks.map { tracked ? $0.km : Double($0.planned) },
+                          text: { tracked ? DoneRun.kmText(weeks[$0].km) : "\(weeks[$0].planned)×" },
+                          p: p, color: color, raceDay: finish.raceDay)
+                    .frame(minHeight: 220, maxHeight: 420)
+                    .padding(.top, 10)
+                if tracked {
+                    stats
+                        .padding(.top, 26)
+                        .opacity(arrived || still ? 1 : 0)
+                        .offset(y: arrived || still ? 0 : 16)
+                }
             }
         }
         .task {
-            try? await Task.sleep(for: .seconds(Self.seconds + 1.2))
-            arrived = true
+            try? await Task.sleep(for: .seconds(Self.seconds(weeks.count) + 0.9))
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { arrived = true }
         }
+        .sensoryFeedback(.success, trigger: arrived)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(summary)
+    }
+
+    private var summary: Text {
+        tracked
+            ? Text("\(finish.done) van \(finish.planned) trainingen · \(DoneRun.timeText(finish.minutes)) onderweg",
+                   comment: "The road there, for VoiceOver: trainings done, trainings planned, total time")
+            : Text("\(finish.weeks) weken training", comment: "Number of weeks")
     }
 
     @ViewBuilder
     private func header(_ p: Double) -> some View {
-        if finish.done > 0 {
+        if tracked {
             Text(verbatim: DoneRun.kmText(kmSoFar(p)))
-                .font(.system(size: 60, weight: .black).monospacedDigit())
+                .font(.system(size: 76, weight: .black).monospacedDigit())
                 .fontWidth(.condensed)
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            Text("\(finish.done) van \(finish.planned) trainingen · \(DoneRun.timeText(finish.minutes)) onderweg",
-                 comment: "Under the distance on the road: trainings done, trainings planned, total time")
-                .font(.subheadline.bold())
-                .foregroundStyle(.white.opacity(0.7))
+            // On the way: the week the dot is in, like the number over a chart you drag along.
+            Group {
+                if p > 0, p < 1, !weeks.isEmpty {
+                    let week = min(weeks.count - 1, Int((p * Double(weeks.count - 1)).rounded()))
+                    Text("Week \(week + 1)", comment: "A week on the road to the race, by its number")
+                        + Text(verbatim: " · \(DoneRun.kmText(weeks[week].km))")
+                } else {
+                    Text("\(finish.weeks) weken training", comment: "Number of weeks")
+                }
+            }
+            .font(.headline.monospacedDigit())
+            .foregroundStyle(.white.opacity(0.6))
         } else {
             Text("\(finish.weeks) weken training", comment: "Number of weeks")
                 .font(.system(size: 48, weight: .black))
@@ -57,211 +90,236 @@ struct FinishRoad: View {
                 .foregroundStyle(color)
             Text("\(finish.planned) trainingen in je schema. Koppel Apple Health, dan zie je hier wat je ervan deed.", comment: "Number of planned trainings")
                 .font(.subheadline.bold())
-                .foregroundStyle(.white.opacity(0.7))
+                .foregroundStyle(.white.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// The distance behind the runner: whole weeks, and part of the week they are in.
+    /// The distance behind the dot: whole weeks, and part of the week it is in.
     private func kmSoFar(_ p: Double) -> Double {
-        let road = finish.road
-        guard !road.isEmpty, p < 1 else { return finish.km }
-        let at = p * Double(road.count)
-        let whole = min(road.count - 1, Int(at))
-        return road.prefix(whole).reduce(0) { $0 + $1.km } + road[whole].km * (at - Double(whole))
+        guard !weeks.isEmpty, p < 1 else { return finish.km }
+        let at = p * Double(weeks.count)
+        let whole = min(weeks.count - 1, Int(at))
+        return weeks.prefix(whole).reduce(0) { $0 + $1.km } + weeks[whole].km * (at - Double(whole))
+    }
+
+    /// Three numbers under the line, like a workout summary.
+    private var stats: some View {
+        HStack(alignment: .top, spacing: 0) {
+            stat(Text("Trainingen"), "\(finish.done)/\(finish.planned)")
+            rule
+            stat(Text("Onderweg"), DoneRun.timeText(finish.minutes))
+            if let longest = finish.longestKm {
+                rule
+                stat(Text("Langste loop"), DoneRun.kmText(longest))
+            }
+        }
+    }
+
+    private var rule: some View {
+        Rectangle().fill(.white.opacity(0.15)).frame(width: 1, height: 40).padding(.horizontal, 12)
+    }
+
+    private func stat(_ label: Text, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            label
+                .font(.caption2.weight(.heavy))
+                .textCase(.uppercase)
+                .kerning(0.8)
+                .foregroundStyle(.white.opacity(0.5))
+            Text(verbatim: value)
+                .font(.system(size: 26, weight: .black).monospacedDigit())
+                .fontWidth(.condensed)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Where the road runs in its space.
+/// Where the line runs in its space: one point a week, joined in smooth curves.
 private struct RoadLine {
-    var size: CGSize
-    static let bends = 3.0
+    var anchors: [CGPoint] = []
+    /// The curve as many short straight pieces, to draw and to walk along.
+    var samples: [CGPoint] = []
+    var bottom: CGFloat
 
-    private var bottom: CGFloat { size.height - 24 }
-    private var top: CGFloat { 30 }
-    private var swing: CGFloat { min(62, size.width * 0.16) }
-
-    /// Right of the middle at this point, so a label fits on the left.
-    static func isRight(_ t: Double) -> Bool { sin(t * .pi * bends) >= 0 }
-
-    func point(_ t: Double) -> CGPoint {
-        CGPoint(x: size.width / 2 + swing * CGFloat(sin(t * .pi * Self.bends)),
-                y: bottom - CGFloat(t) * (bottom - top))
+    init(values: [Double], size: CGSize) {
+        // Room on top for a label, at the bottom for the week numbers, on the right for the flag.
+        let top: CGFloat = 70, left: CGFloat = 8, right = size.width - 22
+        bottom = size.height - 26
+        let most = max(values.max() ?? 1, 0.001)
+        // One week is a flat line.
+        let values = values.count == 1 ? [values[0], values[0]] : values
+        guard values.count > 1 else { return }
+        anchors = values.enumerated().map { i, v in
+            CGPoint(x: left + (right - left) * CGFloat(i) / CGFloat(values.count - 1),
+                    y: bottom - (bottom - top) * CGFloat(v / most))
+        }
+        // How steep the line is at each week: the mean of the slopes around it, flat on a top or a
+        // dip, and never so steep that the curve would shoot past a week's own height.
+        let rise = (0..<(anchors.count - 1)).map { anchors[$0 + 1].y - anchors[$0].y }
+        let slope: [CGFloat] = anchors.indices.map { i in
+            if i == 0 { return rise[0] }
+            if i == anchors.count - 1 { return rise[i - 1] }
+            let before = rise[i - 1], after = rise[i]
+            guard before * after > 0 else { return 0 }
+            let mean = (before + after) / 2, limit = 3 * min(abs(before), abs(after))
+            return mean > 0 ? min(mean, limit) : max(mean, -limit)
+        }
+        for i in 0..<(anchors.count - 1) {
+            let a = anchors[i], b = anchors[i + 1]
+            for step in 0..<16 {
+                let t = CGFloat(step) / 16, t2 = t * t, t3 = t2 * t
+                let y = (2 * t3 - 3 * t2 + 1) * a.y + (t3 - 2 * t2 + t) * slope[i]
+                    + (3 * t2 - 2 * t3) * b.y + (t3 - t2) * slope[i + 1]
+                samples.append(CGPoint(x: a.x + (b.x - a.x) * t, y: y))
+            }
+        }
+        samples.append(anchors[anchors.count - 1])
     }
 
-    func path(to end: Double) -> Path {
+    var path: Path {
         var path = Path()
-        path.move(to: point(0))
-        let steps = max(1, Int(end * 120))
-        for i in 1...steps { path.addLine(to: point(end * Double(i) / Double(steps))) }
+        path.addLines(samples)
         return path
     }
-}
 
-private struct RoadMap: View {
-    let finish: GoalFinish
-    let p: Double
-
-    private var color: Color { finish.style.color }
-    private var weeks: [RoadWeek] { finish.road }
-
-    /// Where a week stands along the road, leaving room for the start and the finish.
-    private func place(_ i: Int) -> Double {
-        (Double(i) + 0.8) / (Double(weeks.count) + 0.7)
+    /// The line with everything under it, down to the ground.
+    var area: Path {
+        var path = path
+        guard let first = samples.first, let last = samples.last else { return path }
+        path.addLine(to: CGPoint(x: last.x, y: bottom))
+        path.addLine(to: CGPoint(x: first.x, y: bottom))
+        path.closeSubpath()
+        return path
     }
 
-    private var longestWeek: Int? {
-        guard finish.done > 0 else { return nil }
-        return weeks.indices.max { (weeks[$0].longestKm ?? 0) < (weeks[$1].longestKm ?? 0) }
+    /// The point on the line, a part of the way from left to right.
+    func point(_ p: Double) -> CGPoint {
+        guard let first = samples.first, let last = samples.last else { return .zero }
+        let x = first.x + (last.x - first.x) * CGFloat(p)
+        guard let i = samples.firstIndex(where: { $0.x >= x }), i > 0 else { return p <= 0 ? first : last }
+        let a = samples[i - 1], b = samples[i]
+        let t = b.x > a.x ? (x - a.x) / (b.x - a.x) : 0
+        return CGPoint(x: x, y: a.y + (b.y - a.y) * t)
+    }
+}
+
+private struct RoadChart: View {
+    let values: [Double]
+    /// What a week reads like: "22,1 km".
+    let text: (Int) -> String
+    /// How far the dot is, from 0 to 1.
+    let p: Double
+    let color: Color
+    let raceDay: String
+
+    private var topWeek: Int? {
+        guard let i = values.indices.max(by: { values[$0] < values[$1] }), values.count > 2, i < values.count - 2 else { return nil }
+        return i
     }
 
     var body: some View {
         GeometryReader { g in
-            let line = RoadLine(size: g.size)
-            let most = max(1, weeks.map(\.km).max() ?? 1)
-            ZStack {
-                // The asphalt, its dashes, and what you ran of it.
-                line.path(to: 1)
-                    .stroke(Color(white: 0.15), style: StrokeStyle(lineWidth: 30, lineCap: .round, lineJoin: .round))
-                line.path(to: 1)
-                    .stroke(.white.opacity(0.28), style: StrokeStyle(lineWidth: 2, dash: [7, 9]))
-                line.path(to: p)
-                    .stroke(color, style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
-                    .shadow(color: color.opacity(0.8), radius: 8)
-
-                endLabel(Text("Start"), at: line.point(0), lit: true)
-                Circle().fill(.white).frame(width: 12, height: 12).position(line.point(0))
-
-                ForEach(weeks.indices, id: \.self) { i in
-                    weekMark(i, line: line, most: most)
+            let line = RoadLine(values: values, size: g.size)
+            let head = line.point(p)
+            let there = p >= 1
+            ZStack(alignment: .topLeading) {
+                // The road ahead, faint; behind the dot it is lit, with its glow under it.
+                line.path.stroke(.white.opacity(0.12), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                ZStack {
+                    line.area.fill(LinearGradient(colors: [color.opacity(0.42), color.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    line.path.stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                        .shadow(color: color.opacity(0.7), radius: 10)
+                }
+                .mask(alignment: .leading) {
+                    Rectangle().frame(width: max(0, head.x + (there ? 40 : 0)))
                 }
 
-                finishMark(line.point(1))
-                if p < 0.995 {
-                    Image(systemName: "figure.run")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.black)
-                        .frame(width: 30, height: 30)
-                        .background(color, in: Circle())
-                        .shadow(color: color.opacity(0.9), radius: 10)
-                        .position(line.point(p))
+                Rectangle().fill(.white.opacity(0.15))
+                    .frame(height: 1)
+                    .offset(y: line.bottom)
+                ForEach(values.indices, id: \.self) { i in
+                    if i < line.anchors.count, values.count <= 12 || i % 2 == 0 {
+                        Text(verbatim: "\(i + 1)")
+                            .font(.system(size: 11, weight: .heavy))
+                            .foregroundStyle(.white.opacity(Double(i) <= p * Double(values.count - 1) + 0.01 ? 0.6 : 0.25))
+                            .fixedSize()
+                            .position(x: line.anchors[i].x, y: line.bottom + 14)
+                    }
+                }
+
+                if !there {
+                    playhead(at: head, line: line)
+                } else {
+                    if let topWeek, topWeek < line.anchors.count {
+                        mark(line.anchors[topWeek])
+                        callout(Text("Topweek"), text(topWeek), over: line.anchors[topWeek], width: g.size.width)
+                    }
+                    if let end = line.anchors.last { finishMark(end, bottom: line.bottom) }
                 }
             }
+            .animation(.spring(response: 0.45, dampingFraction: 0.7), value: there)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(summary)
     }
 
-    private var summary: Text {
-        finish.done > 0
-            ? Text("\(finish.done) van \(finish.planned) trainingen · \(DoneRun.timeText(finish.minutes)) onderweg")
-            : Text("\(finish.weeks) weken training")
-    }
-
+    /// The dot on its way, with a thin line down to its week.
     @ViewBuilder
-    private func weekMark(_ i: Int, line: RoadLine, most: Double) -> some View {
-        let t = place(i)
-        let at = line.point(t)
-        let passed = p >= t
-        let right = RoadLine.isRight(t)
-        let week = weeks[i]
-        let size = 12 + 12 * CGFloat(week.km / most)
-        let star = i == longestWeek
+    private func playhead(at head: CGPoint, line: RoadLine) -> some View {
+        Rectangle().fill(.white.opacity(0.25))
+            .frame(width: 1, height: max(0, line.bottom - head.y))
+            .position(x: head.x, y: (head.y + line.bottom) / 2)
+        mark(head)
+    }
+
+    private func mark(_ point: CGPoint) -> some View {
+        Circle().fill(.white)
+            .frame(width: 14, height: 14)
+            .overlay { Circle().stroke(color, lineWidth: 3) }
+            .shadow(color: color.opacity(0.9), radius: 8)
+            .position(point)
+    }
+
+    /// Two lines over a point on the road, kept inside the chart.
+    private func callout(_ label: Text, _ value: String, over point: CGPoint, width: CGFloat) -> some View {
+        VStack(spacing: 1) {
+            label
+                .font(.caption2.weight(.heavy))
+                .textCase(.uppercase)
+                .kerning(0.8)
+                .foregroundStyle(.white.opacity(0.55))
+            Text(verbatim: value)
+                .font(.headline.monospacedDigit())
+        }
+        .fixedSize()
+        .position(x: min(width - 50, max(50, point.x)), y: point.y - 36)
+    }
+
+    private func finishMark(_ point: CGPoint, bottom: CGFloat) -> some View {
         Group {
-            if star {
-                Image(systemName: "star.fill")
-                    .font(.system(size: 12, weight: .black))
-                    .foregroundStyle(.black)
-                    .frame(width: 26, height: 26)
-                    .background(color, in: Circle())
-            } else if week.done > 0 || finish.done == 0 {
-                Circle().fill(finish.done == 0 ? Color(white: 0.5) : color)
-                    .frame(width: size, height: size)
-                    .overlay { Circle().stroke(.black.opacity(0.5), lineWidth: 2) }
-            } else {
-                Circle().stroke(Color(white: 0.5), lineWidth: 2)
-                    .frame(width: 12, height: 12)
-                    .background(Color(white: 0.15), in: Circle())
-            }
-        }
-        .scaleEffect(passed ? 1 : 0.01)
-        .position(at)
-        .animation(.spring(response: 0.4, dampingFraction: 0.5), value: passed)
-
-        // Every week when they fit, otherwise every other one and the one with your longest run.
-        if weeks.count <= 20 || i % 2 == 0 || star {
-            label(i, week: week, star: star, right: right)
-                .frame(width: 150, alignment: right ? .trailing : .leading)
-                .opacity(passed ? 1 : 0)
-                .offset(x: passed ? 0 : (right ? 12 : -12))
-                .position(x: at.x + (right ? -105 : 105), y: at.y)
-                .animation(.easeOut(duration: 0.35), value: passed)
-        }
-    }
-
-    @ViewBuilder
-    private func label(_ i: Int, week: RoadWeek, star: Bool, right: Bool) -> some View {
-        let value = finish.done == 0 ? "\(week.planned)×"
-            : week.done > 0 ? "\(DoneRun.kmText(week.km)) · \(week.done)×" : DoneRun.kmText(0)
-        if weeks.count > 12 {
-            // Tight: one line a week.
-            (Text(verbatim: "W\(i + 1) ").foregroundStyle(.white.opacity(0.5)) + Text(verbatim: value))
-                .font(.caption.weight(.heavy))
-                .foregroundStyle(star ? color : .white)
-                .lineLimit(1)
-        } else {
-            VStack(alignment: right ? .trailing : .leading, spacing: 0) {
-                Text("Week \(i + 1)", comment: "A week on the road to the race, by its number")
+            Image(systemName: "flag.checkered")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(.black)
+                .frame(width: 36, height: 36)
+                .background(Theme.accent, in: Circle())
+                .shadow(color: Theme.accent.opacity(0.8), radius: 12)
+                .position(point)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text("Finish")
                     .font(.caption2.weight(.heavy))
                     .textCase(.uppercase)
-                    .foregroundStyle(.white.opacity(0.5))
-                Text(verbatim: value)
-                    .font(.subheadline.weight(.heavy))
-                    .foregroundStyle(week.done > 0 || finish.done == 0 ? .white : .white.opacity(0.5))
-                if star, let longest = week.longestKm {
-                    Text("Langste loop: \(DoneRun.kmText(longest))", comment: "On the road, at the week of your longest run: its distance")
-                        .font(.caption2.weight(.heavy))
-                        .foregroundStyle(color)
-                }
+                    .kerning(0.8)
+                    .foregroundStyle(Theme.accent)
+                Text(Format.shortDay(raceDay))
+                    .font(.headline)
             }
-            .lineLimit(1)
+            .fixedSize()
+            .frame(width: 140, alignment: .trailing)
+            // Under the flag, where no line runs; over it when the flag stands on the ground.
+            .position(x: point.x + 18 - 70, y: bottom - point.y > 70 ? point.y + 42 : point.y - 46)
         }
-    }
-
-    private func endLabel(_ text: Text, at point: CGPoint, lit: Bool) -> some View {
-        text
-            .font(.caption.weight(.heavy))
-            .textCase(.uppercase)
-            .kerning(1)
-            .foregroundStyle(.white.opacity(lit ? 0.6 : 0))
-            .frame(width: 120, alignment: .leading)
-            .position(x: point.x + 86, y: point.y)
-    }
-
-    @ViewBuilder
-    private func finishMark(_ point: CGPoint) -> some View {
-        let there = p >= 0.995
-        Image(systemName: "flag.checkered")
-            .font(.system(size: 17, weight: .bold))
-            .foregroundStyle(.black)
-            .frame(width: 40, height: 40)
-            .background(there ? Theme.accent : Color(white: 0.4), in: Circle())
-            .shadow(color: there ? Theme.accent.opacity(0.9) : .clear, radius: 14)
-            .scaleEffect(there ? 1.15 : 0.8)
-            .position(point)
-            .animation(.spring(response: 0.4, dampingFraction: 0.45), value: there)
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Finish")
-                .font(.caption.weight(.heavy))
-                .textCase(.uppercase)
-                .kerning(1)
-                .foregroundStyle(there ? Theme.accent : .white.opacity(0.6))
-            Text(Format.shortDay(finish.raceDay))
-                .font(.caption2.weight(.heavy))
-                .foregroundStyle(.white.opacity(0.5))
-        }
-        .frame(width: 120, alignment: .leading)
-        .position(x: point.x + 92, y: point.y)
+        .transition(.scale(scale: 0.5).combined(with: .opacity))
     }
 }
 
@@ -350,6 +408,8 @@ struct FinishRoute: View {
     let points: [CGPoint]
     let color: Color
     @State private var drawn: CGFloat = 0
+    /// True once the line reached the finish: the flag lands then.
+    @State private var landed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -370,18 +430,23 @@ struct FinishRoute: View {
                         .foregroundStyle(.black)
                         .frame(width: 26, height: 26)
                         .background(Theme.accent, in: Circle())
-                        .scaleEffect(drawn >= 1 ? 1 : 0.01)
+                        .scaleEffect(landed ? 1 : 0.01)
                         .position(RouteShape.place(last, in: g.size))
-                        .animation(.spring(response: 0.4, dampingFraction: 0.5), value: drawn >= 1)
+                        .animation(.spring(response: 0.4, dampingFraction: 0.5), value: landed)
                 }
             }
         }
         .onAppear {
             if reduceMotion {
                 drawn = 1
+                landed = true
             } else {
                 withAnimation(.easeInOut(duration: 2.2).delay(0.3)) { drawn = 1 }
             }
+        }
+        .task {
+            try? await Task.sleep(for: .seconds(2.5))
+            landed = true
         }
         .accessibilityHidden(true)
     }
