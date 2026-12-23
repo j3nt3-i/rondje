@@ -251,7 +251,8 @@ struct WorkoutDetailView: View {
         .accessibilityAction(.escape) { shrink() }
     }
 
-    /// Without a map: the kind of run, big and soft behind the page, blurring like the map does.
+    /// Without a map: the kind of run, big and sharp on a soft glow behind the page. It only
+    /// blurs once you scroll the page over it, like the map does.
     private func iconBehind(_ kind: WorkoutKind) -> some View {
         let k = min(1, scrolled / 200)
         return GeometryReader { g in
@@ -262,7 +263,6 @@ struct WorkoutDetailView: View {
                 Image(systemName: kind.icon)
                     .font(.system(size: 130, weight: .semibold))
                     .foregroundStyle(kind.color.opacity(0.7))
-                    .blur(radius: 1.5)
             }
             // In the open space between the bar at the top and the name.
             .frame(width: g.size.width, height: Self.iconPeek + 240)
