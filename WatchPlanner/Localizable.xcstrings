@@ -710,6 +710,46 @@
         }
       }
     },
+    "%lld trainingen van je Watch gehaald. Je schema in Rondje blijft staan.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workout taken off your Watch. Your schedule in Rondje stays."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld workouts taken off your Watch. Your schedule in Rondje stays."
+                }
+              }
+            }
+          }
+        },
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld training van je Watch gehaald. Je schema in Rondje blijft staan."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld trainingen van je Watch gehaald. Je schema in Rondje blijft staan."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld u %lld min": {
       "comment": "Duration in hours and minutes",
       "localizations": {
@@ -1027,6 +1067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Read only"
+          }
+        }
+      }
+    },
+    "Alles wat Rondje op je Watch heeft gezet gaat eraf. Je schema blijft staan, en je zet trainingen er zo weer op.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything Rondje put on your Watch comes off. Your schedule stays, and you can put workouts back any time."
           }
         }
       }
@@ -2653,6 +2703,16 @@
         }
       }
     },
+    "Je Watch was al leeg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Watch was already empty"
+          }
+        }
+      }
+    },
     "Je Watch wordt ook bijgewerkt.": {
       "localizations": {
         "en": {
@@ -2926,6 +2986,16 @@
         }
       }
     },
+    "Leegmaken lukt niet": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't clear your Watch"
+          }
+        }
+      }
+    },
     "Let op: je Watch kan er maar %lld tegelijk hebben. De eerste %lld staan erop, %lld nog niet. Voeg de rest later toe.": {
       "localizations": {
         "en": {
@@ -2993,6 +3063,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Make a plan for the Devil's Trail"
+          }
+        }
+      }
+    },
+    "Maak leeg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }
+      }
+    },
+    "Maak Watch leeg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Watch"
           }
         }
       }
@@ -3582,6 +3672,16 @@
         }
       }
     },
+    "Rondje had niets op je Watch staan.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rondje had nothing on your Watch."
+          }
+        }
+      }
+    },
     "Rondje kijkt in Apple Health welke loopjes je hebt gedaan. Rondje leest alleen en slaat niets op.": {
       "localizations": {
         "en": {
@@ -3965,6 +4065,16 @@
         }
       }
     },
+    "Van je Watch gehaald": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taken off your Watch"
+          }
+        }
+      }
+    },
     "Van Watch": {
       "localizations": {
         "en": {
@@ -4195,6 +4305,16 @@
         }
       }
     },
+    "Wat je bij je eigen workouts hebt gezet, staat in Workout zelf. Dat haal je op je Watch weg.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you added to your own workouts lives in Workout itself. Remove it on your Watch."
+          }
+        }
+      }
+    },
     "Wat je gaat doen en waarom, bijvoorbeeld wat voor heuvel je zoekt. Staat bovenaan bij de training.": {
       "localizations": {
         "en": {
@@ -4261,6 +4381,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "What are you aiming for? For example finish, set a time or get faster. Feel free to say it in your own words."
+          }
+        }
+      }
+    },
+    "Watch leegmaken?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear your Watch?"
           }
         }
       }

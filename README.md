@@ -137,6 +137,7 @@ Rondje only reads from Apple Health and stores nothing of it. Without permission
 
 - On the Watch: open the Workout app. At the top there is a block for this app (Rondje) with today's workout; each scheduled workout appears there on its own day. To see later ones on the Watch: tap the three dots on Rondje, then View More; they are under Upcoming. The Watch app on the iPhone shows what is scheduled for the coming 7 days.
 - In the app: each workout in an event shows "Toegevoegd" or "Op Watch" once the iPhone handed it to WorkoutKit. The app cannot see the Watch itself.
+- Tidying up: each time the app opens it takes the scheduled workouts of earlier days off the Watch, so no old ones stay between the new ones. In your goal, `...` > "Maak Watch leeg" takes everything the app scheduled off the Watch; your schedule in the app stays. Workouts you added to your own workouts through Apple's preview live in the Workout app itself and can only be removed on the Watch.
 - If nothing shows up: keep the Watch unlocked and near the iPhone, check the Watch runs watchOS 10 or later, and check that scheduling is allowed in the Watch app on the iPhone (Workout settings).
 
 ## Photos

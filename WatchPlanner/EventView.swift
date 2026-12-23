@@ -22,6 +22,7 @@ struct EventView: View {
     @State private var showEditSchedule = false
     @State private var confirmDelete = false
     @State private var confirmNew = false
+    @State private var confirmClearWatch = false
     @State private var confirmEndTrial = false
     @State private var showReminders = false
     @State private var showRemindersIntro = false
@@ -184,6 +185,7 @@ struct EventView: View {
                             Task { await planner.put(event.workouts, in: event, title: String(localized: "\(event.name) toegevoegd", comment: "Alert title, the goal name"), events: store.events) }
                         }
                         .disabled(event.workouts.allSatisfy { ScheduleDates.isPast($0.date) || planner.onWatch($0.id, in: event) })
+                        Button("Maak Watch leeg", systemImage: "applewatch.slash") { confirmClearWatch = true }
                     }
                     Button("Herinneringen", systemImage: "bell") { showReminders = true }
                     Button("Wijzig schema", systemImage: "list.bullet.rectangle") { showEditSchedule = true }
@@ -262,6 +264,14 @@ struct EventView: View {
             Button("Annuleer", role: .cancel) {}
         } message: {
             Text("Alle trainingen van dit doel gaan weg, ook van je Watch.")
+        }
+        .alert("Watch leegmaken?", isPresented: $confirmClearWatch) {
+            Button("Maak leeg", role: .destructive) {
+                Task { await planner.clearWatch(events: store.events) }
+            }
+            Button("Annuleer", role: .cancel) {}
+        } message: {
+            Text("Alles wat Rondje op je Watch heeft gezet gaat eraf. Je schema blijft staan, en je zet trainingen er zo weer op.")
         }
         .alert("Nieuw doel beginnen?", isPresented: $confirmNew) {
             Button("Begin") { onNewGoal?(false) }

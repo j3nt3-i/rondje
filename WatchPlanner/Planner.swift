@@ -28,8 +28,37 @@ final class Planner {
         UserDefaults.standard.set(Array(customIDs), forKey: "customWorkouts")
     }
 
+    private var isTidying = false
+
+    /// Reads what is on the Watch, and first takes off what is over.
     func refresh(_ events: [TrainingSchedule]) async {
+        if !isBusy, !isTidying {
+            isTidying = true
+            _ = await service.clearPast()
+            isTidying = false
+        }
         watchItems = await service.watchItems(events: events)
+    }
+
+    /// Takes everything Rondje put on the Watch off it. Your plan stays as it is.
+    func clearWatch(events: [TrainingSchedule]) async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let gone = try await service.clearAll()
+            watchItems = await service.watchItems(events: events)
+            var lines = [gone == 0
+                ? String(localized: "Rondje had niets op je Watch staan.")
+                : String(localized: "\(gone) trainingen van je Watch gehaald. Je schema in Rondje blijft staan.")]
+            if !customIDs.isEmpty {
+                lines.append(String(localized: "Wat je bij je eigen workouts hebt gezet, staat in Workout zelf. Dat haal je op je Watch weg."))
+            }
+            message = Message(title: gone == 0 ? String(localized: "Je Watch was al leeg") : String(localized: "Van je Watch gehaald"),
+                              text: lines.joined(separator: "\n\n"))
+        } catch {
+            message = Message(title: String(localized: "Leegmaken lukt niet"), text: error.localizedDescription)
+        }
     }
 
     /// Puts these workouts of this goal on the Watch, next to what is already there.

@@ -109,6 +109,43 @@ final class ScheduleService {
         }
     }
 
+    /// Takes the workouts of earlier days off the Watch. The Watch keeps them otherwise,
+    /// and old ones between the new ones are confusing. Returns how many went.
+    func clearPast(now: Date = .now) async -> Int {
+        guard WorkoutScheduler.isSupported, await Self.isAuthorized() else { return 0 }
+        let today = ScheduleDates.calendar.startOfDay(for: now)
+        func isOld(_ s: ScheduledWorkoutPlan) -> Bool {
+            guard let date = ScheduleDates.calendar.date(from: s.date) else { return false }
+            return date < today
+        }
+        let old = await scheduler.scheduledWorkouts.filter(isOld)
+        guard !old.isEmpty else { return 0 }
+
+        // First with the date as the Watch has it, then with a clean one.
+        for s in old { await scheduler.remove(s.plan, at: s.date) }
+        var left = await scheduler.scheduledWorkouts
+        if left.contains(where: isOld) {
+            for s in left where isOld(s) { await scheduler.remove(s.plan, at: Self.clean(s.date)) }
+            left = await scheduler.scheduledWorkouts
+        }
+        // Still there: clear everything and put the ones still to come back.
+        if left.contains(where: isOld) {
+            let coming = left.filter { !isOld($0) }
+            await scheduler.removeAllWorkouts()
+            for s in coming { await scheduler.schedule(s.plan, at: Self.clean(s.date)) }
+        }
+        return old.count
+    }
+
+    /// Takes everything this app put on the Watch off it. Returns how many went.
+    func clearAll() async throws -> Int {
+        guard WorkoutScheduler.isSupported else { throw ScheduleServiceError.notSupported }
+        guard await Self.isAuthorized() else { throw ScheduleServiceError.notAuthorized }
+        let count = await scheduler.scheduledWorkouts.count
+        await scheduler.removeAllWorkouts()
+        return count
+    }
+
     /// Only year, month, day, hour and minute.
     private static func clean(_ c: DateComponents) -> DateComponents {
         DateComponents(year: c.year, month: c.month, day: c.day, hour: c.hour ?? 0, minute: c.minute ?? 0)
