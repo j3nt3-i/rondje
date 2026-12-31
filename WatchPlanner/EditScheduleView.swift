@@ -65,9 +65,9 @@ struct EditScheduleView: View {
 
                 if wasOnWatch {
                     Section {
-                        Toggle("Werk ook je Watch bij", isOn: $updateWatch)
+                        Toggle("Zet nieuwe trainingen op je Watch", isOn: $updateWatch)
                     } footer: {
-                        Text("Wat weg of veranderd is gaat van je Watch, nieuwe en veranderde trainingen komen erop.")
+                        Text("Wat weg of veranderd is, past Rondje altijd aan op je Watch.")
                     }
                 }
 
@@ -100,7 +100,7 @@ struct EditScheduleView: View {
                     VStack(spacing: 14) {
                         ProgressView().controlSize(.large)
                         Text("Schema bijwerken...").font(.headline)
-                        if wasOnWatch && updateWatch {
+                        if wasOnWatch {
                             Text("Je Watch wordt ook bijgewerkt.").font(.subheadline).foregroundStyle(.secondary)
                         }
                     }
@@ -238,11 +238,14 @@ struct EditScheduleView: View {
         let oldByID = Dictionary(event.workouts.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let outdated = c.removed + c.changed.compactMap { oldByID[$0.id] }
         let toPut = (c.added + c.changed).filter { !ScheduleDates.isPast($0.date) }
-        let touchWatch = wasOnWatch && updateWatch
+        let onWatch = wasOnWatch
+        let putNew = updateWatch
         Task {
-            if touchWatch {
-                await planner.remove(outdated, in: event, events: store.events)
-                if !toPut.isEmpty {
+            if onWatch {
+                // What is gone always leaves the Watch, and Rondje replaces a changed workout that
+                // was on it by itself. New ones only go there when you want them to.
+                await planner.remove(putNew ? outdated : c.removed, in: event, events: store.events)
+                if putNew, !toPut.isEmpty {
                     await planner.put(toPut, in: event, title: String(localized: "Schema bijgewerkt"), events: store.events)
                 }
             }

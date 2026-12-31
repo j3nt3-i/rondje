@@ -43,6 +43,18 @@ enum WorkoutBuilder {
         zone.map { HeartRateZoneAlert(zone: $0) }
     }
 
+    /// What the Watch gets for this workout, as one short string. The note and the route
+    /// stay on the iPhone, so they are not in it.
+    static func print(for workout: PlannedWorkout) -> String {
+        var w = workout
+        w.note = nil
+        w.route = nil
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        let data = (try? encoder.encode(w)) ?? Data(w.id.utf8)
+        return SHA256.hash(data: data).prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
     /// Same date and name give the same id, so a rerun replaces cleanly.
     static func stableID(for workout: PlannedWorkout) -> UUID {
         var bytes = Array(SHA256.hash(data: Data(workout.id.utf8)).prefix(16))

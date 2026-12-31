@@ -30,7 +30,7 @@ struct WatchPlannerApp: App {
                 .tint(Theme.accent)
                 // Here, so the message also shows while an event or workout is open.
                 .alert(item: $planner.message) { m in Alert(title: Text(m.title), message: Text(m.text)) }
-                .task(id: store.events) { await planner.refresh(store.events) }
+                .task(id: store.events) { await planner.refresh(store.events, tidy: store.loadError == nil) }
                 .task(id: store.events) { await health.refresh(store.events) }
                 // The route of your next workout goes to Rondje on the Watch.
                 .task { WatchSync.shared.start() }
@@ -46,7 +46,7 @@ struct WatchPlannerApp: App {
                     if phase == .active {
                         // Maybe you allowed reminders in Settings meanwhile.
                         reminders.becameActive()
-                        Task { await planner.refresh(store.events) }
+                        Task { await planner.refresh(store.events, tidy: store.loadError == nil) }
                         // You may just be back from a run.
                         Task { await health.refresh(store.events) }
                     }

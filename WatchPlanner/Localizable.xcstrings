@@ -4355,12 +4355,12 @@
         }
       }
     },
-    "Wat weg of veranderd is gaat van je Watch, nieuwe en veranderde trainingen komen erop.": {
+    "Wat weg of veranderd is, past Rondje altijd aan op je Watch.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Removed or changed workouts come off your Watch, new and changed ones go on."
+            "value": "Rondje always updates your Watch for what is gone or changed."
           }
         }
       }
@@ -4498,16 +4498,6 @@
         }
       }
     },
-    "Werk ook je Watch bij": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Update your Watch too"
-          }
-        }
-      }
-    },
     "Wijzig": {
       "localizations": {
         "en": {
@@ -4595,6 +4585,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add a plan"
+          }
+        }
+      }
+    },
+    "Zet nieuwe trainingen op je Watch": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put new workouts on your Watch"
           }
         }
       }

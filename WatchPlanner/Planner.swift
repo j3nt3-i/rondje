@@ -28,36 +28,26 @@ final class Planner {
         UserDefaults.standard.set(Array(customIDs), forKey: "customWorkouts")
     }
 
-    private var isTidying = false
+    /// One change to the Watch at a time. Two at once could put back what the other took off.
+    private var turn: Task<Void, Never>?
 
-    /// Reads what is on the Watch, and first takes off what is over.
-    func refresh(_ events: [TrainingSchedule]) async {
-        if !isBusy, !isTidying {
-            isTidying = true
-            _ = await service.clearPast()
-            isTidying = false
+    private func inTurn<T>(_ work: @escaping @MainActor () async -> T) async -> T {
+        let before = turn
+        let task = Task { @MainActor in
+            await before?.value
+            return await work()
         }
-        watchItems = await service.watchItems(events: events)
+        turn = Task { _ = await task.value }
+        return await task.value
     }
 
-    /// Takes everything Rondje put on the Watch off it. Your plan stays as it is.
-    func clearWatch(events: [TrainingSchedule]) async {
-        guard !isBusy else { return }
-        isBusy = true
-        defer { isBusy = false }
-        do {
-            let gone = try await service.clearAll()
-            watchItems = await service.watchItems(events: events)
-            var lines = [gone == 0
-                ? String(localized: "Rondje had niets op je Watch staan.")
-                : String(localized: "\(gone) trainingen van je Watch gehaald. Je schema in Rondje blijft staan.")]
-            if !customIDs.isEmpty {
-                lines.append(String(localized: "Wat je bij je eigen workouts hebt gezet, staat in Workout zelf. Dat haal je op je Watch weg."))
-            }
-            message = Message(title: gone == 0 ? String(localized: "Je Watch was al leeg") : String(localized: "Van je Watch gehaald"),
-                              text: lines.joined(separator: "\n\n"))
-        } catch {
-            message = Message(title: String(localized: "Leegmaken lukt niet"), text: error.localizedDescription)
+    /// Reads what is on the Watch, after making it match your plan: what is over or no longer
+    /// in your plan goes, and an older version makes way for the current one.
+    /// - tidy: false when the plan could not be read, so nothing is taken off by mistake.
+    func refresh(_ events: [TrainingSchedule], tidy: Bool = true) async {
+        watchItems = await inTurn { [service] in
+            if tidy { await service.tidy(events: events) }
+            return await service.watchItems(events: events)
         }
     }
 
@@ -68,13 +58,16 @@ final class Planner {
         let time = event.defaultTime
         isBusy = true
         defer { isBusy = false }
-        do {
-            let r = try await service.add(workouts, time: time)
+        let result: Result<ScheduleResult, Error> = await inTurn { [service] in
+            do { return .success(try await service.add(workouts, time: time)) } catch { return .failure(error) }
+        }
+        switch result {
+        case .success(let r):
             await refresh(events)
             var m = Message(r)
             m.title = title
             message = m
-        } catch {
+        case .failure(let error):
             message = Message(title: String(localized: "Toevoegen lukt niet"), text: error.localizedDescription)
         }
     }
@@ -82,11 +75,35 @@ final class Planner {
     /// Takes these workouts of this goal off the Watch. A goal you are trying out has nothing there,
     /// so this leaves the Watch alone, also for workouts with the same name and day as yours.
     func remove(_ workouts: [PlannedWorkout], in event: TrainingSchedule, events: [TrainingSchedule]) async {
-        let time = event.defaultTime
-        for w in workouts where onWatch(w.id, in: event) {
-            await service.remove(w, time: time)
-        }
+        guard !event.isTrial, !workouts.isEmpty else { return }
+        // Not only what the app thinks is there: the Watch itself is asked.
+        await inTurn { [service] in await service.remove(workouts) }
         await refresh(events)
+    }
+
+    /// Takes everything Rondje put on the Watch off it. Your plan stays as it is.
+    func clearWatch(events: [TrainingSchedule]) async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        let result: Result<Int, Error> = await inTurn { [service] in
+            do { return .success(try await service.clearAll()) } catch { return .failure(error) }
+        }
+        switch result {
+        case .success(let gone):
+            // Without tidying: that would only look, and there is nothing left.
+            await refresh(events, tidy: false)
+            var lines = [gone == 0
+                ? String(localized: "Rondje had niets op je Watch staan.")
+                : String(localized: "\(gone) trainingen van je Watch gehaald. Je schema in Rondje blijft staan.")]
+            if !customIDs.isEmpty {
+                lines.append(String(localized: "Wat je bij je eigen workouts hebt gezet, staat in Workout zelf. Dat haal je op je Watch weg."))
+            }
+            message = Message(title: gone == 0 ? String(localized: "Je Watch was al leeg") : String(localized: "Van je Watch gehaald"),
+                              text: lines.joined(separator: "\n\n"))
+        case .failure(let error):
+            message = Message(title: String(localized: "Leegmaken lukt niet"), text: error.localizedDescription)
+        }
     }
 }
 
